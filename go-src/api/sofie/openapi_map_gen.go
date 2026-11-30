@@ -35,6 +35,7 @@ var openAPIDocRoutes = []openAPIDocRoute{
 	{OldMethod: "post", OldPath: "/userInfo/feedback", NewPath: "/sofie/profile/submitOpinion", Tag: "profile", Summary: "提交反馈"},
 	{OldMethod: "post", OldPath: "/userInfo/report", NewPath: "/sofie/profile/submitComplaint", Tag: "profile", Summary: "举报用户"},
 	{OldMethod: "post", OldPath: "/userInfo/reportAttribution", NewPath: "/sofie/profile/submitAttribution", Tag: "profile", Summary: "上报归因"},
+	{OldMethod: "post", OldPath: "/userInfo/reportRegisterClientIps", NewPath: "/sofie/profile/submitRegisterClientIps", Tag: "profile", Summary: "上报注册客户端IP"},
 	{OldMethod: "post", OldPath: "/userInfo/getByInviteCode", NewPath: "/sofie/profile/lookupByInvite", Tag: "profile", Summary: "按邀请码查用户"},
 	{OldMethod: "post", OldPath: "/userInfo/reportInviter", NewPath: "/sofie/profile/submitInviter", Tag: "profile", Summary: "上报邀请人"},
 	{OldMethod: "post", OldPath: "/userInfo/inviteeList", NewPath: "/sofie/profile/browseInvitees", Tag: "profile", Summary: "名下邀请人列表"},

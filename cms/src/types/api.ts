@@ -32,6 +32,7 @@ export interface PageResponse<T = any> {
 
 export interface SysStat {
     totalGold: number
+    totalDiamond: number
     totalGoldConsume: number
     totalDiamondConsume: number
     totalRecharge: number
@@ -737,6 +738,8 @@ export interface UserRegisterUrlAttrDetailItem {
     type?: string
     ch?: string
     tjuserid?: string
+    acceptLanguage?: string
+    acceptReported?: boolean
     createdAt?: string | null
     updatedAt?: string | null
 }
@@ -843,6 +846,8 @@ export interface UserAppsFlyerAttributionReportItem {
     mediaSource?: string
     campaign?: string
     creativeId?: string
+    webViewUserAgent?: string
+    advertisingId?: string
     createdAt?: string | null
 }
 
@@ -2584,6 +2589,41 @@ export interface SaveAudienceOnlineAnchorGreetCfgRes {
     id: string
 }
 
+export interface UserSegmentGreetScriptStyleOption {
+    key: string
+    name: string
+}
+
+export interface UserSegmentGreetScriptSegmentItem {
+    segmentKey: string
+    segmentName: string
+    styleKey: string
+    lines: string[]
+    sortOrder: number
+}
+
+export interface GetUserSegmentGreetScriptsRes {
+    editLang: string
+    editLangSupported: boolean
+    styleOptions: UserSegmentGreetScriptStyleOption[]
+    segments: UserSegmentGreetScriptSegmentItem[]
+    updatedAt?: string
+}
+
+export interface SaveUserSegmentGreetScriptSegmentInput {
+    segmentKey: string
+    styleKey?: string
+    lines?: string[]
+}
+
+export interface SaveUserSegmentGreetScriptsReq {
+    segments: SaveUserSegmentGreetScriptSegmentInput[]
+}
+
+export interface SaveUserSegmentGreetScriptsRes {
+    success: boolean
+}
+
 export interface WalletExchangeCfg {
     id: string
     goldToDiamondRate: number
@@ -2857,6 +2897,8 @@ export interface AttrReportCfg {
     id: string
     baseApi: string
     secretKey: string
+  /** 非首充 TJ event_name=Recharge，默认关 */
+    rechargeEventEnabled: boolean
     createdAt: string
     updatedAt: string
 }
@@ -2869,6 +2911,7 @@ export interface SaveAttrReportCfgReq {
     id?: number
     baseApi: string
     secretKey: string
+    rechargeEventEnabled?: boolean
 }
 
 export interface SaveAttrReportCfgRes {

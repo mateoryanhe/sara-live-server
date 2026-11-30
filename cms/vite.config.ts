@@ -31,6 +31,8 @@ export default defineConfig(({mode}) => {
             }),
             Components({
                 resolvers: [ElementPlusResolver()],
+                // 生产/测试 build 不写 components.d.ts，避免 Windows 上文件被占用时 UNKNOWN 写盘失败
+                dts: mode === 'development',
             }),
             appVersionPlugin({version: appVersion}),
         ],

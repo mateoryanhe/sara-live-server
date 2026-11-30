@@ -160,18 +160,18 @@
 - 表 `attr_report_cfgs`：`base_api`（只填主机，如 `https://cdntk.showsme.click`）、`secret_key`（→ body `api_token`）
 - 上报固定拼路径：`{baseApi}/tj/api/accept.php`
 - 业务通用方法：`attrreport.PostAccept(ctx, payload)` / `PostAcceptAsync`（xrpool）；未配置则跳过
-- 所有事件必带：`event_time`（Unix 秒/UTC）、`country`（ISO alpha-2 如 `ID`；注册国→登录国→IP Geo，解析不到空串）
+- 所有事件必带：`event_time`（Unix 秒/UTC）、`country`（ISO alpha-2 如 `ID`；注册国→登录国→IP Geo，解析不到空串）、`accept_language`（`X-Language` 优先否则 `Accept-Language`，可空；注册写入 `user_register_url_attrs.accept_language`，首充 Purchase 复用）
 - CMS 接口：`/attrReportCfg/getAttrReportCfg`、`/attrReportCfg/saveAttrReportCfg`
 
 ## 注册 URL 归因 registerAttr（2026-11-11）
 
-- 表 `user_register_url_attrs`（主键=userId，syndb；**仅客户端上报了 registerAttr 才入库**）
+- 表 `user_register_url_attrs`（主键=userId，syndb；有 `registerAttr` 或上报流程写入时入库，type/ch/tjuserid 可全空）
 - Find：缓存命中（含负缓存 `PublishRow(nil)`）不打库；库无记录写 `nil` 占位防穿透；Save/Publish 真实行会覆盖负缓存
 - 字段：`type`（`pwa`/`h5`/`apk`）、`ch`、`tjuserid`
-- 前端：`deviceInfo.registerAttr: { "type":"h5", "ch":"123", "tjuserid":"456" }`
-- 注册：有 `registerAttr` → 入库 + `CompleteRegistration`；无上报 → `MarkRegisterUrlAttrAbsent` 只写负缓存不上库
+- 前端（可选）：`deviceInfo.registerAttr: { "type":"h5", "ch":"123", "tjuserid":"456" }`
+- 注册：**新用户一律** `PostAccept(CompleteRegistration)`；未带 `registerAttr` 时 type/ch/tjuserid 空串仍 POST；带了对象则按字段入库（tjuserid 可空）
 - CMS 用户详情「基本信息 → 用户归因」：`registerUrlAttr`（type/ch/tjuserid）+ 既有 `promotionAttribution`
-- 普通用户账号首充：订阅 `RechargeGoldArrivedEvent`（`IsAccountFirst`）→ `FindUserRegisterUrlAttrByUserId` 有有效记录才 `PostAccept(Purchase)`；排除币商/白名单；Find 命中负缓存不打库；Purchase 带 `currency`/`value`（订单 `Currency`+`Price` 美金，缺币种有金额时默认 `USD`，无则 omitempty）
+- 普通用户充值到账：`RechargeGoldArrivedEvent` → `PostAccept`；首充 `Purchase`；非首充 `Recharge`（CMS「充值事件上报」`recharge_event_enabled` 默认关，仅 Recharge 受控）；`type` 非空；排除币商/白名单；带 `currency`/`value`
 
 ## module/stat 队列（2026-09-04）
 

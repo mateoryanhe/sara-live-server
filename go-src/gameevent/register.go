@@ -7,6 +7,7 @@ import (
 
 	"github.com/gogf/gf/v2/frame/g"
 	"xr-game-server/core/event"
+	"xr-game-server/core/httpserver"
 	userentity "xr-game-server/entity/user"
 	"xr-game-server/module/promotionattribution"
 	"xr-game-server/module/randomnick"
@@ -28,13 +29,15 @@ type RegisterEventData struct {
 	PairedPromotionChannelCode int    // H5-App 配对成功时的推广URL渠道编码(deviceInfo.ch 或兼容 h5AppCh+apkCh),0 为无
 	RegisterAccountChannel     uint   // accounts.channel
 	RegisterPromotionPlatform  string // h5/app, 优先 X-Platform(web→h5,android/ios→app),否则 accounts.channel
-	// RegisterUrlAttr* 来自 deviceInfo.registerAttr; HasRegisterUrlAttr=false 表示客户端未上报,不上库/不上报 accept
+	// RegisterUrlAttr* 来自 deviceInfo.registerAttr; HasRegisterUrlAttr=是否带了 registerAttr 对象.
 	HasRegisterUrlAttr bool
 	RegisterUrlAttrType     string
 	RegisterUrlAttrCh       string
 	RegisterUrlAttrTjUserId string
 	DeviceModel             string
 	OsVersion               string
+	WebViewUserAgent        string // 注册请求头 WebView UA(CompleteRegistration 补上报)
+	AdvertisingId           string // 注册请求头 X-Madid
 }
 
 func NewRegisterEventData(userId uint64, registeredAt time.Time) *RegisterEventData {
@@ -71,9 +74,9 @@ func NewRegisterEventDataFromCtxWithDevice(ctx context.Context, userId uint64, r
 		pairedCode = promotionattribution.PairedPromotionChannelCodeFromDevice(deviceInfo)
 		deviceModel = strings.TrimSpace(deviceInfo.DeviceModel)
 		osVersion = strings.TrimSpace(deviceInfo.OsVersion)
-		if t, c, tj, ok := deviceInfo.RegisterAttr.Normalize(); ok {
+		if deviceInfo.RegisterAttr != nil {
 			hasAttr = true
-			attrType, attrCh, attrTj = t, c, tj
+			attrType, attrCh, attrTj = deviceInfo.RegisterAttr.FieldsNormalized()
 		}
 	}
 	return &RegisterEventData{
@@ -90,5 +93,7 @@ func NewRegisterEventDataFromCtxWithDevice(ctx context.Context, userId uint64, r
 		RegisterUrlAttrTjUserId:    attrTj,
 		DeviceModel:                deviceModel,
 		OsVersion:                  osVersion,
+		WebViewUserAgent:           httpserver.GetWebViewUserAgentFromContext(ctx),
+		AdvertisingId:              httpserver.GetAdvertisingIdFromContext(ctx),
 	}
 }

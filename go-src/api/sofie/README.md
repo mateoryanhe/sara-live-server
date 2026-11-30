@@ -28,6 +28,7 @@
 | `profile` | 提交反馈 | 需要登录 | `POST /userInfo/feedback` | `POST /sofie/profile/submitOpinion` |
 | `profile` | 举报用户 | 需要登录 | `POST /userInfo/report` | `POST /sofie/profile/submitComplaint` |
 | `profile` | 上报归因 | 需要登录 | `POST /userInfo/reportAttribution` | `POST /sofie/profile/submitAttribution` |
+| `profile` | 上报注册客户端IP | 需要登录 | `POST /userInfo/reportRegisterClientIps` | `POST /sofie/profile/submitRegisterClientIps` |
 | `profile` | 按邀请码查用户 | 需要登录 | `POST /userInfo/getByInviteCode` | `POST /sofie/profile/lookupByInvite` |
 | `profile` | 上报邀请人 | 需要登录 | `POST /userInfo/reportInviter` | `POST /sofie/profile/submitInviter` |
 | `profile` | 名下邀请人列表 | 需要登录 | `POST /userInfo/inviteeList` | `POST /sofie/profile/browseInvitees` |

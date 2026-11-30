@@ -31,6 +31,7 @@ APIS = [
     ("/userInfo/feedback", "yes", "(&controller.UserInfoController{}).Feedback", "提交反馈", "profile", "submitOpinion"),
     ("/userInfo/report", "yes", "(&controller.UserInfoController{}).Report", "举报用户", "profile", "submitComplaint"),
     ("/userInfo/reportAttribution", "yes", "(&controller.UserInfoController{}).ReportAttribution", "上报归因", "profile", "submitAttribution"),
+    ("/userInfo/reportRegisterClientIps", "yes", "(&controller.UserInfoController{}).ReportRegisterClientIps", "上报注册客户端IP", "profile", "submitRegisterClientIps"),
     ("/userInfo/getByInviteCode", "yes", "(&controller.UserInfoController{}).GetUserInfoByInviteCode", "按邀请码查用户", "profile", "lookupByInvite"),
     ("/userInfo/reportInviter", "yes", "(&controller.UserInfoController{}).ReportInviter", "上报邀请人", "profile", "submitInviter"),
     ("/userInfo/inviteeList", "yes", "(&controller.UserInfoController{}).InviteeList", "名下邀请人列表", "profile", "browseInvitees"),
@@ -267,6 +268,7 @@ def write_go():
             for _old, fn, _summary, act in items:
                 lines.append(f'\t\t{{Path: "/{act}", Handler: {handler_expr(fn)}}},')
             lines.append("\t})")
+    lines.append("\tregisterSofieOnlyRoutes()")
     lines.append("\tsetupSofieOpenApi()")
     lines.append("}")
     lines.append("")

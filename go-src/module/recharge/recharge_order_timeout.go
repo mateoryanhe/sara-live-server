@@ -8,9 +8,11 @@ import (
 	"github.com/gogf/gf/v2/os/gctx"
 	"github.com/gogf/gf/v2/os/gmlock"
 	"github.com/gogf/gf/v2/os/gtimer"
+	"xr-game-server/core/event"
 	"xr-game-server/core/xrtimer"
 	"xr-game-server/dao/rechargeorderdao"
 	"xr-game-server/entity/recharge"
+	"xr-game-server/gameevent"
 )
 
 const rechargeOrderPayTimeout = 30 * time.Minute
@@ -82,5 +84,6 @@ func cancelRechargeOrderOnTimeout(ctx context.Context, orderId uint64) {
 	order.SetStatus(entity.RechargeOrderStatusCancelled)
 	order.SetUpdatedAt(now)
 	rechargeorderdao.FlushOrderCache(order)
+	event.Pub(gameevent.RechargeOrderPayTimeoutEvent, gameevent.NewRechargeOrderPayTimeoutEventData(orderId))
 	//g.Log().Infof(ctx, "recharge order pay timeout cancelled orderId=%d userId=%d", orderId, order.UserId)
 }

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
+	"xr-game-server/core/httpserver"
 	userentity "xr-game-server/entity/user"
 )
 
@@ -15,6 +16,7 @@ type RegisterAttribution struct {
 	EventSourceURL  string
 	MetaFbp         string
 	MetaFbc         string
+	AcceptLanguage  string // X-Language 或 Accept-Language,可空
 }
 
 func registerAttributionFromCtx(ctx context.Context, deviceInfo *userentity.DeviceInfo) RegisterAttribution {
@@ -23,6 +25,7 @@ func registerAttributionFromCtx(ctx context.Context, deviceInfo *userentity.Devi
 	if r != nil {
 		out.ClientIPAddress = strings.TrimSpace(r.GetClientIp())
 		out.ClientUserAgent = strings.TrimSpace(r.Header.Get("User-Agent"))
+		out.AcceptLanguage = httpserver.GetAcceptLanguageRaw(r)
 		out.EventSourceURL = strings.TrimSpace(r.Header.Get("Referer"))
 		if out.EventSourceURL == "" {
 			out.EventSourceURL = strings.TrimSpace(r.Header.Get("Origin"))

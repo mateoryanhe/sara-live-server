@@ -20,6 +20,8 @@ const (
 	UserAttributionReportMediaSource        db.TbCol = "media_source"
 	UserAttributionReportCampaign           db.TbCol = "campaign"
 	UserAttributionReportCreativeId         db.TbCol = "creative_id"
+	UserAttributionReportWebViewUserAgent   db.TbCol = "web_view_user_agent"
+	UserAttributionReportAdvertisingId      db.TbCol = "advertising_id"
 )
 
 // UserAttributionReport App 归因上报记录(append-only, syndb 缓冲入库)
@@ -33,13 +35,15 @@ type UserAttributionReport struct {
 	MediaSource        string `gorm:"size:128;default:'';comment:AF media_source" json:"mediaSource"`
 	Campaign           string `gorm:"size:256;default:'';comment:AF campaign" json:"campaign"`
 	CreativeId         string `gorm:"size:128;default:'';comment:AF creative_id" json:"creativeId"`
+	WebViewUserAgent   string `gorm:"size:512;default:'';comment:请求头X-WebView-User-Agent" json:"webViewUserAgent"`
+	AdvertisingId      string `gorm:"size:64;default:'';comment:请求头X-Madid(广告ID)" json:"advertisingId"`
 }
 
 func NewUserAttributionReport(
 	userId uint64,
 	packageName string,
 	attributionEnabled bool,
-	appsFlyerDevKey, source, mediaSource, campaign, creativeId string,
+	appsFlyerDevKey, source, mediaSource, campaign, creativeId, webViewUserAgent, advertisingId string,
 ) *UserAttributionReport {
 	now := time.Now()
 	row := &UserAttributionReport{}
@@ -54,6 +58,8 @@ func NewUserAttributionReport(
 	row.SetMediaSource(mediaSource)
 	row.SetCampaign(campaign)
 	row.SetCreativeId(creativeId)
+	row.SetWebViewUserAgent(webViewUserAgent)
+	row.SetAdvertisingId(advertisingId)
 	return row
 }
 
@@ -97,6 +103,16 @@ func (r *UserAttributionReport) SetCreativeId(v string) {
 	syndb.AddData(TbUserAttributionReport, UserAttributionReportCreativeId, &syndb.ColData{IdVal: r.ID, ColVal: v})
 }
 
+func (r *UserAttributionReport) SetWebViewUserAgent(v string) {
+	r.WebViewUserAgent = v
+	syndb.AddData(TbUserAttributionReport, UserAttributionReportWebViewUserAgent, &syndb.ColData{IdVal: r.ID, ColVal: v})
+}
+
+func (r *UserAttributionReport) SetAdvertisingId(v string) {
+	r.AdvertisingId = v
+	syndb.AddData(TbUserAttributionReport, UserAttributionReportAdvertisingId, &syndb.ColData{IdVal: r.ID, ColVal: v})
+}
+
 func (r *UserAttributionReport) SetCreatedAt(v time.Time) {
 	r.CreatedAt = v
 	syndb.AddData(TbUserAttributionReport, db.CreatedAtName, &syndb.ColData{IdVal: r.ID, ColVal: v})
@@ -118,5 +134,7 @@ func initUserAttributionReport() {
 	syndb.RegQuick(TbUserAttributionReport, UserAttributionReportMediaSource)
 	syndb.RegQuick(TbUserAttributionReport, UserAttributionReportCampaign)
 	syndb.RegQuick(TbUserAttributionReport, UserAttributionReportCreativeId)
+	syndb.RegQuick(TbUserAttributionReport, UserAttributionReportWebViewUserAgent)
+	syndb.RegQuick(TbUserAttributionReport, UserAttributionReportAdvertisingId)
 	migrate.AutoMigrate(&UserAttributionReport{})
 }

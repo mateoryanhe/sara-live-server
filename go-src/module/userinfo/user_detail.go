@@ -53,9 +53,14 @@ func toUserRegisterUrlAttrDetailItem(row *userentity.UserRegisterUrlAttr) *accou
 		return nil
 	}
 	item := &accountdto.UserRegisterUrlAttrDetailItem{
-		Type:     strings.TrimSpace(row.Type),
-		Ch:       strings.TrimSpace(row.Ch),
-		TjUserId: strings.TrimSpace(row.TjUserId),
+		Type:           strings.TrimSpace(row.Type),
+		Ch:             strings.TrimSpace(row.Ch),
+		TjUserId:       strings.TrimSpace(row.TjUserId),
+		AcceptLanguage: strings.TrimSpace(row.AcceptLanguage),
+		AcceptReported:    row.AcceptReported,
+		ClientIpv4:        strings.TrimSpace(row.ClientIPv4),
+		ClientIpv6:        strings.TrimSpace(row.ClientIPv6),
+		ClientIpsReported: row.ClientIPsReported,
 	}
 	if !row.CreatedAt.IsZero() {
 		createdAt := row.CreatedAt
@@ -322,6 +327,8 @@ func toUserAppsFlyerAttributionReportItems(rows []*userentity.UserAttributionRep
 			MediaSource:        strings.TrimSpace(row.MediaSource),
 			Campaign:           strings.TrimSpace(row.Campaign),
 			CreativeId:         strings.TrimSpace(row.CreativeId),
+			WebViewUserAgent:   strings.TrimSpace(row.WebViewUserAgent),
+			AdvertisingId:      strings.TrimSpace(row.AdvertisingId),
 		}
 		if !row.CreatedAt.IsZero() {
 			createdAt := row.CreatedAt

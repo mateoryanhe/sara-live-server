@@ -72,6 +72,10 @@ func (c *UserInfoController) ReportAttribution(ctx context.Context, req *userinf
 	return userinfo.ReportAttribution(ctx, req)
 }
 
+func (c *UserInfoController) ReportRegisterClientIps(ctx context.Context, req *userinfodto.ReportRegisterClientIpsReq) (res *userinfodto.ReportRegisterClientIpsRes, err error) {
+	return userinfo.ReportRegisterClientIps(ctx, req)
+}
+
 func (c *UserInfoController) GetUserInfoByInviteCode(ctx context.Context, req *userinfodto.GetUserInfoByInviteCodeReq) (res *userinfodto.GetUserInfoByInviteCodeRes, err error) {
 	return userinfo.GetUserInfoByInviteCode(ctx, req)
 }

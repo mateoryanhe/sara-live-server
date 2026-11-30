@@ -35,6 +35,20 @@ func GetLang(r *ghttp.Request) lang.Lang {
 	return lang.Parse(r.GetHeader(AcceptLanguageHeader))
 }
 
+// GetAcceptLanguageRaw 上报/归因用原始语言串: 优先 X-Language(含 X-Langue),否则 Accept-Language;可空.
+func GetAcceptLanguageRaw(r *ghttp.Request) string {
+	if r == nil {
+		return ""
+	}
+	if raw := strings.TrimSpace(r.GetHeader(XLanguageHeader)); raw != "" {
+		return raw
+	}
+	if raw := strings.TrimSpace(r.GetHeader(XLangueHeader)); raw != "" {
+		return raw
+	}
+	return strings.TrimSpace(r.GetHeader(AcceptLanguageHeader))
+}
+
 // GetLangFromContext 从上下文关联的请求中解析客户端语言
 func GetLangFromContext(ctx context.Context) lang.Lang {
 	r := g.RequestFromCtx(ctx)

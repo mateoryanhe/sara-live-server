@@ -100,16 +100,23 @@ type UserAppsFlyerAttributionReportItem struct {
 	MediaSource        string     `json:"mediaSource"`
 	Campaign           string     `json:"campaign"`
 	CreativeId         string     `json:"creativeId"`
+	WebViewUserAgent   string     `json:"webViewUserAgent" dc:"请求头 X-WebView-User-Agent"`
+	AdvertisingId      string     `json:"advertisingId" dc:"请求头 X-Madid"`
 	CreatedAt          *time.Time `json:"createdAt"`
 }
 
 // UserRegisterUrlAttrDetailItem CMS 用户详情：注册 URL 归因(user_register_url_attrs, accept 上报用)
 type UserRegisterUrlAttrDetailItem struct {
-	Type      string     `json:"type" dc:"pwa/h5/apk"`
-	Ch        string     `json:"ch" dc:"渠道编号"`
-	TjUserId  string     `json:"tjuserid" dc:"推广用户ID"`
-	CreatedAt *time.Time `json:"createdAt"`
-	UpdatedAt *time.Time `json:"updatedAt"`
+	Type           string     `json:"type" dc:"pwa/h5/apk"`
+	Ch             string     `json:"ch" dc:"渠道编号"`
+	TjUserId       string     `json:"tjuserid" dc:"推广用户ID"`
+	AcceptLanguage string     `json:"acceptLanguage" dc:"注册时X-Language/Accept-Language"`
+	AcceptReported     bool       `json:"acceptReported" dc:"CompleteRegistration 是否已上报 accept"`
+	ClientIpv4         string     `json:"clientIpv4" dc:"前端上报 client_ipv4"`
+	ClientIpv6         string     `json:"clientIpv6" dc:"前端上报 client_ipv6"`
+	ClientIpsReported  bool       `json:"clientIpsReported" dc:"是否已上报客户端 IP"`
+	CreatedAt          *time.Time `json:"createdAt"`
+	UpdatedAt      *time.Time `json:"updatedAt"`
 }
 
 // UserCumulativeStatDetailItem 累计统计(user_cumulative_stats)

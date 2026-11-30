@@ -159,6 +159,7 @@ func Init() {
 		{Path: "/submitOpinion", Handler: jsonHandler((&controller.UserInfoController{}).Feedback)},
 		{Path: "/submitComplaint", Handler: jsonHandler((&controller.UserInfoController{}).Report)},
 		{Path: "/submitAttribution", Handler: jsonHandler((&controller.UserInfoController{}).ReportAttribution)},
+		{Path: "/submitRegisterClientIps", Handler: jsonHandler((&controller.UserInfoController{}).ReportRegisterClientIps)},
 		{Path: "/lookupByInvite", Handler: jsonHandler((&controller.UserInfoController{}).GetUserInfoByInviteCode)},
 		{Path: "/submitInviter", Handler: jsonHandler((&controller.UserInfoController{}).ReportInviter)},
 		{Path: "/browseInvitees", Handler: jsonHandler((&controller.UserInfoController{}).InviteeList)},
@@ -286,6 +287,7 @@ func Init() {
 	httpserver.RegAppRouteGroup("/sofie/wealth", []httpserver.AppRoute{
 		{Path: "/browseBoard", Handler: jsonHandler((&controller.RichRankAppController{}).AppRichRankList)},
 	})
+	registerSofieOnlyRoutes()
 	setupSofieOpenApi()
 }
 

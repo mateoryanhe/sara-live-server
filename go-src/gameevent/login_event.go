@@ -13,16 +13,20 @@ const LoginEvent event.Type = "LoginEvent"
 
 // LoginEventData 登录事件载荷.
 type LoginEventData struct {
-	UserId         uint64
-	ClientPlatform string // 请求头 X-Platform 规范化: android / ios / web
-	ClientLang     lang.Lang // X-Language / Accept-Language
+	UserId             uint64
+	ClientPlatform     string // 请求头 X-Platform 规范化: android / ios / web
+	ClientLang         lang.Lang // X-Language / Accept-Language
+	WebViewUserAgent   string // X-WebView-User-Agent / X-Webview-User-Agent
+	AdvertisingId      string // X-Madid
 }
 
 func NewLoginEventDataFromCtx(ctx context.Context, userId uint64) *LoginEventData {
 	return &LoginEventData{
-		UserId:         userId,
-		ClientPlatform: StatClientPlatformFromCtx(ctx),
-		ClientLang:     httpserver.GetLangFromContext(ctx),
+		UserId:           userId,
+		ClientPlatform:   StatClientPlatformFromCtx(ctx),
+		ClientLang:       httpserver.GetLangFromContext(ctx),
+		WebViewUserAgent: httpserver.GetWebViewUserAgentFromContext(ctx),
+		AdvertisingId:    httpserver.GetAdvertisingIdFromContext(ctx),
 	}
 }
 

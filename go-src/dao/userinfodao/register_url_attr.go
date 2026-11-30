@@ -34,16 +34,13 @@ func FindUserRegisterUrlAttrByUserId(userId uint64) *entity.UserRegisterUrlAttr 
 		}
 		return nil
 	}
-	var data *entity.UserRegisterUrlAttr
-	_ = g.Model(string(entity.TbUserRegisterUrlAttr)).Unscoped().Where(g.Map{
-		string(db.IdName): userId,
-	}).Scan(&data)
-	if data == nil || data.ID == 0 || !data.HasValues() {
-		// 库无有效记录: 负缓存占位,后续 Find 不再打库
-		userRegisterUrlAttrCacheMgr.PublishRow(ctx, userId, nil)
+	data := GetUserRegisterUrlAttrRow(userId)
+	if data == nil || !data.HasValues() {
+		if data == nil {
+			userRegisterUrlAttrCacheMgr.PublishRow(ctx, userId, nil)
+		}
 		return nil
 	}
-	userRegisterUrlAttrCacheMgr.PublishRow(ctx, data.ID, data)
 	return data
 }
 
@@ -63,22 +60,63 @@ func MarkRegisterUrlAttrAbsent(userId uint64) {
 	userRegisterUrlAttrCacheMgr.PublishRow(gctx.New(), userId, nil)
 }
 
-// SaveRegisterUrlAttr 仅在有有效归因数据时入库;无数据跳过;已存在有效记录不覆盖.
+// GetUserRegisterUrlAttrRow 按 userId 读取归因行(含仅 type、未 TJ 上报行); 无库记录则 nil.
+func GetUserRegisterUrlAttrRow(userId uint64) *entity.UserRegisterUrlAttr {
+	if userId == 0 || userRegisterUrlAttrCacheMgr == nil {
+		return nil
+	}
+	ctx := gctx.New()
+	if cached, ok := userRegisterUrlAttrCacheMgr.GetRowCached(ctx, userId); ok {
+		if cached == nil {
+			return nil
+		}
+		if cached.ID != 0 {
+			return cached
+		}
+	}
+	var data *entity.UserRegisterUrlAttr
+	_ = g.Model(string(entity.TbUserRegisterUrlAttr)).Unscoped().Where(g.Map{
+		string(db.IdName): userId,
+	}).Scan(&data)
+	if data == nil || data.ID == 0 {
+		userRegisterUrlAttrCacheMgr.PublishRow(ctx, userId, nil)
+		return nil
+	}
+	userRegisterUrlAttrCacheMgr.PublishRow(ctx, data.ID, data)
+	return data
+}
+
+// SaveRegisterUrlAttr 写入/合并注册 URL 归因; 至少 type/ch/tjuserid 之一非空才落库.
 // 新建后 Publish 覆盖可能存在的负缓存.
-func SaveRegisterUrlAttr(userId uint64, typ, ch, tjUserId string) *entity.UserRegisterUrlAttr {
+func SaveRegisterUrlAttr(userId uint64, typ, ch, tjUserId, acceptLanguage string) *entity.UserRegisterUrlAttr {
 	if userId == 0 {
 		return nil
 	}
 	typ = strings.TrimSpace(typ)
 	ch = strings.TrimSpace(ch)
 	tjUserId = strings.TrimSpace(tjUserId)
+	acceptLanguage = strings.TrimSpace(acceptLanguage)
 	if typ == "" && ch == "" && tjUserId == "" {
 		return nil
 	}
-	if existing := FindUserRegisterUrlAttrByUserId(userId); existing != nil {
-		return existing
+	row := GetUserRegisterUrlAttrRow(userId)
+	if row == nil {
+		row = entity.NewUserRegisterUrlAttr(userId, typ, ch, tjUserId, acceptLanguage)
+		PublishUserRegisterUrlAttr(row)
+		return row
 	}
-	row := entity.NewUserRegisterUrlAttr(userId, typ, ch, tjUserId)
+	if typ != "" && strings.TrimSpace(row.Type) != typ {
+		row.SetType(typ)
+	}
+	if ch != "" && strings.TrimSpace(row.Ch) == "" {
+		row.SetCh(ch)
+	}
+	if tjUserId != "" && strings.TrimSpace(row.TjUserId) == "" {
+		row.SetTjUserId(tjUserId)
+	}
+	if acceptLanguage != "" && strings.TrimSpace(row.AcceptLanguage) == "" {
+		row.SetAcceptLanguage(acceptLanguage)
+	}
 	PublishUserRegisterUrlAttr(row)
 	return row
 }
@@ -92,5 +130,31 @@ func SaveRegisterUrlAttrFromDevice(userId uint64, info *entity.DeviceInfo) *enti
 	if !ok {
 		return nil
 	}
-	return SaveRegisterUrlAttr(userId, typ, ch, tjUserId)
+	return SaveRegisterUrlAttr(userId, typ, ch, tjUserId, "")
+}
+
+// SaveRegisterUrlAttrClientIPs 前端上报注册 TJ 用 client_ipv4/client_ipv6; 至少其一非空.
+// 无行时建空归因行; 成功后 client_ips_reported=1.
+func SaveRegisterUrlAttrClientIPs(userId uint64, ipv4, ipv6 string) *entity.UserRegisterUrlAttr {
+	if userId == 0 {
+		return nil
+	}
+	ipv4 = strings.TrimSpace(ipv4)
+	ipv6 = strings.TrimSpace(ipv6)
+	if ipv4 == "" && ipv6 == "" {
+		return nil
+	}
+	row := GetUserRegisterUrlAttrRow(userId)
+	if row == nil {
+		row = entity.NewUserRegisterUrlAttr(userId, "", "", "", "")
+	}
+	if ipv4 != "" {
+		row.SetClientIPv4(ipv4)
+	}
+	if ipv6 != "" {
+		row.SetClientIPv6(ipv6)
+	}
+	row.SetClientIPsReported(true)
+	PublishUserRegisterUrlAttr(row)
+	return row
 }

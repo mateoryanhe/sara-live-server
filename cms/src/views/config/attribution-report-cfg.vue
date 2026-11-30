@@ -16,6 +16,7 @@
       >
         <p>{{ t('pages.attrReportCfg.noticeLine1') }}</p>
         <p>{{ t('pages.attrReportCfg.noticeLine2') }}</p>
+        <p>{{ t('pages.attrReportCfg.noticeLine3') }}</p>
       </el-alert>
 
       <el-form ref="formRef" :model="formData" :rules="formRules" class="cfg-form" label-width="140px">
@@ -33,6 +34,10 @@
               show-password
               :placeholder="t('pages.attrReportCfg.secretKeyPlaceholder')"
           />
+        </el-form-item>
+        <el-form-item :label="t('pages.attrReportCfg.rechargeEventEnabled')">
+          <el-switch v-model="formData.rechargeEventEnabled"/>
+          <span class="switch-hint">{{ t('pages.attrReportCfg.rechargeEventEnabledHint') }}</span>
         </el-form-item>
         <el-form-item v-if="metaInfo.updatedAt" :label="t('pages.attrReportCfg.lastUpdated')">
           <span>{{ metaInfo.updatedAt }}</span>
@@ -60,6 +65,7 @@ const formData = reactive({
   id: '0',
   baseApi: '',
   secretKey: '',
+  rechargeEventEnabled: false,
 })
 
 const metaInfo = reactive({
@@ -84,12 +90,14 @@ const fetchCfg = async () => {
       formData.id = '0'
       formData.baseApi = ''
       formData.secretKey = ''
+      formData.rechargeEventEnabled = false
       metaInfo.updatedAt = ''
       return
     }
     formData.id = cfg.id
     formData.baseApi = cfg.baseApi ?? ''
     formData.secretKey = cfg.secretKey ?? ''
+    formData.rechargeEventEnabled = cfg.rechargeEventEnabled === true
     metaInfo.updatedAt = cfg.updatedAt ?? ''
   } catch (e) {
     console.error('fetch attr report cfg failed:', e)
@@ -109,6 +117,7 @@ const handleSave = async () => {
         id: Number(formData.id) || 0,
         baseApi: formData.baseApi.trim(),
         secretKey: formData.secretKey.trim(),
+        rechargeEventEnabled: formData.rechargeEventEnabled,
       })
       if (res.success) {
         ElMessage.success(t('pages.attrReportCfg.saveSuccess'))
@@ -148,5 +157,11 @@ onMounted(() => {
 
 .cfg-form {
   max-width: 720px;
+}
+
+.switch-hint {
+  margin-left: 12px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
 }
 </style>
