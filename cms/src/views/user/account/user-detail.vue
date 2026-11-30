@@ -232,6 +232,15 @@
                       <el-descriptions-item :label="t('pages.userList.registerUrlAttrTjUserId')">
                         {{ detail.registerUrlAttr?.tjuserid || '-' }}
                       </el-descriptions-item>
+                      <el-descriptions-item :label="t('pages.userList.registerUrlAttrAcceptReported')">
+                        <el-tag :type="detail.registerUrlAttr?.acceptReported ? 'success' : 'info'" size="small">
+                          {{
+                            detail.registerUrlAttr?.acceptReported
+                                ? t('pages.userList.registerUrlAttrAcceptReportedYes')
+                                : t('pages.userList.registerUrlAttrAcceptReportedNo')
+                          }}
+                        </el-tag>
+                      </el-descriptions-item>
                       <el-descriptions-item :label="t('common.createdAt')">
                         {{ formatDate(detail.registerUrlAttr?.createdAt) }}
                       </el-descriptions-item>
@@ -332,6 +341,18 @@
                       :label="t('pages.userList.appsFlyerAttributionDevKey')"
                       min-width="160"
                       prop="appsFlyerDevKey"
+                      show-overflow-tooltip
+                  />
+                  <el-table-column
+                      :label="t('pages.userList.appsFlyerAttributionWebViewUserAgent')"
+                      min-width="200"
+                      prop="webViewUserAgent"
+                      show-overflow-tooltip
+                  />
+                  <el-table-column
+                      :label="t('pages.userList.appsFlyerAttributionAdvertisingId')"
+                      min-width="160"
+                      prop="advertisingId"
                       show-overflow-tooltip
                   />
                 </el-table>

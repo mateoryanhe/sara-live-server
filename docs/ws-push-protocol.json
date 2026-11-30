@@ -714,13 +714,36 @@
         "anchorAvatar": "https://cdn.example.com/anchor.jpg",
         "message": "主播邀请你通话"
       }
+    },
+    {
+      "cmd": 47,
+      "name": "LiveRoomGameWin",
+      "description": "用户在直播间内游戏派彩赢钱(厂商 transfer win_amount>0; user_ext.game_live_room_id>0)",
+      "target": "房间内全体在线观众 + 主播(含 push.Data(roomId))",
+      "dataType": "GameWinPushItem",
+      "data": {
+        "roomId": { "type": "uint64", "json": "roomId", "description": "直播间ID(字符串序列化)" },
+        "userId": { "type": "uint64", "json": "userId", "description": "赢钱用户ID" },
+        "nickname": { "type": "string", "json": "nickname", "description": "用户昵称" },
+        "gameId": { "type": "string", "json": "gameId", "description": "厂商游戏ID/编码" },
+        "gameName": { "type": "string", "json": "gameName", "description": "游戏名称(优先 nameEn)" },
+        "winAmount": { "type": "float64", "json": "winAmount", "description": "赢的金额(金币)" }
+      },
+      "example": {
+        "roomId": "1006615",
+        "userId": "20002",
+        "nickname": "玩家A",
+        "gameId": "mahjong-ways",
+        "gameName": "Mahjong Ways",
+        "winAmount": 1280
+      }
     }
   ],
   "sourceFiles": {
     "cmdConstants": "go-src/constants/cmd/tcp_cmd.go",
     "envelope": "go-src/core/httpserver/websocket.go (PushResp)",
     "errorDto": "go-src/core/push/error_dto.go",
-    "liveroomPayloads": "go-src/dto/liveroomdto/live_room_dto.go",
+    "liveroomPayloads": "go-src/dto/liveroomdto/live_room_dto.go (含 GameWinPushItem/cmd 47)",
     "callPayloads": "go-src/dto/calldto/call_push_dto.go",
     "messagePayloads": "go-src/dto/messagedto/private_message_dto.go, system_message_dto.go",
     "walletPayloads": "go-src/dto/diamonddto/cms_diamond_dto.go, go-src/dto/golddto/cms_gold_dto.go",

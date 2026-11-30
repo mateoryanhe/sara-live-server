@@ -131,3 +131,17 @@ type CMSGameStartLinkReq struct {
 type CMSGameStartLinkRes struct {
 	Link string `json:"link" dc:"游戏启动链接(有效期约2分钟,仅可使用一次)"`
 }
+
+// CMSMockGameWinPushReq CMS 测试推送游戏赢钱(cmd=47)
+type CMSMockGameWinPushReq struct {
+	g.Meta     `path:"/mockGameWinPush" method:"post" summary:"CMS测试游戏赢钱推送" tags:"游戏平台配置"`
+	UserId     uint64  `json:"userId,string" v:"required#用户ID不能为空" dc:"目标用户ID"`
+	GameCode   string  `json:"gameCode" v:"required#游戏编码不能为空" dc:"上架游戏 gameCode"`
+	WinAmount  float64 `json:"winAmount" v:"required|min:0.0001#赢钱金额必须大于0" dc:"赢钱金额(金币)"`
+}
+
+// CMSMockGameWinPushRes CMS 测试推送结果
+type CMSMockGameWinPushRes struct {
+	Success    bool   `json:"success"`
+	LiveRoomId uint64 `json:"liveRoomId,string" dc:"用户当前关联直播间(可能为0)"`
+}

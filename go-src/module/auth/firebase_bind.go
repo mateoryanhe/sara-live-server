@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gmlock"
@@ -12,7 +13,7 @@ import (
 	"xr-game-server/errercode"
 )
 
-// BindFirebase 将验证通过的 Firebase UID 绑定到当前登录账号。
+// BindFirebase 将 Firebase Token 中的邮箱绑定到当前登录账号(须含 email; 不写 firebase_uid).
 func BindFirebase(ctx context.Context, req *authdto.BindFirebaseReq) (*authdto.BindFirebaseRes, error) {
 	userId := httpserver.GetAuthId(ctx)
 	if userId == 0 {
@@ -21,13 +22,16 @@ func BindFirebase(ctx context.Context, req *authdto.BindFirebaseReq) (*authdto.B
 	if req == nil {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
-	firebaseUID, err := verifyFirebaseUID(ctx, req.IdToken)
+	_, email, err := verifyFirebaseCredentials(ctx, req.IdToken)
 	if err != nil {
+		if strings.Contains(err.Error(), "no email") {
+			return nil, errercode.ErrFirebaseEmailRequired()
+		}
 		g.Log().Warningf(ctx, "firebase bind token verification failed userId=%d: %v", userId, err)
 		return nil, errercode.CreateCode(errercode.LoginFail)
 	}
 
-	lockKey := fmt.Sprintf("firebase_uid:%s", firebaseUID)
+	lockKey := fmt.Sprintf("firebase_bind:%s", email)
 	gmlock.Lock(lockKey)
 	defer gmlock.Unlock(lockKey)
 
@@ -35,18 +39,17 @@ func BindFirebase(ctx context.Context, req *authdto.BindFirebaseReq) (*authdto.B
 	if ext == nil {
 		return nil, errercode.CreateCode(errercode.SysError)
 	}
-	current := normalizeFirebaseUID(ext.FirebaseUID)
+	current := normalizeEmailKey(ext.Email)
 	if current != "" {
-		if current == firebaseUID {
+		if current == email {
 			return &authdto.BindFirebaseRes{Success: true}, nil
 		}
 		return nil, errercode.CreateCode(errercode.FirebaseAlreadyBound)
 	}
-	if err := ensureFirebaseUIDAvailable(firebaseUID, userId); err != nil {
+	if err := ensureEmailAvailable(email, userId); err != nil {
 		return nil, err
 	}
-
-	ext.SetFirebaseUID(firebaseUID)
-	userinfodao.PublishUserExt(ext)
+	setUserExtEmailFirstWrite(userId, email)
+	userinfodao.PublishEmailUserIdCache(email, userId)
 	return &authdto.BindFirebaseRes{Success: true}, nil
 }

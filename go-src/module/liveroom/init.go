@@ -8,4 +8,5 @@ func Init() {
 	initRoomTagMemory()
 	initAnchorSettlement()
 	initAnchorAutoOnShelfWatch()
+	initGameWinPush()
 }

@@ -28,6 +28,7 @@ func consumeCurrencyJob(job *statJob) {
 		statAt = time.Now()
 	}
 	consumeGoldChange(ev)
+	consumeDiamondChange(ev)
 	consumeGoldConsume(ev, statAt)
 	consumeDiamondConsume(ev, statAt)
 }
@@ -53,6 +54,29 @@ func consumeGoldChange(ev *gameevent.CurrencyChangeEventData) {
 		return
 	}
 	stat.AddTotalGold(delta)
+}
+
+func consumeDiamondChange(ev *gameevent.CurrencyChangeEventData) {
+	if ev.Type != gameevent.CurrencyTypeDiamond || ev.Amount <= 0 {
+		return
+	}
+	if !shouldCountUserStat(ev.UserId) {
+		return
+	}
+	var delta float64
+	switch ev.Action {
+	case gameevent.CurrencyActionAdd:
+		delta = ev.Amount
+	case gameevent.CurrencyActionSub:
+		delta = -ev.Amount
+	default:
+		return
+	}
+	stat := statdao.GetSysStat()
+	if stat == nil {
+		return
+	}
+	stat.AddTotalDiamond(delta)
 }
 
 func consumeGoldConsume(ev *gameevent.CurrencyChangeEventData, statAt time.Time) {

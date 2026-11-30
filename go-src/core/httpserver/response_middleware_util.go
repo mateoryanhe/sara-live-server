@@ -60,7 +60,7 @@ func buildResponseResult(r *ghttp.Request, wrapSuccess func(any) any) responseBu
 		if sysError {
 			failResp.Message = err.Error() // errercode.GetMsg(errercode.SysError, GetLang(r))
 		} else {
-			failResp.Message = errercode.GetMsg(errercode.XRCode(code), GetLang(r))
+			failResp.Message = errercode.GetMsgWithParam(errercode.XRCode(code), GetLang(r), param)
 		}
 		respData = failResp
 	} else if wrapSuccess != nil {

@@ -544,7 +544,7 @@ func guildAnchorDailyEffectiveLiveToCSVRow(row *liveentity.DailyAnchorEffectiveL
 }
 
 // liveDailyEffectiveLiveToCSVRow 列顺序须与 CMS buildLiveDailyEffectiveLiveListCsvColumns 表头一致:
-// 日期,直播间ID,昵称,有效时长,心跳时长,9项收益,结算,创建,更新
+// 日期,直播间ID,昵称,有效时长,心跳时长,8项收益(无 totalIncome),结算,创建,更新
 func liveDailyEffectiveLiveToCSVRow(row *liveentity.DailyAnchorEffectiveLive, nicknameMap map[uint64]string, settledYesText, settledNoText string) []string {
 	if row == nil {
 		return nil
@@ -560,7 +560,7 @@ func liveDailyEffectiveLiveToCSVRow(row *liveentity.DailyAnchorEffectiveLive, ni
 		formatLiveDurationMinutes(row.LiveDuration),
 		formatLiveDurationMinutes(row.TotalLiveDuration),
 	}
-	cells = append(cells, incomeAmountOnlyCSVCells(&row.LiveRoomIncomeAmounts)...)
+	cells = append(cells, incomeAmountOnlyCSVCellsLiveDailyList(&row.LiveRoomIncomeAmounts)...)
 	cells = append(cells,
 		formatSettledText(row.Settled, settledYesText, settledNoText),
 		formatCSVTime(row.CreatedAt),

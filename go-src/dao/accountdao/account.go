@@ -2,6 +2,7 @@ package accountdao
 
 import (
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -45,9 +46,10 @@ func GetUserInfo(req *accountdto.QueryUserInfoReq) (int, []*accountdto.UserInfoD
 	param := make([]any, 0)
 	ctx := gctx.New()
 	ret := make([]*accountdto.UserInfoDto, 0)
-	if req.Key != "" {
-		sql += ` and (CAST(a.id AS CHAR) LIKE ? or a.open_id = ?)`
-		param = append(param, "%"+req.Key+"%", req.Key)
+	if key := strings.TrimSpace(req.Key); key != "" {
+		emailKey := strings.ToLower(key)
+		sql += ` and (CAST(a.id AS CHAR) LIKE ? or a.open_id = ? or IFNULL(e.email, '') LIKE ? or e.email = ?)`
+		param = append(param, "%"+key+"%", key, "%"+emailKey+"%", emailKey)
 	}
 	if req.StartTime != "" {
 		sql += ` and (a.created_at between ? and ?)`

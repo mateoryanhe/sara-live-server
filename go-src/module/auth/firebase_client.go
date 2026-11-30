@@ -61,24 +61,53 @@ func getFirebaseAuthClient(ctx context.Context) (*firebaseauth.Client, error) {
 	return firebaseAuthClient, firebaseAuthClientErr
 }
 
-func verifyFirebaseUID(ctx context.Context, idToken string) (string, error) {
+func verifyFirebaseIDToken(ctx context.Context, idToken string) (*firebaseauth.Token, error) {
 	idToken = strings.TrimSpace(idToken)
 	if idToken == "" || len(idToken) > 16384 {
-		return "", fmt.Errorf("firebase id token is invalid")
+		return nil, fmt.Errorf("firebase id token is invalid")
 	}
 	client, err := getFirebaseAuthClient(ctx)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	verifiedToken, err := client.VerifyIDToken(ctx, idToken)
 	if err != nil {
-		return "", fmt.Errorf("verify firebase id token: %w", err)
+		return nil, fmt.Errorf("verify firebase id token: %w", err)
 	}
-	firebaseUID := strings.TrimSpace(verifiedToken.UID)
-	if firebaseUID == "" {
-		return "", fmt.Errorf("firebase uid is empty")
+	if strings.TrimSpace(verifiedToken.UID) == "" {
+		return nil, fmt.Errorf("firebase uid is empty")
 	}
-	return firebaseUID, nil
+	return verifiedToken, nil
+}
+
+// verifyFirebaseCredentials 校验 ID Token; Firebase 登录须带可解析邮箱.
+func verifyFirebaseCredentials(ctx context.Context, idToken string) (uid, email string, err error) {
+	verifiedToken, err := verifyFirebaseIDToken(ctx, idToken)
+	if err != nil {
+		return "", "", err
+	}
+	uid = strings.TrimSpace(verifiedToken.UID)
+	email = normalizeEmailKey(firebaseClaimString(verifiedToken.Claims, "email"))
+	if email == "" {
+		return uid, "", fmt.Errorf("firebase token has no email")
+	}
+	return uid, email, nil
+}
+
+func firebaseClaimString(claims map[string]interface{}, key string) string {
+	if claims == nil || key == "" {
+		return ""
+	}
+	raw, ok := claims[key]
+	if !ok || raw == nil {
+		return ""
+	}
+	switch v := raw.(type) {
+	case string:
+		return strings.TrimSpace(v)
+	default:
+		return strings.TrimSpace(fmt.Sprint(v))
+	}
 }
 
 func newFirebaseAuthClient(ctx context.Context, projectId, serviceAccountJson string) (*firebaseauth.Client, error) {

@@ -49,7 +49,25 @@ func formatSettledText(settled bool, yesText, noText string) string {
 	return noText
 }
 
-// incomeAmountOnlyCSVCells 仅收益金额列(不含时长),与 CMS 每日流水列表导出表头一致
+// incomeAmountOnlyCSVCellsLiveDailyList 日志-每日流水列表导出(不含当天直播收益 totalIncome)
+func incomeAmountOnlyCSVCellsLiveDailyList(amounts *liveentity.LiveRoomIncomeAmounts) []string {
+	if amounts == nil {
+		return []string{"", "", "", "", "", "", "", "", ""}
+	}
+	return []string{
+		formatCSVFloat(amounts.TotalGameIncome),
+		formatCSVFloat(amounts.TotalSocialIncome),
+		formatCSVFloat(amounts.TotalGiftIncome),
+		formatCSVFloat(amounts.TotalPaidDanmakuIncome),
+		formatCSVFloat(amounts.TotalVideoCallIncome),
+		formatCSVFloat(amounts.TotalVideoCallTicketIncome),
+		formatCSVFloat(amounts.TotalVideoCallBillingIncome),
+		formatCSVFloat(amounts.TotalShortVideoIncome),
+		formatCSVFloat(amounts.TotalAnchorVideoIncome),
+	}
+}
+
+// incomeAmountOnlyCSVCells 仅收益金额列(不含时长),与 CMS 主播/工会每日流水导出表头一致
 func incomeAmountOnlyCSVCells(amounts *liveentity.LiveRoomIncomeAmounts) []string {
 	if amounts == nil {
 		return []string{"", "", "", "", "", "", "", "", "", ""}

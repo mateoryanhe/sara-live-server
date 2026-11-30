@@ -67,6 +67,7 @@ func assembleCMSSysStatRes(
 	}
 	res := &statdto.CMSSysStatRes{
 		TotalGold:                 statRow.TotalGold,
+		TotalDiamond:              statRow.TotalDiamond,
 		TotalGoldConsume:          statRow.TotalGoldConsume,
 		TotalDiamondConsume:       statRow.TotalDiamondConsume,
 		TotalRecharge:             statRow.TotalRecharge,

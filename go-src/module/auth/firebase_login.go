@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -17,37 +18,45 @@ import (
 	"xr-game-server/gameevent"
 )
 
-// FirebaseLogin 验证 Firebase ID Token，并按 Firebase UID 登录或注册账号.
+// FirebaseLogin 验证 Firebase ID Token; open_id=规范化邮箱, token 无 email 则失败(code=90).
 func FirebaseLogin(ctx context.Context, req *authdto.FirebaseLoginReq) (*authdto.FirebaseLoginRes, error) {
 	if req == nil {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
-	if err := ensureSimulatorLoginAllowed(ctx, req.DeviceInfo, &SimulatorDenyLogOpt{
-		LoginType: SimulatorLoginTypeFirebase,
-	}); err != nil {
-		return nil, err
-	}
-	uid, err := verifyFirebaseUID(ctx, req.IdToken)
+	_, email, err := verifyFirebaseCredentials(ctx, req.IdToken)
 	if err != nil {
+		if strings.Contains(err.Error(), "no email") {
+			return nil, errercode.ErrFirebaseEmailRequired()
+		}
 		g.Log().Warningf(ctx, "firebase id token verification failed: %v", err)
 		return nil, errercode.CreateCode(errercode.LoginFail)
 	}
+	if err := ensureSimulatorLoginAllowed(ctx, req.DeviceInfo, &SimulatorDenyLogOpt{
+		LoginType:  SimulatorLoginTypeFirebase,
+		OpenIdHint: email,
+		Channel:    FirebaseChannel,
+		Email:      email,
+	}); err != nil {
+		return nil, err
+	}
 
-	lockKey := fmt.Sprintf("firebase_uid:%s", uid)
+	lockKey := fmt.Sprintf("firebase_login:%s", email)
 	gmlock.Lock(lockKey)
 	defer gmlock.Unlock(lockKey)
 
-	account := findActiveAccountByBoundFirebaseUID(uid)
+	account := accountdao.FindActiveAccount(email, FirebaseChannel)
+	if account == nil {
+		account = findActiveAccountByBoundEmail(email)
+	}
 	isNewUser := false
 	if account == nil {
-		account = accountdao.FindActiveAccount(uid, FirebaseChannel)
-	}
-	if account == nil {
-		if err := ensureFirebaseUIDAvailable(uid, 0); err != nil {
+		if err := ensureEmailAvailable(email, 0); err != nil {
 			return nil, err
 		}
-		account = accountdao.RegisterAccount(uid, FirebaseChannel)
+		account = accountdao.RegisterAccount(email, FirebaseChannel)
 		isNewUser = true
+	} else if err := ensureEmailAvailable(email, account.ID); err != nil {
+		return nil, err
 	}
 	if account == nil || account.ID == 0 {
 		return nil, errercode.CreateCode(errercode.LoginFail)
@@ -56,20 +65,19 @@ func FirebaseLogin(ctx context.Context, req *authdto.FirebaseLoginReq) (*authdto
 		return nil, errercode.CreateCode(errercode.Ban)
 	}
 
+	if err := syncFirebaseLoginEmail(account.ID, email); err != nil {
+		return nil, err
+	}
+
 	httpReq := g.RequestFromCtx(ctx)
 	if isNewUser {
 		applyRegisterIpInfo(account, httpReq)
 	} else {
 		applyLoginIpInfo(account, httpReq)
 	}
-	accountdao.PublishAccountList(account.OpenId, account.Channel)
+	accountdao.PublishAccountList(email, account.Channel)
 
 	userinfodao.GetUserInfoByUserId(account.ID)
-	ext := userinfodao.GetUserExtByUserId(account.ID)
-	if ext != nil && normalizeFirebaseUID(ext.FirebaseUID) == "" && account.Channel == FirebaseChannel {
-		ext.SetFirebaseUID(uid)
-		userinfodao.PublishUserExt(ext)
-	}
 	tokenStr := xrtoken.AddAppToken(account.ID)
 	if req.DeviceInfo != nil {
 		userlogindevicedao.RefreshLoginDevice(account.ID, req.DeviceInfo)

@@ -227,7 +227,7 @@ const hasMenuPermission = (moduleName: string) => {
           </el-menu-item>
         </el-sub-menu>
         <el-sub-menu
-            v-if="hasMenuPermission('LiveRoomRecycleBinManagement') || hasMenuPermission('OneToOneRoomManagement') || hasMenuPermission('GuildManagement') || hasMenuPermission('GuildAnchorListManagement') || hasMenuPermission('PlatformAnchorList') || hasMenuPermission('GuildRecycleBinManagement') || hasMenuPermission('GuildCMSUserManagement') || hasMenuPermission('CustomerServiceCfgManagement') || hasMenuPermission('AudienceOnlineAnchorGreetManagement')"
+            v-if="hasMenuPermission('LiveRoomRecycleBinManagement') || hasMenuPermission('OneToOneRoomManagement') || hasMenuPermission('GuildManagement') || hasMenuPermission('GuildAnchorListManagement') || hasMenuPermission('PlatformAnchorList') || hasMenuPermission('GuildRecycleBinManagement') || hasMenuPermission('GuildCMSUserManagement') || hasMenuPermission('CustomerServiceCfgManagement') || hasMenuPermission('AudienceOnlineAnchorGreetManagement') || hasMenuPermission('UserSegmentGreetScriptManagement')"
             index="/anchor-guild">
           <template #title>
             <el-icon>
@@ -276,6 +276,12 @@ const hasMenuPermission = (moduleName: string) => {
               <ChatDotRound/>
             </el-icon>
             <span>{{ t('menu.AudienceOnlineAnchorGreetManagement') }}</span>
+          </el-menu-item>
+          <el-menu-item v-if="hasMenuPermission('UserSegmentGreetScriptManagement')" index="/operation/customer-service/user-segment-greet-script-cfg">
+            <el-icon>
+              <EditPen/>
+            </el-icon>
+            <span>{{ t('menu.UserSegmentGreetScriptManagement') }}</span>
           </el-menu-item>
           <el-menu-item v-if="hasMenuPermission('LiveRoomRecycleBinManagement')" index="/user/anchor/live-room-recycle-bin">
             <el-icon>
@@ -445,7 +451,7 @@ const hasMenuPermission = (moduleName: string) => {
           </el-menu-item>
         </el-sub-menu>
         <el-sub-menu
-            v-if="hasMenuPermission('GamePlatformCfgManagement') || hasMenuPermission('GameVendorGameListManagement') || hasMenuPermission('GameShelfListManagement') || hasMenuPermission('GameBetLogListManagement') || hasMenuPermission('GameWinLogListManagement')"
+            v-if="hasMenuPermission('GamePlatformCfgManagement') || hasMenuPermission('GameVendorGameListManagement') || hasMenuPermission('GameShelfListManagement') || hasMenuPermission('GameWinPushMockManagement') || hasMenuPermission('GameBetLogListManagement') || hasMenuPermission('GameWinLogListManagement')"
             index="/game">
           <template #title>
             <el-icon>
@@ -458,6 +464,12 @@ const hasMenuPermission = (moduleName: string) => {
               <Collection/>
             </el-icon>
             <span>{{ t('menu.GameShelfListManagement') }}</span>
+          </el-menu-item>
+          <el-menu-item v-if="hasMenuPermission('GameWinPushMockManagement')" index="/game/game-win-push-mock">
+            <el-icon>
+              <Promotion/>
+            </el-icon>
+            <span>{{ t('menu.GameWinPushMockManagement') }}</span>
           </el-menu-item>
           <el-menu-item v-if="hasMenuPermission('GamePlatformCfgManagement')" index="/game/game-platform-cfg">
             <el-icon>

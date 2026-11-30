@@ -33,6 +33,10 @@ class LiveRoomChatLineTile extends StatelessWidget {
       if (line.giftName.isEmpty && line.giftIcon.isEmpty) {
         return const SizedBox.shrink();
       }
+    } else if (line.isGameWin) {
+      if (line.senderName.isEmpty || line.winAmount <= 0) {
+        return const SizedBox.shrink();
+      }
     } else if (line.content.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -74,12 +78,27 @@ class LiveRoomChatLineTile extends StatelessWidget {
                         AppLocalizations.of(context).liveChatGiftAction,
                     appearance: appearance,
                   )
-                : _MessageBubble(
-                    text: line.content,
-                    appearance: appearance,
-                    bubbleFrameUrl:
-                        vipFrames.chatMessageBubbleFrameUrl(vipLevel),
-                  ),
+                : line.isGameWin
+                    ? _MessageBubble(
+                        text: AppLocalizations.of(context).liveChatGameWin(
+                          line.senderName,
+                          _formatGameWinAmount(line.winAmount),
+                          line.gameName.isNotEmpty
+                              ? line.gameName
+                              : (line.gameId.isNotEmpty
+                                  ? line.gameId
+                                  : '—'),
+                        ),
+                        appearance: appearance,
+                        bubbleFrameUrl:
+                            vipFrames.chatMessageBubbleFrameUrl(vipLevel),
+                      )
+                    : _MessageBubble(
+                        text: line.content,
+                        appearance: appearance,
+                        bubbleFrameUrl:
+                            vipFrames.chatMessageBubbleFrameUrl(vipLevel),
+                      ),
           ),
         ),
       ],
@@ -459,4 +478,12 @@ class _NinePatchBubbleFrame extends StatelessWidget {
       child: child,
     );
   }
+}
+
+String _formatGameWinAmount(double amount) {
+  if (amount == amount.truncateToDouble()) {
+    return amount.toInt().toString();
+  }
+  final s = amount.toStringAsFixed(2);
+  return s.replaceAll(RegExp(r'\.?0+$'), '');
 }

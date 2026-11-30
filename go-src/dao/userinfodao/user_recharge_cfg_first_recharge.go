@@ -51,6 +51,29 @@ func IsRechargeCfgFirstRecharge(userId, cfgId uint64) bool {
 	return true
 }
 
+// HasCompletedAnyRechargeCfgBelowUsd 是否在任一低于 usdMin 的档位上已完成过充值(档位首充标记 FirstRecharge=false)。
+func HasCompletedAnyRechargeCfgBelowUsd(userId uint64, usdMin float64) bool {
+	if userId == 0 || usdMin <= 0 {
+		return false
+	}
+	cfgIds := make([]uint64, 0)
+	for _, row := range getUserRechargeCfgFirstRechargeList(userId) {
+		if row == nil || row.CfgId == 0 || row.FirstRecharge {
+			continue
+		}
+		cfgIds = append(cfgIds, row.CfgId)
+	}
+	if len(cfgIds) == 0 {
+		return false
+	}
+	for _, cfg := range cfgdao.GetRechargeCfgsByIDs(cfgIds) {
+		if cfg != nil && cfg.Price > 0 && cfg.Price < usdMin {
+			return true
+		}
+	}
+	return false
+}
+
 // HasAnyRechargeCfgFirstRecharge 是否存在任一已上架档位尚未首充
 func HasAnyRechargeCfgFirstRecharge(userId uint64) bool {
 	if userId == 0 {

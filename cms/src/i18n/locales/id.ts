@@ -68,6 +68,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   RandomNicknameManagement: 'Nama Panggilan Acak',
   CustomerServiceCfgManagement: 'Layanan Pelanggan',
   AudienceOnlineAnchorGreetManagement: 'Sapa audiensi online',
+  UserSegmentGreetScriptManagement: 'Skrip sapaan per segmen',
   WalletExchangeCfgManagement: 'Konfigurasi Dasar Settlement',
   PaymentCountryCfgManagement: 'Konfigurasi Penerimaan Pengguna',
   CoinMerchantPaymentCountryCfgManagement: 'Konfigurasi Penerimaan Dealer',

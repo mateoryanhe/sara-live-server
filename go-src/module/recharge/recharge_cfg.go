@@ -119,6 +119,8 @@ func OffShelf(_ context.Context, req *rechargecfgdto.OffShelfRechargeCfgReq) (*r
 
 // ===== App =====
 
+const appSubUsdRechargeTierHideThresholdUSD = 0.5
+
 // GetAppList App端查询(仅返回已上架,走内存缓存)
 // 缓存在服务启动时加载,CMS 端创建/修改/删除/上下架时重新从 DB 加载。
 func GetAppList(ctx context.Context, req *rechargecfgdto.AppRechargeCfgListReq) (*rechargecfgdto.AppRechargeCfgListRes, error) {
@@ -154,10 +156,15 @@ func appRechargeCfgListCfgType(ctx context.Context) uint8 {
 func buildAppRechargeCfgList(ctx context.Context, userId uint64) []*rechargecfgdto.AppRechargeCfgItem {
 	cfgRatio := activity.ConfiguredFirstRechargeRatio()
 	wantCfgType := appRechargeCfgListCfgType(ctx)
+	hideSubUsdTiers := userId > 0 &&
+		userinfodao.HasCompletedAnyRechargeCfgBelowUsd(userId, appSubUsdRechargeTierHideThresholdUSD)
 	all := getRechargeCfgCache()
 	list := make([]*rechargecfgdto.AppRechargeCfgItem, 0, len(all))
 	for _, item := range all {
 		if item == nil || item.CfgType != wantCfgType {
+			continue
+		}
+		if hideSubUsdTiers && isSubUsdRechargeTierPrice(item.Price) {
 			continue
 		}
 		copyItem := *item
@@ -174,6 +181,10 @@ func buildAppRechargeCfgList(ctx context.Context, userId uint64) []*rechargecfgd
 		list = append(list, &copyItem)
 	}
 	return list
+}
+
+func isSubUsdRechargeTierPrice(priceUsd float64) bool {
+	return priceUsd > 0 && priceUsd < appSubUsdRechargeTierHideThresholdUSD
 }
 
 func validateRechargeCfgProductId(productId string, cfgType uint8, excludeID uint64) error {

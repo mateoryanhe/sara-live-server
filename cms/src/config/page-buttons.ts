@@ -127,6 +127,7 @@ const CONFIG_PAGES = new Set([
     'RandomNicknameManagement',
     'CustomerServiceCfgManagement',
     'AudienceOnlineAnchorGreetManagement',
+    'UserSegmentGreetScriptManagement',
     'WalletExchangeCfgManagement',
     'ShortVideoCfgManagement',
     'GamePlatformCfgManagement',
@@ -472,6 +473,7 @@ export const PAGE_BUTTON_OVERRIDES: Record<string, PageButtonDef[]> = {
         {key: 'vendorConfig', label: '第三方配置'},
         {key: 'startGame', label: '打开游戏'},
     ],
+    GameWinPushMockManagement: [BTN.view, {key: 'push', label: '推送'}],
     VipCfgManagement: [
         ...DEFAULT_CRUD_BUTTONS,
         {key: 'sync', label: '同步数据'},

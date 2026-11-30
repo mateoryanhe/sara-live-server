@@ -10,7 +10,8 @@ type CMSSysStatReq struct {
 
 // CMSSysStatRes CMS系统总数据
 type CMSSysStatRes struct {
-	TotalGold                 float64 `json:"totalGold"`
+	TotalGold                 float64 `json:"totalGold" dc:"金币钱包现存总金额"`
+	TotalDiamond              float64 `json:"totalDiamond" dc:"钻石钱包现存总金额"`
 	TotalRecharge             float64 `json:"totalRecharge" dc:"全部美金入账累计(真实USD)"`
 	TotalNormalUserRecharge   float64 `json:"totalNormalUserRecharge" dc:"普通用户美金入账累计(真实USD)"`
 	TotalCoinMerchantRecharge float64 `json:"totalCoinMerchantRecharge" dc:"币商美金入账累计(真实USD)"`

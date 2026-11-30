@@ -29,6 +29,9 @@ abstract final class PushCmd {
   /// 付费弹幕（公屏）
   static const liveRoomPaidDanmaku = 22;
 
+  /// 直播间游戏赢钱（公屏）
+  static const liveRoomGameWin = 47;
+
   /// 本机：WS 已连接（**已废弃**，请订阅 [WsConnectionBusEvent] `connected`）。
   @Deprecated('Subscribe to WsConnectionBusEvent(WsConnectionState.connected)')
   static const wsConnected = -100;

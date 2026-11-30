@@ -19,6 +19,9 @@ func isEmailInUseByActiveAccount(email string, excludeUserId uint64) bool {
 	if acc := accountdao.FindActiveAccount(email, EmailChannel); acc != nil && acc.ID != excludeUserId {
 		return true
 	}
+	if acc := accountdao.FindActiveAccount(email, FirebaseChannel); acc != nil && acc.ID != excludeUserId {
+		return true
+	}
 	userId := userinfodao.GetActiveUserIdByEmail(email)
 	return userId != 0 && userId != excludeUserId
 }

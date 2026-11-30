@@ -433,6 +433,9 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     AudienceOnlineAnchorGreetManagement: '/audienceOnlineAnchorGreet/getAudienceOnlineAnchorGreetCfg',
     'AudienceOnlineAnchorGreetManagement:view': '/audienceOnlineAnchorGreet/getAudienceOnlineAnchorGreetCfg',
     'AudienceOnlineAnchorGreetManagement:save': '/audienceOnlineAnchorGreet/saveAudienceOnlineAnchorGreetCfg',
+    UserSegmentGreetScriptManagement: '/userSegmentGreetScript/getUserSegmentGreetScripts',
+    'UserSegmentGreetScriptManagement:view': '/userSegmentGreetScript/getUserSegmentGreetScripts',
+    'UserSegmentGreetScriptManagement:save': '/userSegmentGreetScript/saveUserSegmentGreetScripts',
 
     WalletExchangeCfgManagement: '/wallet/getWalletExchangeCfg',
     'WalletExchangeCfgManagement:view': '/wallet/getWalletExchangeCfg',
@@ -577,6 +580,9 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'GameVendorGameListManagement:shelf': '/gamePlatform/addGameShelf',
     'GameVendorGameListManagement:sync': '/gamePlatform/reloadVendorGameCache',
 
+    GameWinPushMockManagement: '/gamePlatform/mockGameWinPush',
+    'GameWinPushMockManagement:view': '/gamePlatform/gameShelfList',
+    'GameWinPushMockManagement:push': '/gamePlatform/mockGameWinPush',
     GameShelfListManagement: '/gamePlatform/gameShelfList',
     'GameShelfListManagement:view': '/gamePlatform/gameShelfList',
     'GameShelfListManagement:search': '/gamePlatform/gameShelfList',

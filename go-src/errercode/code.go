@@ -305,6 +305,14 @@ func CreateCodeAndParam(code XRCode, param any) error {
 	}
 }
 
+// ParamFirebaseEmailRequired InvalidParam(90) 时 Param 为此值, GetMsgWithParam 返回 Firebase 须带 email 文案.
+const ParamFirebaseEmailRequired = "firebase_email_required"
+
+// ErrFirebaseEmailRequired Firebase 登录/绑定 token 无 email(code=90).
+func ErrFirebaseEmailRequired() error {
+	return CreateCodeAndParam(InvalidParam, ParamFirebaseEmailRequired)
+}
+
 // IsBusiness 是否为业务预期错误(如参数非法、余额不足等),此类错误无需记录堆栈
 func IsBusiness(err error) bool {
 	var bizErr *XError

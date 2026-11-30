@@ -440,6 +440,32 @@ var codeTextMap = map[lang.Lang]map[XRCode]string{
 	},
 }
 
+// GetMsgWithParam 支持 InvalidParam + firebase_email_required 等 Param 变体文案.
+func GetMsgWithParam(code XRCode, l lang.Lang, param any) string {
+	if code == InvalidParam && param == ParamFirebaseEmailRequired {
+		if s := firebaseEmailRequiredMsg(l); s != "" {
+			return s
+		}
+	}
+	return GetMsg(code, l)
+}
+
+func firebaseEmailRequiredMsg(l lang.Lang) string {
+	for _, try := range langFallbackChain(l) {
+		if s, ok := firebaseEmailRequiredText[try]; ok && s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+var firebaseEmailRequiredText = map[lang.Lang]string{
+	lang.LangEN:   "Firebase sign-in requires an email address in the ID token",
+	lang.LangZHCN: "Firebase登录/绑定失败：ID Token 必须包含邮箱，请使用带邮箱的登录方式",
+	lang.LangZHTW: "Firebase登入/綁定失敗：ID Token 須包含郵箱，請使用帶郵箱的登入方式",
+	lang.LangID:   "Masuk/tautkan Firebase memerlukan email di ID Token",
+}
+
 // GetMsg 返回错误码在指定语言下的提示文字; 按 langFallbackChain 逐级回落
 func GetMsg(code XRCode, l lang.Lang) string {
 	for _, try := range langFallbackChain(l) {

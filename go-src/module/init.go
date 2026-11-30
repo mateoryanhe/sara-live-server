@@ -61,6 +61,7 @@ import (
 	"xr-game-server/module/stat"
 	"xr-game-server/module/staticcachecfg"
 	"xr-game-server/module/tracking"
+	"xr-game-server/module/usersegmentgreetscript"
 	"xr-game-server/module/upload"
 	"xr-game-server/module/userinfo"
 	"xr-game-server/module/usermaxid"
@@ -134,6 +135,7 @@ func Init() {
 	simulatorblacklistlog.Init()
 	customerservice.Init()
 	audienceonlinegreet.Init()
+	usersegmentgreetscript.Init()
 	anchornosalarysharecfg.Init()
 	liverevenuesharecfg.Init()
 	logquery.Init()

@@ -301,6 +301,10 @@ class LiveRoomChatLine {
     this.giftName = '',
     this.giftIcon = '',
     this.giftCount = 0,
+    this.isGameWin = false,
+    this.gameId = '',
+    this.gameName = '',
+    this.winAmount = 0,
   });
 
   final String senderName;
@@ -312,6 +316,10 @@ class LiveRoomChatLine {
   final String giftName;
   final String giftIcon;
   final int giftCount;
+  final bool isGameWin;
+  final String gameId;
+  final String gameName;
+  final double winAmount;
 }
 
 /// 对齐 Go `JoinRoomRes`（HTTP 200 也可能带 kickBanned）。

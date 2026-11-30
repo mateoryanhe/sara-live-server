@@ -73,6 +73,10 @@ export const gamePlatformApi = {
     getCMSGameStartLink: (data: CMSGameStartLinkReq) => {
         return request.post<CMSGameStartLinkRes>('/gamePlatform/cmsGameStartLink', data)
     },
+
+    mockGameWinPush: (data: { userId: string; gameCode: string; winAmount: number }) => {
+        return request.post<{ success: boolean; liveRoomId?: string }>('/gamePlatform/mockGameWinPush', data)
+    },
 }
 
 export default gamePlatformApi

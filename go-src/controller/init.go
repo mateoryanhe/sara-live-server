@@ -76,6 +76,7 @@ func Init() {
 	initHaiPayWebhookController()                    // HaiPay代收回调
 	initCustomerServiceCMSController()               // 客服联系配置(CMS)
 	initAudienceOnlineAnchorGreetCMSController()       // 观众上线主播招呼(CMS)
+	initUserSegmentGreetScriptCMSController()        // 分人群搭讪话术(CMS)
 	initCustomerServiceAppController()               // 客服联系配置(App)
 	initAppSwitchAppController()                     // App 功能开关(需登录)
 	initWalletCMSController()                        // 钱包配置(CMS)

@@ -40,7 +40,7 @@ type LiveRecord struct {
 	EndTime                     *time.Time `gorm:"comment:直播结束时间" json:"endTime"`
 	TotalAudience               uint64     `gorm:"default:0;comment:累计观众人数" json:"totalAudience"`
 	TotalLiveDuration           float64    `gorm:"default:0;comment:累计直播时长(秒)" json:"totalLiveDuration"`
-	TotalIncome                 float64    `gorm:"default:0;comment:总收益" json:"totalIncome"`
+	TotalIncome                 float64    `gorm:"default:0;comment:总收益(礼物/弹幕/视频通话钻石,不含游戏)" json:"totalIncome"`
 	TotalGiftIncome             float64    `gorm:"default:0;comment:礼物收入" json:"totalGiftIncome"`
 	TotalPaidDanmakuIncome      float64    `gorm:"default:0;comment:付费弹幕收入" json:"totalPaidDanmakuIncome"`
 	TotalVideoCallIncome        float64    `gorm:"type:decimal(10,4);default:0;comment:直播间视频通话收入" json:"totalVideoCallIncome"`
@@ -162,16 +162,14 @@ func (r *LiveRecord) AddTotalGameBet(v float64) {
 	})
 }
 
-// AddGameEarn 游戏收益:游戏流水按金币保存，展示用总收益按折算后的钻石保存。
+// AddGameEarn 直播间游戏下注:仅累加 total_game_bet(金币流水),不写 total_income(社交流水见礼物/弹幕/通话)。
 func (r *LiveRecord) AddGameEarn(goldAmount, diamondAmount float64) {
+	_ = diamondAmount
 	if goldAmount <= 0 {
 		return
 	}
 	r.withLock(func() {
 		r.addFloatLocked(LiveRecordTotalGameBet, &r.TotalGameBet, goldAmount)
-		if diamondAmount > 0 {
-			r.addFloatLocked(LiveRecordTotalIncome, &r.TotalIncome, diamondAmount)
-		}
 	})
 }
 

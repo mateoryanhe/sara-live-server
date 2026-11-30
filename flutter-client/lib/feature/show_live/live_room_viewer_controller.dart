@@ -168,6 +168,19 @@ class LiveRoomViewerController extends ChangeNotifier {
           content: '${map['content'] ?? ''}',
           vipLevel: _jsonInt(map['vipLevel']),
         );
+      case PushCmd.liveRoomGameWin:
+        if (!liveRoomPushMatchesRoom(map, roomId)) return;
+        final win = (map['winAmount'] as num?)?.toDouble() ?? 0;
+        if (win <= 0) return;
+        _appendChat(
+          senderId: '${map['userId'] ?? ''}',
+          senderName: '${map['nickname'] ?? ''}',
+          content: '',
+          isGameWin: true,
+          gameId: '${map['gameId'] ?? ''}',
+          gameName: '${map['gameName'] ?? ''}',
+          winAmount: win,
+        );
       case PushCmd.liveRoomGift:
         if (!liveRoomPushMatchesRoom(map, roomId)) return;
         _giftEffectPlayer.enqueueFromPush(map, roomId);
@@ -218,9 +231,15 @@ class LiveRoomViewerController extends ChangeNotifier {
     String giftName = '',
     String giftIcon = '',
     int giftCount = 0,
+    bool isGameWin = false,
+    String gameId = '',
+    String gameName = '',
+    double winAmount = 0,
   }) {
     if (isGift) {
       if (giftName.isEmpty && giftIcon.isEmpty) return;
+    } else if (isGameWin) {
+      if (senderName.isEmpty || winAmount <= 0) return;
     } else if (senderName.isEmpty && content.isEmpty) {
       return;
     }
@@ -243,6 +262,10 @@ class LiveRoomViewerController extends ChangeNotifier {
         giftName: giftName,
         giftIcon: giftIcon,
         giftCount: giftCount > 0 ? giftCount : 1,
+        isGameWin: isGameWin,
+        gameId: gameId,
+        gameName: gameName,
+        winAmount: winAmount,
       ),
     );
     if (_chatLines.length > 200) {

@@ -518,6 +518,12 @@ abstract class AppLocalizations {
   /// **'Sent'**
   String get liveChatGiftAction;
 
+  /// No description provided for @liveChatGameWin.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won {amount} gold in {game}'**
+  String liveChatGameWin(String name, String amount, String game);
+
   /// No description provided for @liveSendGift.
   ///
   /// In en, this message translates to:

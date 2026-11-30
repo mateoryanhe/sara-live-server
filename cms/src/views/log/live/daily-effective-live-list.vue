@@ -120,9 +120,6 @@
         <el-table-column :label="t('pages.anchorList.dailyLiveDuration')" min-width="150">
           <template #default="{ row }">{{ formatLiveDurationMinutes(row.liveDuration, t) }}</template>
         </el-table-column>
-        <el-table-column :label="t('pages.liveDailyEffectiveLiveList.dailyLiveIncome')" align="right" min-width="130">
-          <template #default="{ row }"><span class="money-amount">{{ formatWalletBalance(row.totalIncome) }}</span></template>
-        </el-table-column>
         <el-table-column :label="t('pages.liveDailyEffectiveLiveList.dailyGameIncome')" align="right" min-width="130">
           <template #default="{ row }"><span class="money-amount">{{ formatWalletBalance(row.totalGameIncome) }}</span></template>
         </el-table-column>

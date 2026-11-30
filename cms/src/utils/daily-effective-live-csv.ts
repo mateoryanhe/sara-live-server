@@ -87,7 +87,6 @@ export function buildLiveDailyEffectiveLiveListCsvColumns(
     {header: t('pages.guildAnchorIncomeSettlementLogList.roomNickname'), value: row => row.roomNickname ?? ''},
     {header: t('pages.anchorList.dailyLiveDuration'), value: row => liveDurationSecondsToMinutes(row.liveDuration) ?? ''},
     {header: t('pages.anchorList.dailyReportedLiveDuration'), value: row => liveDurationSecondsToMinutes(row.totalLiveDuration) ?? ''},
-    {header: t(`${ns}.dailyLiveIncome`), value: row => row.totalIncome},
     {header: t(`${ns}.dailyGameIncome`), value: row => row.totalGameIncome},
     {header: t(`${ns}.dailySocialIncome`), value: row => row.totalSocialIncome},
     {header: t(`${ns}.dailyGiftIncome`), value: row => row.totalGiftIncome},

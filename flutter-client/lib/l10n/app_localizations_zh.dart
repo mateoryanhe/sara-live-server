@@ -225,6 +225,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get liveChatGiftAction => '送出';
 
   @override
+  String liveChatGameWin(String name, String amount, String game) {
+    return '$name 在 $game 赢得 $amount 金币';
+  }
+
+  @override
   String get liveSendGift => '送礼物';
 
   @override

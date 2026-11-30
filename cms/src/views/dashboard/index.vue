@@ -624,6 +624,7 @@ const basicRealtime = reactive({
 
 const sysStat = reactive<BasicTabSysStat>({
   totalGold: 0,
+  totalDiamond: 0,
   totalGoldConsume: 0,
   totalDiamondConsume: 0,
   totalRecharge: 0,
@@ -671,6 +672,7 @@ const userEventsTrend = reactive<MinuteLiveActivityTrendRes>({
 type BasicStatCardKey = keyof Pick<
     SysStat,
     | 'totalGold'
+    | 'totalDiamond'
     | 'todayRecharge'
     | 'todayGoldConsume'
     | 'todayDiamondConsume'
@@ -717,6 +719,7 @@ const FINANCIAL_TOTAL_STAT_CARD_CONFIG: BasicStatCardConfig[] = [
 
 const BUSINESS_TOTAL_STAT_CARD_CONFIG: BasicStatCardConfig[] = [
   {key: 'totalGold', labelKey: 'statTotalGold', theme: 'tone-amber', format: 'amount'},
+  {key: 'totalDiamond', labelKey: 'statTotalDiamond', theme: 'tone-sky', format: 'amount'},
   {key: 'totalGoldConsume', labelKey: 'statTotalGoldConsume', theme: 'tone-orange', format: 'amount'},
   {key: 'totalDiamondConsume', labelKey: 'statTotalDiamondConsume', theme: 'tone-violet', format: 'amount'},
   {key: 'totalRegisterUser', labelKey: 'statTotalRegisterUser', theme: 'tone-indigo', format: 'count'},
@@ -1143,6 +1146,7 @@ const fetchSysStat = async (silent = false, bypassDashboardCache = false): Promi
   try {
     const data = await sysStatApi.getSysStat({ bypassDashboardCache })
     sysStat.totalGold = data.totalGold ?? 0
+    sysStat.totalDiamond = data.totalDiamond ?? 0
     sysStat.totalGoldConsume = data.totalGoldConsume ?? 0
     sysStat.totalDiamondConsume = data.totalDiamondConsume ?? 0
     sysStat.totalRecharge = data.totalRecharge ?? 0

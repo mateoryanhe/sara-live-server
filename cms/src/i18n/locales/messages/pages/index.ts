@@ -39,6 +39,7 @@ import {appPkgListMessages} from './app-pkg-list'
 import {randomNicknameCfgMessages} from './random-nickname-cfg'
 import {customerServiceCfgMessages} from './customer-service-cfg'
 import {audienceOnlineAnchorGreetMessages} from './audience-online-anchor-greet'
+import {userSegmentGreetScriptMessages} from './user-segment-greet-script'
 import {walletExchangeCfgMessages} from './wallet-exchange-cfg'
 import {effectiveLiveCfgMessages} from './effective-live-cfg'
 import {platformAnchorSettlementCfgMessages} from './platform-anchor-settlement-cfg'
@@ -59,6 +60,7 @@ import {cmsUserListMessages} from './cmsuser-list'
 import {moduleListMessages} from './module-list'
 import {gameListMessages} from './game-list'
 import {gameShelfListMessages} from './game-shelf-list'
+import {gameWinPushMockMessages} from './game-win-push-mock'
 import {gamePlatformCfgMessages} from './game-platform-cfg'
 import {gameBetLogListMessages} from './game-bet-log-list'
 import {gameWinLogListMessages} from './game-win-log-list'
@@ -187,6 +189,7 @@ const pageMessageBuilders = [
   ['randomNicknameCfg', randomNicknameCfgMessages],
   ['customerServiceCfg', customerServiceCfgMessages],
   ['audienceOnlineAnchorGreet', audienceOnlineAnchorGreetMessages],
+  ['userSegmentGreetScript', userSegmentGreetScriptMessages],
   ['walletExchangeCfg', walletExchangeCfgMessages],
   ['effectiveLiveCfg', effectiveLiveCfgMessages],
   ['platformAnchorSettlementCfg', platformAnchorSettlementCfgMessages],
@@ -207,6 +210,7 @@ const pageMessageBuilders = [
   ['moduleList', moduleListMessages],
   ['gameList', gameListMessages],
   ['gameShelfList', gameShelfListMessages],
+  ['gameWinPushMock', gameWinPushMockMessages],
   ['gamePlatformCfg', gamePlatformCfgMessages],
   ['gameBetLogList', gameBetLogListMessages],
   ['gameWinLogList', gameWinLogListMessages],

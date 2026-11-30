@@ -54,7 +54,7 @@ func GetUserExt(ctx context.Context, req *userinfodto.GetUserExtReq) (*userinfod
 		FirstRecharge:         ext.FirstRecharge,
 		EmailBound:            boundEmail != "",
 		Email:                 boundEmail,
-		FirebaseBound:         strings.TrimSpace(ext.FirebaseUID) != "",
+		FirebaseBound:         boundEmail != "",
 		InviterId:             ext.InviterId,
 		ShortVideoViewCount:   shortVideoViewCount,
 		ShortVideoTotalIncome: shortVideoTotalIncome,

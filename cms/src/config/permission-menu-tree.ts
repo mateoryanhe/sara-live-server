@@ -202,6 +202,7 @@ export const PERMISSION_MENU_TREE: PermissionMenuNode[] = [
             page('GuildCMSUserManagement', {buttonGroups: GUILD_CMS_USER_BUTTON_GROUPS}),
             page('CustomerServiceCfgManagement'),
             page('AudienceOnlineAnchorGreetManagement'),
+            page('UserSegmentGreetScriptManagement'),
             page('LiveRoomRecycleBinManagement'),
             page('GuildRecycleBinManagement'),
         ],
@@ -253,6 +254,7 @@ export const PERMISSION_MENU_TREE: PermissionMenuNode[] = [
         titleKey: 'menu.GameManagement',
         children: [
             page('GameShelfListManagement', {subPages: [{pageName: 'GameVendorConfig'}]}),
+            page('GameWinPushMockManagement'),
             page('GamePlatformCfgManagement'),
             page('GameVendorGameListManagement'),
             page('GameBetLogListManagement'),

@@ -87,6 +87,14 @@
   },
   "liveChatHint": "Say something…",
   "liveChatGiftAction": "Sent",
+  "liveChatGameWin": "{name} won {amount} gold in {game}",
+  "@liveChatGameWin": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" },
+      "game": { "type": "String" }
+    }
+  },
   "liveSendGift": "Send gift",
   "liveGiftListEmpty": "No gifts available",
   "liveAnchorEnded": "The host ended the live stream",

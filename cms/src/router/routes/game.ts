@@ -29,6 +29,12 @@ export const gameRoutes: RouteRecordRaw = {
             meta: {title: '平台接入配置'},
         },
         {
+            path: 'game-win-push-mock',
+            name: 'GameWinPushMockManagement',
+            component: () => import('@/views/game/game-win-push-mock.vue'),
+            meta: {title: '游戏赢钱推送测试'},
+        },
+        {
             path: 'game-list',
             name: 'GameVendorGameListManagement',
             component: () => import('@/views/game/game-list.vue'),

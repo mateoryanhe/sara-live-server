@@ -229,6 +229,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveChatGiftAction => 'Sent';
 
   @override
+  String liveChatGameWin(String name, String amount, String game) {
+    return '$name won $amount gold in $game';
+  }
+
+  @override
   String get liveSendGift => 'Send gift';
 
   @override

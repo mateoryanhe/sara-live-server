@@ -11,4 +11,5 @@ func Init() {
 	initUserSystemMessageUnread()
 	initUserPersonalSystemMessage()
 	initAudienceOnlineAnchorGreetCfg()
+	initUserSegmentGreetScript()
 }

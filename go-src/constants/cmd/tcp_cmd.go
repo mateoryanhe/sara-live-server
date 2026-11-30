@@ -85,4 +85,6 @@ const (
 	LiveRoomVoiceChatMicApplyNotify = 45
 	//幸运礼物返奖通知(推送给送礼人,含用户与返奖信息)
 	LiveRoomLuckyGiftPayout = 46
+	//直播间游戏赢钱通知(房间内全体在线用户,含主播)
+	LiveRoomGameWin = 47
 )

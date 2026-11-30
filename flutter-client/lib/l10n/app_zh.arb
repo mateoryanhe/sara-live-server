@@ -87,6 +87,14 @@
   },
   "liveChatHint": "说点什么…",
   "liveChatGiftAction": "送出",
+  "liveChatGameWin": "{name} 在 {game} 赢得 {amount} 金币",
+  "@liveChatGameWin": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" },
+      "game": { "type": "String" }
+    }
+  },
   "liveSendGift": "送礼物",
   "liveGiftListEmpty": "暂无礼物",
   "liveAnchorEnded": "主播已下播",

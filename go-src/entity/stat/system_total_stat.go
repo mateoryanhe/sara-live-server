@@ -18,6 +18,7 @@ const (
 
 const (
 	SystemTotalStatTotalGold                 db.TbCol = "total_gold"
+	SystemTotalStatTotalDiamond              db.TbCol = "total_diamond"
 	SystemTotalStatTotalGoldConsume          db.TbCol = "total_gold_consume"
 	SystemTotalStatTotalDiamondConsume       db.TbCol = "total_diamond_consume"
 	SystemTotalStatTotalRecharge             db.TbCol = "total_recharge"
@@ -33,6 +34,7 @@ const (
 type SystemTotalStat struct {
 	migrate.OneModel
 	TotalGold                 float64 `gorm:"default:0;comment:金币总额" json:"totalGold"`
+	TotalDiamond              float64 `gorm:"default:0;comment:钻石总额(现存)" json:"totalDiamond"`
 	TotalGoldConsume          float64 `gorm:"default:0;comment:金币总消费" json:"totalGoldConsume"`
 	TotalDiamondConsume       float64 `gorm:"default:0;comment:钻石总消费" json:"totalDiamondConsume"`
 	TotalRecharge             float64 `gorm:"default:0;comment:全部美金入账累计(真实USD)" json:"totalRecharge"`
@@ -63,6 +65,15 @@ func (s *SystemTotalStat) AddTotalGold(val float64) {
 	syndb.AddData(TbSystemTotalStat, SystemTotalStatTotalGold, &syndb.ColData{
 		IdVal:  s.ID,
 		ColVal: s.TotalGold,
+	})
+}
+
+func (s *SystemTotalStat) AddTotalDiamond(val float64) {
+	s.TotalDiamond = math.AddFloat64(s.TotalDiamond, val)
+
+	syndb.AddData(TbSystemTotalStat, SystemTotalStatTotalDiamond, &syndb.ColData{
+		IdVal:  s.ID,
+		ColVal: s.TotalDiamond,
 	})
 }
 
@@ -191,6 +202,7 @@ func (s *SystemTotalStat) ResetBasicDashboardCounters() {
 		return
 	}
 	s.TotalGold = 0
+	s.TotalDiamond = 0
 	s.TotalGoldConsume = 0
 	s.TotalDiamondConsume = 0
 	s.TotalRecharge = 0
@@ -201,6 +213,7 @@ func (s *SystemTotalStat) ResetBasicDashboardCounters() {
 	s.TotalRegisterUser = 0
 
 	s.persistFloatCol(SystemTotalStatTotalGold, 0)
+	s.persistFloatCol(SystemTotalStatTotalDiamond, 0)
 	s.persistFloatCol(SystemTotalStatTotalGoldConsume, 0)
 	s.persistFloatCol(SystemTotalStatTotalDiamondConsume, 0)
 	s.persistFloatCol(SystemTotalStatTotalRecharge, 0)
@@ -216,6 +229,7 @@ func initSystemTotalStat() {
 	syndb.RegLazy(TbSystemTotalStat, db.CreatedAtName)
 	syndb.RegLazy(TbSystemTotalStat, db.UpdatedAtName)
 	syndb.RegLazy(TbSystemTotalStat, SystemTotalStatTotalGold)
+	syndb.RegLazy(TbSystemTotalStat, SystemTotalStatTotalDiamond)
 	syndb.RegLazy(TbSystemTotalStat, SystemTotalStatTotalGoldConsume)
 	syndb.RegLazy(TbSystemTotalStat, SystemTotalStatTotalDiamondConsume)
 	syndb.RegLazy(TbSystemTotalStat, SystemTotalStatTotalRecharge)

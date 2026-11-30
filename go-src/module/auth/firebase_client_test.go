@@ -41,6 +41,18 @@ func TestValidateFirebaseConfig(t *testing.T) {
 	}
 }
 
+func TestFirebaseClaimString(t *testing.T) {
+	if got := firebaseClaimString(map[string]interface{}{"email": "  User@Example.COM "}, "email"); got != "User@Example.COM" {
+		t.Fatalf("got=%q", got)
+	}
+	if got := normalizeEmailKey(firebaseClaimString(map[string]interface{}{"email": "User@Example.COM"}, "email")); got != "user@example.com" {
+		t.Fatalf("normalized=%q", got)
+	}
+	if firebaseClaimString(nil, "email") != "" {
+		t.Fatal("expected empty")
+	}
+}
+
 func TestParseFirebaseClientConfig(t *testing.T) {
 	raw := `{
 		"apiKey":"client-api-key",

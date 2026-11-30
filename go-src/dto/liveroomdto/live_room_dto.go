@@ -543,6 +543,16 @@ type LiveRecordTotalIncomePushItem struct {
 	TotalIncome  float64 `json:"totalIncome"  dc:"本场直播总收益(钻石)"`
 }
 
+// GameWinPushItem 直播间游戏赢钱广播(房间内全体在线用户,含主播)
+type GameWinPushItem struct {
+	RoomId    uint64  `json:"roomId,string"    dc:"直播间ID"`
+	UserId    uint64  `json:"userId,string"    dc:"赢钱用户ID"`
+	Nickname  string  `json:"nickname"  dc:"用户昵称"`
+	GameId    string  `json:"gameId"    dc:"游戏ID/编码"`
+	GameName  string  `json:"gameName"  dc:"游戏名称"`
+	WinAmount float64 `json:"winAmount" dc:"赢的金额(金币)"`
+}
+
 // ReportAnchorCodeReq App 上报主播码成为普通主播
 type ReportAnchorCodeReq struct {
 	g.Meta     `path:"/reportAnchorCode" method:"post" summary:"上报主播码成为普通主播" tags:"直播间"`

@@ -260,6 +260,24 @@ func recordVendorTransferWinLog(userID uint64, gameCode, nameEn, cover string, p
 	ext := userinfodao.GetUserExtByUserId(userID)
 	ext.AddGameWinCount(1)
 	userinfodao.PublishUserExt(ext)
+	publishGameWinLiveRoomBroadcast(userID, gameCode, nameEn, amount)
+}
+
+func publishGameWinLiveRoomBroadcast(userID uint64, gameCode, nameEn string, winAmount float64) {
+	liveRoomID, _ := gamebetdao.ResolveAudienceLiveContext(userID)
+	if liveRoomID == 0 {
+		return
+	}
+	nickname := ""
+	if info := userinfodao.GetUserInfoByUserId(userID); info != nil {
+		nickname = strings.TrimSpace(info.Nickname)
+	}
+	gameName := strings.TrimSpace(nameEn)
+	if gameName == "" {
+		gameName = strings.TrimSpace(gameCode)
+	}
+	event.Pub(gameevent.GameWinLiveRoomBroadcastEvent,
+		gameevent.NewGameWinLiveRoomBroadcastEventData(liveRoomID, userID, nickname, gameCode, gameName, winAmount))
 }
 
 func vendorTransferLockKey(transactionID string) string {

@@ -63,3 +63,7 @@ func (c *GamePlatformCMSController) GetMultiplayerConfigUrl(ctx context.Context,
 func (c *GamePlatformCMSController) CMSGameStartLink(ctx context.Context, req *gameplatformdto.CMSGameStartLinkReq) (*gameplatformdto.CMSGameStartLinkRes, error) {
 	return game.GetCMSGameStartLink(ctx, req)
 }
+
+func (c *GamePlatformCMSController) MockGameWinPush(ctx context.Context, req *gameplatformdto.CMSMockGameWinPushReq) (*gameplatformdto.CMSMockGameWinPushRes, error) {
+	return game.CMSMockGameWinPush(ctx, req)
+}
