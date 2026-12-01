@@ -4,9 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gctx"
-	"xr-game-server/constants/db"
 	"xr-game-server/core/cache"
 	userentity "xr-game-server/entity/user"
 )
@@ -28,28 +26,20 @@ func GetActiveUserIdByFirebaseUID(firebaseUID string) uint64 {
 		return 0
 	}
 	if firebaseUserIdCacheMgr == nil {
-		return loadActiveUserIdByFirebaseUIDFromDB(firebaseUID)
+		userId, _ := loadActiveUserIdByFirebaseUIDFromDB(firebaseUID)
+		return userId
 	}
 	return firebaseUserIdCacheMgr.MustGetRow(gctx.New(), firebaseUID, func(ctx context.Context) (uint64, error) {
-		return loadActiveUserIdByFirebaseUIDFromDB(firebaseUID), nil
+		return loadActiveUserIdByFirebaseUIDFromDB(firebaseUID)
 	})
 }
 
-func loadActiveUserIdByFirebaseUIDFromDB(firebaseUID string) uint64 {
+func loadActiveUserIdByFirebaseUIDFromDB(firebaseUID string) (uint64, error) {
 	firebaseUID = normalizeFirebaseUIDCacheKey(firebaseUID)
 	if firebaseUID == "" {
-		return 0
+		return 0, nil
 	}
-	var userId uint64
-	_ = g.Model(string(userentity.TbUserExt)+" e").Ctx(gctx.New()).
-		LeftJoin(string(userentity.TbAccount)+" a", "a.id=e.id").
-		Where("e."+string(userentity.UserExtFirebaseUID)+" = ?", firebaseUID).
-		Where("IFNULL(a.cancel, 0) = 0").
-		Fields("e." + string(db.IdName)).
-		Order("e." + string(db.IdName) + " desc").
-		Limit(1).
-		Scan(&userId)
-	return userId
+	return queryActiveUserIDByExtColumn(userentity.UserExtFirebaseUID, firebaseUID)
 }
 
 // PublishFirebaseUserIdCache 绑定后写入 Firebase UID→userId 缓存。
