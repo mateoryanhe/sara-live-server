@@ -12,11 +12,11 @@ alwaysApply: true
 不要只在 `go-src/controller/` 注册旧路径。必须同步 `go-src/api/sofie/`：
 
 1. 在 `go-src/api/sofie/gen_sofie.py` 的映射表增加/修改：旧 `module/action` → 新 Sofie `模块/动作`
-2. 在 `go-src/api/sofie` 下执行 `python gen_sofie.py`，重新生成 `routes_gen.go`、`openapi_map_gen.go`、`README.md`
-3. 对接表以 `go-src/api/sofie/README.md` 为准；OpenAPI remap 依赖生成文件，勿手改 `*_gen.go`
+2. 在 `go-src/api/sofie` 下执行 `python gen_sofie.py`，重新生成 Sofie 与 Mivya 的 `routes_gen.go`、`openapi_map_gen.go`、`README.md`（Mivya 在 `go-src/api/mivya/`，路径前缀 `/mivya`，模块名和动作名由脚本另起，不得与旧 App、Sofie 相同）
+3. 对接表以各自 `README.md` 为准；OpenAPI remap 依赖生成文件，勿手改 `*_gen.go`
 
 CMS 接口不进 Sofie。只给旧 App、不给 Sofie 的接口，在 `gen_sofie.py` 里明确排除并写进 README。
 
 ## 文档导出
 
-Apifox/OpenAPI 只在 `config/local`：旧 App 用 `openapiPath`/`swaggerPath`，Sofie 用 `sofieOpenapiPath`/`sofieSwaggerPath`。测试/审核/正式配置不要加这些项。
+Apifox/OpenAPI 只在 `config/local`：旧 App 用 `openapiPath`/`swaggerPath`，Sofie 用 `sofieOpenapiPath`/`sofieSwaggerPath`，Mivya 用 `mivyaOpenapiPath`/`mivyaSwaggerPath`。测试/审核/正式配置不要加这些项。

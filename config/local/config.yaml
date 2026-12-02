@@ -6,6 +6,8 @@ server:
   swaggerPath: "/f9acdb1da4ed11ecc115d613e291af14-swagger"  # 旧 App SwaggerUI(仅本地)
   sofieOpenapiPath: "/f9acdb1da4ed11ecc115d613e291af14-sofie-api.json" # Sofie 独立 OpenAPI(仅本地,勿与旧文档混用)
   sofieSwaggerPath: "/f9acdb1da4ed11ecc115d613e291af14-sofie-swagger"  # Sofie 独立 SwaggerUI(仅本地)
+  mivyaOpenapiPath: "/f9acdb1da4ed11ecc115d613e291af14-mivya-api.json" # Mivya 独立 OpenAPI(仅本地,勿与旧文档/Sofie混用)
+  mivyaSwaggerPath: "/f9acdb1da4ed11ecc115d613e291af14-mivya-swagger"  # Mivya 独立 SwaggerUI(仅本地)
   serverRoot: 'D:\log'  # GoFrame 默认静态目录; API 走 127.0.0.1, 官网走 web 子域
   clientMaxBodySize: "5g"   # HTTP 请求体/上传上限(唯一大小限制,Go业务层不再校验)
   readTimeout: "120m"

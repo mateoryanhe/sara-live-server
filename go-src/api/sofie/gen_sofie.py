@@ -213,8 +213,125 @@ APIS = [
 ]
 
 
+# Sofie 模块 -> Mivya 模块。不得与旧前缀、Sofie 模块相同。
+MIVYA_MODULE = {
+    "access": "door",
+    "profile": "identity",
+    "studio": "venue",
+    "campaign": "event",
+    "session": "ring",
+    "inbox": "courier",
+    "clip": "snippet",
+    "play": "titles",
+    "present": "offering",
+    "gallery": "album",
+    "topup": "refill",
+    "catalog": "pricing",
+    "pass": "voucher",
+    "rate": "tariff",
+    "member": "patron",
+    "memberPlan": "patronTier",
+    "poster": "marquee",
+    "rtc": "media",
+    "label": "sticker",
+    "social": "bond",
+    "history": "archive",
+    "wealth": "tycoon",
+    "star": "fame",
+    "spend": "outlay",
+    "coin": "purse",
+    "payout": "cashout",
+    "bonus": "starter",
+    "release": "edition",
+    "help": "support",
+    "gates": "toggles",
+    "money": "currency",
+    "googleAuth": "firebaseClient",
+    "attribution": "tracker",
+    "dealer": "reseller",
+    "boot": "system",
+}
+
+# 动作名前缀，长的在前。整段动作名不得与旧末段、Sofie 动作相同。
+MIVYA_ACTION_PREFIX = (
+    ("signIn", "logOn"),
+    ("keepAlive", "pulse"),
+    ("hangUp", "dropLine"),
+    ("unsilence", "unmute"),
+    ("unlock", "redeem"),
+    ("unban", "lift"),
+    ("repush", "resend"),
+    ("dispatch", "issue"),
+    ("create", "register"),
+    ("reset", "renew"),
+    ("replace", "rewrite"),
+    ("browse", "scan"),
+    ("submit", "file"),
+    ("lookup", "resolve"),
+    ("report", "signal"),
+    ("notify", "ping"),
+    ("change", "alter"),
+    ("rename", "retitle"),
+    ("upload", "put"),
+    ("update", "revise"),
+    ("cancel", "abort"),
+    ("accept", "agree"),
+    ("decline", "refuse"),
+    ("request", "ask"),
+    ("release", "free"),
+    ("relocate", "shift"),
+    ("invite", "summon"),
+    ("silence", "mute"),
+    ("remove", "drop"),
+    ("toggle", "flip"),
+    ("finish", "complete"),
+    ("replace", "rewrite"),
+    ("fetch", "pull"),
+    ("close", "retire"),
+    ("begin", "start"),
+    ("enter", "stepInto"),
+    ("issue", "mint"),
+    ("apply", "place"),
+    ("clear", "wipe"),
+    ("count", "tally"),
+    ("check", "probe"),
+    ("save", "store"),
+    ("send", "transfer"),
+    ("swap", "convert"),
+    ("mark", "ack"),
+    ("post", "deliver"),
+    ("link", "attach"),
+    ("lock", "seal"),
+    ("load", "read"),
+    ("exit", "stepOut"),
+    ("open", "launch"),
+    ("seat", "placeGuest"),
+    ("ack", "confirm"),
+    ("add", "follow"),
+    ("ban", "block"),
+    ("end", "cease"),
+    ("set", "tune"),
+)
+
+
+def mivya_module(sofie_mod: str) -> str:
+    try:
+        return MIVYA_MODULE[sofie_mod]
+    except KeyError:
+        raise SystemExit(f"missing mivya module for sofie module {sofie_mod}")
+
+
+def mivya_action(sofie_act: str) -> str:
+    for old, new in MIVYA_ACTION_PREFIX:
+        if sofie_act.startswith(old) and (len(sofie_act) == len(old) or sofie_act[len(old)].isupper()):
+            return new + sofie_act[len(old):]
+    raise SystemExit(f"missing mivya action prefix for {sofie_act}")
+
+
 def validate():
     olds, news, last_new, last_old = set(), set(), set(), set()
+    old_mods = set()
+    sofie_mods = set()
     for old, _auth, _fn, _sum, mod, act in APIS:
         if old in olds:
             raise SystemExit(f"duplicate old {old}")
@@ -223,16 +340,37 @@ def validate():
         if new in news:
             raise SystemExit(f"duplicate new {new}")
         news.add(new)
+        old_mod = old.strip("/").split("/")[0]
         old_last = old.rsplit("/", 1)[-1]
         if act == old_last:
             raise SystemExit(f"action same as old last: {old} -> {act}")
-        if mod == old.strip("/").split("/")[0]:
+        if mod == old_mod:
             raise SystemExit(f"module same as old prefix: {old} -> {mod}")
         last_new.add(act)
         last_old.add(old_last)
+        old_mods.add(old_mod)
+        sofie_mods.add(mod)
     overlap = last_new & last_old
     if overlap:
         raise SystemExit(f"new action collides with some old last segment: {sorted(overlap)}")
+
+    mivya_paths = set()
+    mivya_mods = set()
+    mivya_acts = set()
+    for _old, _auth, _fn, _sum, mod, act in APIS:
+        mm, ma = mivya_module(mod), mivya_action(act)
+        if mm.casefold() in {x.casefold() for x in old_mods | sofie_mods}:
+            raise SystemExit(f"mivya module collides: {mm}")
+        if ma.casefold() in {x.casefold() for x in last_old | last_new}:
+            raise SystemExit(f"mivya action collides with old or sofie: {mod}/{act} -> {ma}")
+        path = f"/mivya/{mm}/{ma}"
+        if path in mivya_paths:
+            raise SystemExit(f"duplicate mivya {path}")
+        mivya_paths.add(path)
+        mivya_mods.add(mm)
+        mivya_acts.add(ma)
+    if mivya_mods & (old_mods | sofie_mods) or mivya_acts & (last_old | last_new):
+        raise SystemExit("mivya names overlap old or sofie")
 
 
 def handler_expr(fn: str) -> str:
@@ -241,13 +379,15 @@ def handler_expr(fn: str) -> str:
     return f"jsonHandler({fn})"
 
 
-def write_go():
+def write_go(pkg, prefix, only_fn, setup_fn, out_dir, namer):
     groups = defaultdict(lambda: {"yes": [], "no": []})
-    for old, auth, fn, summary, mod, act in APIS:
+    for row in APIS:
+        old, auth, fn, summary, mod, act = row
+        mod, act = namer(mod, act)
         groups[mod][auth].append((old, fn, summary, act))
 
     lines = [
-        "package sofie",
+        f"package {pkg}",
         "",
         "// Code generated by gen_sofie.py; DO NOT EDIT.",
         "",
@@ -264,15 +404,15 @@ def write_go():
             if not items:
                 continue
             reg = "RegAppRouteGroup" if auth == "yes" else "RegNonAuthAppRouteGroup"
-            lines.append(f'\thttpserver.{reg}("/sofie/{mod}", []httpserver.AppRoute{{')
+            lines.append(f'\thttpserver.{reg}("{prefix}/{mod}", []httpserver.AppRoute{{')
             for _old, fn, _summary, act in items:
                 lines.append(f'\t\t{{Path: "/{act}", Handler: {handler_expr(fn)}}},')
             lines.append("\t})")
-    lines.append("\tregisterSofieOnlyRoutes()")
-    lines.append("\tsetupSofieOpenApi()")
+    lines.append(f"\t{only_fn}()")
+    lines.append(f"\t{setup_fn}()")
     lines.append("}")
     lines.append("")
-    (ROOT / "routes_gen.go").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out_dir / "routes_gen.go").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def old_http_method(old: str) -> str:
@@ -281,9 +421,9 @@ def old_http_method(old: str) -> str:
     return "post"
 
 
-def write_openapi_map():
+def write_openapi_map(pkg, prefix, out_dir, namer):
     lines = [
-        "package sofie",
+        f"package {pkg}",
         "",
         "// Code generated by gen_sofie.py; DO NOT EDIT.",
         "",
@@ -299,46 +439,94 @@ def write_openapi_map():
     ]
     for old, _auth, _fn, summary, mod, act in APIS:
         method = old_http_method(old)
-        new = f"/sofie/{mod}/{act}"
+        mod, act = namer(mod, act)
+        new = f"{prefix}/{mod}/{act}"
         lines.append(
             f'\t{{OldMethod: "{method}", OldPath: "{old}", NewPath: "{new}", Tag: "{mod}", Summary: "{summary}"}},'
         )
     lines.append("}")
     lines.append("")
-    (ROOT / "openapi_map_gen.go").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out_dir / "openapi_map_gen.go").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_md():
+def write_md(title, prefix, intro, notes, out_dir, namer):
     rows = [
-        "# Sofie App 接口对接表",
+        f"# {title} 接口对接表",
         "",
-        "新旧并存：旧路径仍可用。Sofie 路径统一 `POST /sofie/{模块}/{动作}`，请求体字段默认与旧接口相同。",
+        intro,
         "",
         "| 模块 | 说明 | 鉴权 | 旧 URL | 新 URL |",
         "| --- | --- | --- | --- | --- |",
     ]
     for old, auth, _fn, summary, mod, act in APIS:
+        mod, act = namer(mod, act)
         rows.append(
-            f"| `{mod}` | {summary} | {'需要登录' if auth == 'yes' else '免登录'} | `POST {old}` | `POST /sofie/{mod}/{act}` |"
+            f"| `{mod}` | {summary} | {'需要登录' if auth == 'yes' else '免登录'} | `POST {old}` | `POST {prefix}/{mod}/{act}` |"
         )
     rows.append("")
     rows.append("说明：")
     rows.append("")
-    rows.append("- `/sysInfo/cfg` 旧接口为 GET，Sofie 对应接口改为 POST，请求体仍按原字段。")
-    rows.append("- 创建房间、上传头像、发布短视频仍为 multipart，路径换成 Sofie 新地址即可。")
-    rows.append("- Apifox/OpenAPI 仅 `config/local` 开启，独立地址见 `server.sofieOpenapiPath` / `server.sofieSwaggerPath`，不与旧 App 文档混用。")
-    rows.append("- `POST /sofie/play/browseTitles`：应答列表项用 `titleCode`（旧接口为 `gameCode`），避免字段名含 game。")
-    rows.append("- `POST /sofie/play/openTitle`：请求用 `titleCode`（旧接口为 `gameCode`）；`roomId`/`urlParams`/`link` 不变。")
-    rows.append("- `POST /sofie/gallery/uploadVideo`：仅单个 `file`；必填 `price`（须为已上架价格挡位）、可选 `description`（最多200字）。")
-    rows.append("- `POST /sofie/gallery/browseVideos`：库拉主播视频最多1000再分页；项含 `id`/`price`/`paid`（价格0或已购或本人为 true）。")
-    rows.append("- `POST /sofie/gallery/unlockVideo`：入参 `videoId`；扣钻解锁并写购买记录；缓存 key=`userId_anchorId`；已购/免费/本人 `deducted=0`。")
+    rows.extend(notes)
     rows.append("")
-    (ROOT / "README.md").write_text("\n".join(rows), encoding="utf-8")
+    (out_dir / "README.md").write_text("\n".join(rows), encoding="utf-8")
+
+
+def same_names(mod, act):
+    return mod, act
+
+
+def mivya_names(mod, act):
+    return mivya_module(mod), mivya_action(act)
 
 
 if __name__ == "__main__":
     validate()
-    write_go()
-    write_openapi_map()
-    write_md()
-    print(f"generated {len(APIS)} sofie routes")
+    write_go("sofie", "/sofie", "registerSofieOnlyRoutes", "setupSofieOpenApi", ROOT, same_names)
+    write_openapi_map("sofie", "/sofie", ROOT, same_names)
+    sofie_notes = [
+        "- `/sysInfo/cfg` 旧接口为 GET，Sofie 对应接口改为 POST，请求体仍按原字段。",
+        "- 创建房间、上传头像、发布短视频仍为 multipart，路径换成 Sofie 新地址即可。",
+        "- Apifox/OpenAPI 仅 `config/local` 开启，独立地址见 `server.sofieOpenapiPath` / `server.sofieSwaggerPath`，不与旧 App 文档混用。",
+        "- `POST /sofie/play/browseTitles`：应答列表项用 `titleCode`（旧接口为 `gameCode`），避免字段名含 game。",
+        "- `POST /sofie/play/openTitle`：请求用 `titleCode`（旧接口为 `gameCode`）；`roomId`/`urlParams`/`link` 不变。",
+        "- `POST /sofie/gallery/uploadVideo`：仅单个 `file`；必填 `price`（须为已上架价格挡位）、可选 `description`（最多200字）。",
+        "- `POST /sofie/gallery/browseVideos`：库拉主播视频最多1000再分页；项含 `id`/`price`/`paid`（价格0或已购或本人为 true）。",
+        "- `POST /sofie/gallery/unlockVideo`：入参 `videoId`；扣钻解锁并写购买记录；缓存 key=`userId_anchorId`；已购/免费/本人 `deducted=0`。",
+    ]
+    write_md(
+        "Sofie App",
+        "/sofie",
+        "新旧并存：旧路径仍可用。Sofie 路径统一 `POST /sofie/{模块}/{动作}`，请求体字段默认与旧接口相同。",
+        sofie_notes,
+        ROOT,
+        same_names,
+    )
+    mivya_root = ROOT.parent / "mivya"
+    mivya_root.mkdir(exist_ok=True)
+    write_go("mivya", "/mivya", "registerMivyaOnlyRoutes", "setupMivyaOpenApi", mivya_root, mivya_names)
+    write_openapi_map("mivya", "/mivya", mivya_root, mivya_names)
+    title_mod, title_list = mivya_names("play", "browseTitles")
+    _, title_open = mivya_names("play", "openTitle")
+    album_mod, album_put = mivya_names("gallery", "uploadVideo")
+    _, album_list = mivya_names("gallery", "browseVideos")
+    _, album_unlock = mivya_names("gallery", "unlockVideo")
+    mivya_notes = [
+        "- `/sysInfo/cfg` 旧接口为 GET，Mivya 对应接口改为 POST，请求体仍按原字段。",
+        "- 创建房间、上传头像、发布短视频仍为 multipart，路径换成 Mivya 新地址即可。",
+        "- Apifox/OpenAPI 仅 `config/local` 开启，独立地址见 `server.mivyaOpenapiPath` / `server.mivyaSwaggerPath`，不与旧 App、Sofie 文档混用。",
+        "- 模块名、动作名与旧 App、Sofie 都不同；请求体字段默认与旧接口相同。",
+        f"- `POST /mivya/{title_mod}/{title_list}`：应答列表项用 `titleCode`（旧接口为 `gameCode`），避免字段名含 game。",
+        f"- `POST /mivya/{title_mod}/{title_open}`：请求用 `titleCode`（旧接口为 `gameCode`）；`roomId`/`urlParams`/`link` 不变。",
+        f"- `POST /mivya/{album_mod}/{album_put}`：仅单个 `file`；必填 `price`（须为已上架价格挡位）、可选 `description`（最多200字）。",
+        f"- `POST /mivya/{album_mod}/{album_list}`：库拉主播视频最多1000再分页；项含 `id`/`price`/`paid`（价格0或已购或本人为 true）。",
+        f"- `POST /mivya/{album_mod}/{album_unlock}`：入参 `videoId`；扣钻解锁并写购买记录；缓存 key=`userId_anchorId`；已购/免费/本人 `deducted=0`。",
+    ]
+    write_md(
+        "Mivya App",
+        "/mivya",
+        "新旧并存：旧路径仍可用。Mivya 路径统一 `POST /mivya/{模块}/{动作}`，模块名和动作名与旧 App、Sofie 都不同，请求体字段默认与旧接口相同。",
+        mivya_notes,
+        mivya_root,
+        mivya_names,
+    )
+    print(f"generated {len(APIS)} sofie and mivya routes")
