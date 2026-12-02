@@ -33,7 +33,7 @@ func GetAppGameList(ctx context.Context, req *gameplatformdto.AppGameListReq) (*
 			}
 		}
 	}
-	if livecfg.ShouldHideAppGameListForUser(userId) {
+	if livecfg.ShouldHideAppGameListForUser(ctx, userId) {
 		return emptyAppGameListRes(pageIndex, pageSize), nil
 	}
 

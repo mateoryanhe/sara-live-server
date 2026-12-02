@@ -81,6 +81,10 @@ export function resolveSidebarSubmenusToOpen(path: string): string[] {
         || path.startsWith('/user/bot-anchor/')
         || path === '/config/static-cache-cfg'
         || path === '/config/app-pkg-list'
+        || path === '/config/app-pkg-privacy-policy'
+        || path === '/config/app-pkg-app-entry'
+        || path === '/config/app-pkg-apps-flyer'
+        || path === '/config/app-pkg-official-site'
         || path === '/config/app-version-cfg'
         || path === '/config/firebase'
         || path === '/config/apps-flyer-cfg'

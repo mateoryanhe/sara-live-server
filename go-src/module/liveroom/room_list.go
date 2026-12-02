@@ -84,7 +84,7 @@ func isDisabledBotAnchorRoom(room *liveentity.LiveRoom) bool {
 }
 
 // filterRoomsForApp App 端列表查询时过滤不可见直播间(封禁/下架/禁用机器人/入口已关闭的房间类型)
-func filterRoomsForApp(rooms []*liveentity.LiveRoom) []*liveentity.LiveRoom {
+func filterRoomsForApp(ctx context.Context, rooms []*liveentity.LiveRoom) []*liveentity.LiveRoom {
 	if len(rooms) == 0 {
 		return rooms
 	}
@@ -93,7 +93,7 @@ func filterRoomsForApp(rooms []*liveentity.LiveRoom) []*liveentity.LiveRoom {
 		if room == nil || IsRoomBanned(room) || IsRoomOffShelf(room) || isDisabledBotAnchorRoom(room) {
 			continue
 		}
-		if !isRoomVisibleInAppRoomList(room) {
+		if !isRoomVisibleInAppRoomList(ctx, room) {
 			continue
 		}
 		filtered = append(filtered, room)
@@ -438,7 +438,7 @@ func GetRoomList(ctx context.Context, req *liveroomdto.GetLiveRoomListReq) (*liv
 	userId := httpserver.GetAuthId(ctx)
 	page, pageSize := normalizeRoomListPage(req.Page, req.PageSize)
 
-	cached := filterRoomsForApp(getRoomListCache())
+	cached := filterRoomsForApp(ctx, getRoomListCache())
 	if cached == nil {
 		return &liveroomdto.GetLiveRoomListRes{
 			Total:    0,
@@ -556,7 +556,7 @@ func buildOneToOneRoomListItems(ctx context.Context, rooms []*liveentity.LiveRoo
 func GetOneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
 	userID := httpserver.GetAuthId(ctx)
 	page, pageSize := normalizeRoomListPage(req.Page, req.PageSize)
-	if !livecfg.IsOneToOneLiveRoomEnabled() {
+	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
 		return &liveroomdto.GetOneToOneRoomListRes{
 			Total:    0,
 			Page:     page,
@@ -592,8 +592,8 @@ type mergedRoomCandidate struct {
 	audienceCnt  int
 }
 
-func collectMergedRoomCandidates(oneToOneEnabled bool) []*mergedRoomCandidate {
-	liveRooms := filterRoomsForApp(getRoomListCache())
+func collectMergedRoomCandidates(ctx context.Context, oneToOneEnabled bool) []*mergedRoomCandidate {
+	liveRooms := filterRoomsForApp(ctx, getRoomListCache())
 	byID := make(map[uint64]*mergedRoomCandidate, len(liveRooms))
 	ordered := make([]*mergedRoomCandidate, 0, len(liveRooms))
 
@@ -725,9 +725,9 @@ func buildMergedRoomListItems(ctx context.Context, cands []*mergedRoomCandidate,
 func GetMergedRoomList(ctx context.Context, req *liveroomdto.GetMergedRoomListReq) (*liveroomdto.GetMergedRoomListRes, error) {
 	userID := httpserver.GetAuthId(ctx)
 	page, pageSize := normalizeRoomListPage(req.Page, req.PageSize)
-	oneToOneEnabled := livecfg.IsOneToOneLiveRoomEnabled()
+	oneToOneEnabled := livecfg.OneToOneLiveRoomEnabledFor(ctx)
 
-	cands := collectMergedRoomCandidates(oneToOneEnabled)
+	cands := collectMergedRoomCandidates(ctx, oneToOneEnabled)
 	rooms := make([]*liveentity.LiveRoom, 0, len(cands))
 	candByID := make(map[uint64]*mergedRoomCandidate, len(cands))
 	for _, c := range cands {
@@ -789,7 +789,7 @@ func GetFollowedRoomList(ctx context.Context, req *liveroomdto.GetFollowedLiveRo
 		if room == nil || IsRoomBanned(room) || IsRoomOffShelf(room) || isDisabledBotAnchorRoom(room) {
 			continue
 		}
-		if !isRoomVisibleInAppRoomList(room) {
+		if !isRoomVisibleInAppRoomList(ctx, room) {
 			continue
 		}
 		rooms = append(rooms, room)
@@ -871,24 +871,24 @@ func liveRoomCategoryFromCache(room *liveentity.LiveRoom) uint8 {
 }
 
 // liveRoomCategoryAppEntryEnabled 与 /sysInfo/cfg 四类 App 入口开关一致；关闭的类型不在 App 房间列表展示。
-func liveRoomCategoryAppEntryEnabled(category uint8) bool {
+func liveRoomCategoryAppEntryEnabled(ctx context.Context, category uint8) bool {
 	switch normalizeLiveRoomCategory(category) {
 	case liveentity.LiveRoomCategoryHot:
-		return livecfg.IsShowcaseLiveRoomEnabled()
+		return livecfg.ShowcaseLiveRoomEnabledFor(ctx)
 	case liveentity.LiveRoomCategoryGame:
-		return livecfg.IsGameLiveRoomEnabled()
+		return livecfg.GameLiveRoomEnabledFor(ctx)
 	case liveentity.LiveRoomCategoryVoiceChat:
-		return livecfg.IsVoiceChatLiveRoomEnabled()
+		return livecfg.VoiceChatLiveRoomEnabledFor(ctx)
 	default:
 		return true
 	}
 }
 
-func isRoomVisibleInAppRoomList(room *liveentity.LiveRoom) bool {
+func isRoomVisibleInAppRoomList(ctx context.Context, room *liveentity.LiveRoom) bool {
 	if room == nil {
 		return false
 	}
-	return liveRoomCategoryAppEntryEnabled(liveRoomCategoryFromCache(room))
+	return liveRoomCategoryAppEntryEnabled(ctx, liveRoomCategoryFromCache(room))
 }
 
 func filterRoomsByCategory(rooms []*liveentity.LiveRoom, category uint8) []*liveentity.LiveRoom {
@@ -925,7 +925,7 @@ func buildHotLiveRoomListItems(ctx context.Context, rooms []*liveentity.LiveRoom
 
 func getCategoryLiveRoomList(ctx context.Context, pageIndex, pageSize int, category uint8, liveOnly bool, key string) (*liveroomdto.GetHotLiveRoomListRes, error) {
 	userId := httpserver.GetAuthId(ctx)
-	if !liveRoomCategoryAppEntryEnabled(category) {
+	if !liveRoomCategoryAppEntryEnabled(ctx, category) {
 		return &liveroomdto.GetHotLiveRoomListRes{
 			Total:     0,
 			PageIndex: pageIndex,
@@ -934,7 +934,7 @@ func getCategoryLiveRoomList(ctx context.Context, pageIndex, pageSize int, categ
 		}, nil
 	}
 
-	cached := filterRoomsForApp(getRoomListCache())
+	cached := filterRoomsForApp(ctx, getRoomListCache())
 	if cached == nil {
 		return &liveroomdto.GetHotLiveRoomListRes{
 			Total:     0,
@@ -971,7 +971,7 @@ func GetHotLiveRoomList(ctx context.Context, req *liveroomdto.GetHotLiveRoomList
 	pageIndex, pageSize := normalizeRoomListPage(req.PageIndex, req.PageSize)
 	userId := httpserver.GetAuthId(ctx)
 
-	cached := filterRoomsForApp(getRoomListCache())
+	cached := filterRoomsForApp(ctx, getRoomListCache())
 	if cached == nil {
 		return &liveroomdto.GetHotLiveRoomListRes{
 			Total:     0,
@@ -1010,7 +1010,7 @@ func GetNearbyLiveRoomList(ctx context.Context, req *liveroomdto.GetNearbyLiveRo
 	userId := httpserver.GetAuthId(ctx)
 	count := normalizeNearbyLiveRoomCount(req.Count)
 
-	cached := filterRoomsForApp(getRoomListCache())
+	cached := filterRoomsForApp(ctx, getRoomListCache())
 	if cached == nil {
 		return &liveroomdto.GetNearbyLiveRoomListRes{
 			List: make([]*liveroomdto.LiveRoomListItem, 0),

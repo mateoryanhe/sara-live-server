@@ -88,6 +88,10 @@ func roleHasApiPathExact(roleId uint64, apiPath string) bool {
 
 func cmsApiPermissionAliasPaths(apiPath string) []string {
 	switch apiPath {
+	case "/appPkg/getAppPkgPrivacyPolicy", "/appPkg/getAppPkgAttribution", "/appPkg/getAppPkgEntry":
+		return []string{"/appPkg/appPkgList"}
+	case "/appPkg/saveAppPkgPrivacyPolicy", "/appPkg/saveAppPkgAttribution", "/appPkg/saveAppPkgEntry":
+		return []string{"/appPkg/updateAppPkg"}
 	case "/gamePlatform/cmsGameStartLink":
 		return []string{"/gamePlatform/gameShelfList"}
 	case "/account/getUserDetail":

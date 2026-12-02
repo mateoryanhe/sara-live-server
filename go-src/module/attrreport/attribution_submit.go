@@ -22,7 +22,7 @@ type AttributionSubmitJob struct {
 	AdvertisingId      string
 }
 
-// ProcessAttributionSubmit syndb 入库、刷新 AF 内存快照、按需 CompleteRegistration(同步,供 xrpool 内调用).
+// ProcessAttributionSubmit syndb 入库、刷新 AF 内存快照(不打 TJ CompleteRegistration).
 func ProcessAttributionSubmit(ctx context.Context, job *AttributionSubmitJob) {
 	if job == nil || job.UserId == 0 {
 		return
@@ -40,11 +40,4 @@ func ProcessAttributionSubmit(ctx context.Context, job *AttributionSubmitJob) {
 		strings.TrimSpace(job.AdvertisingId),
 	)
 	userattributionreportdao.PublishLatestUserAttribution(row)
-	snap := &AfAttributionSnap{
-		WebViewUserAgent: strings.TrimSpace(job.WebViewUserAgent),
-		AdvertisingId:    strings.TrimSpace(job.AdvertisingId),
-		MediaSource:      strings.TrimSpace(job.MediaSource),
-		Campaign:         strings.TrimSpace(job.Campaign),
-	}
-	tryPostCompleteRegistration(ctx, job.UserId, snap)
 }

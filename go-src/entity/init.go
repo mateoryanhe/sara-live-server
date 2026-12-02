@@ -26,6 +26,8 @@ func Init() {
 	fiatentity.Init()
 	activityentity.Init()
 	initAppPkg()
+	initAppPkgPrivacyPolicy()
+	initAppPkgEntry()
 	gameentity.Init()
 	sysentity.Init()
 	msgentity.Init()

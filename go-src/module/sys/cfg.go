@@ -74,12 +74,17 @@ func GetSysCfg(ctx context.Context, req *sysdto.SysCfgReq) (*sysdto.SysCfgResp, 
 			vipDesc = privacypolicy.GetVipDescUrl()
 		}
 	} else {
-		privacyUrl = apppkg.ResolvePrivacyPolicyUrl(packageName, privacypolicy.GetPrivacyPolicyUrl())
-		termsUrl = apppkg.ResolveTermsOfServiceUrl(packageName, privacypolicy.GetTermsOfServiceUrl())
+		privacyUrl = privacypolicy.GetPrivacyPolicyUrl()
+		termsUrl = privacypolicy.GetTermsOfServiceUrl()
 		creatorTerms = privacypolicy.GetCreatorTermsUrl()
 		roomOwnerTerms = privacypolicy.GetRoomOwnerTermsUrl()
 		vipDesc = privacypolicy.GetVipDescUrl()
 	}
+	privacyUrl = apppkg.ResolvePrivacyPolicyUrl(packageName, privacyUrl)
+	termsUrl = apppkg.ResolveTermsOfServiceUrl(packageName, termsUrl)
+	creatorTerms = apppkg.ResolveCreatorTermsUrl(packageName, creatorTerms)
+	roomOwnerTerms = apppkg.ResolveRoomOwnerTermsUrl(packageName, roomOwnerTerms)
+	vipDesc = apppkg.ResolveVipDescUrl(packageName, vipDesc)
 	exchangeCfg := wallet.GetExchangeCfgSnapshot()
 	// 无 HaiPay 配置时默认显示;有配置则读库
 	tVisable, tH5Visable := true, true
@@ -98,11 +103,11 @@ func GetSysCfg(ctx context.Context, req *sysdto.SysCfgReq) (*sysdto.SysCfgResp, 
 		PaidDanmakuPrice:           livecfg.GetPaidDanmakuPrice(),
 		AudienceListRefreshSeconds: livecfg.GetAudienceListRefreshSeconds(),
 		OneToOneDailyFreeSeconds:   livecfg.GetOneToOneDailyFreeSeconds(),
-		ShowcaseLiveRoomEnabled:    livecfg.IsShowcaseLiveRoomEnabled(),
-		GameLiveRoomEnabled:        livecfg.IsGameLiveRoomEnabled(),
-		VoiceChatLiveRoomEnabled:   livecfg.IsVoiceChatLiveRoomEnabled(),
-		OneToOneLiveRoomEnabled:    livecfg.IsOneToOneLiveRoomEnabled(),
-		PersonalAnchorAlbumEnabled: livecfg.IsPersonalAnchorAlbumEnabled(),
+		ShowcaseLiveRoomEnabled:    livecfg.ShowcaseLiveRoomEnabledFor(ctx),
+		GameLiveRoomEnabled:        livecfg.GameLiveRoomEnabledFor(ctx),
+		VoiceChatLiveRoomEnabled:   livecfg.VoiceChatLiveRoomEnabledFor(ctx),
+		OneToOneLiveRoomEnabled:    livecfg.OneToOneLiveRoomEnabledFor(ctx),
+		PersonalAnchorAlbumEnabled: livecfg.PersonalAnchorAlbumEnabledFor(ctx),
 		MaxAnchorVideoFileSizeMB:   livecfg.GetMaxAnchorVideoFileSizeMB(),
 		PrivacyPolicyUrl:           privacyUrl,
 		TermsOfServiceUrl:          termsUrl,
@@ -113,8 +118,8 @@ func GetSysCfg(ctx context.Context, req *sysdto.SysCfgReq) (*sysdto.SysCfgResp, 
 		GoldToDiamondRate:          exchangeCfg.GoldToDiamondRate,
 		ExchangeFeePercent:         exchangeCfg.ExchangeFeePercent,
 		UsdToGoldRate:              exchangeCfg.UsdToGoldRate,
-		AboutSiteUrl:               resolveAboutSiteUrl(useSofiePrivacy),
-		SafetyCenterUrl:            resolveSafetyCenterUrl(useSofiePrivacy),
+		AboutSiteUrl:               apppkg.ResolveAboutSiteUrl(packageName, resolveAboutSiteUrl(useSofiePrivacy)),
+		SafetyCenterUrl:            apppkg.ResolveSafetyCenterUrl(packageName, resolveSafetyCenterUrl(useSofiePrivacy)),
 		EnvType:                    accountcfg.GetEnvType(),
 	}
 	if pkg := apppkg.GetAppPkgFromMemoryByPackageName(packageName); pkg != nil {

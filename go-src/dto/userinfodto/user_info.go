@@ -199,11 +199,12 @@ type ReportAttributionRes struct {
 	Success bool `json:"success"`
 }
 
-// ReportRegisterClientIpsReq 注册归因 TJ: 上报客户端 IPv4/IPv6(存 user_register_url_attrs,至少填其一).
+// ReportRegisterClientIpsReq 注册归因: ipv4/ipv6/adInfo 至少一项; 含 ipv4 或 ipv6 且 type 非空时打 TJ(仅此入口).
 type ReportRegisterClientIpsReq struct {
 	g.Meta `path:"/reportRegisterClientIps" method:"post" summary:"上报注册客户端IP" tags:"用户信息"`
 	IPv4   string `json:"ipv4" dc:"客户端 IPv4"`
 	IPv6   string `json:"ipv6" dc:"客户端 IPv6"`
+	AdInfo string `json:"adInfo" dc:"广告信息(可选,库内已有不覆盖)"`
 }
 
 type ReportRegisterClientIpsRes struct {

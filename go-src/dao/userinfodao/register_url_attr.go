@@ -133,28 +133,47 @@ func SaveRegisterUrlAttrFromDevice(userId uint64, info *entity.DeviceInfo) *enti
 	return SaveRegisterUrlAttr(userId, typ, ch, tjUserId, "")
 }
 
-// SaveRegisterUrlAttrClientIPs 前端上报注册 TJ 用 client_ipv4/client_ipv6; 至少其一非空.
-// 无行时建空归因行; 成功后 client_ips_reported=1.
-func SaveRegisterUrlAttrClientIPs(userId uint64, ipv4, ipv6 string) *entity.UserRegisterUrlAttr {
+// SaveRegisterUrlAttrClientReport 前端上报注册 TJ: client_ipv4/v6、ad_info.
+// 各字段库中已有非空值则不再覆盖(首次写入为准).
+func SaveRegisterUrlAttrClientReport(userId uint64, ipv4, ipv6, adInfo string) *entity.UserRegisterUrlAttr {
 	if userId == 0 {
 		return nil
 	}
 	ipv4 = strings.TrimSpace(ipv4)
 	ipv6 = strings.TrimSpace(ipv6)
-	if ipv4 == "" && ipv6 == "" {
-		return nil
-	}
+	adInfo = strings.TrimSpace(adInfo)
 	row := GetUserRegisterUrlAttrRow(userId)
+	if ipv4 == "" && ipv6 == "" && adInfo == "" {
+		return row
+	}
 	if row == nil {
 		row = entity.NewUserRegisterUrlAttr(userId, "", "", "", "")
 	}
-	if ipv4 != "" {
+	changed := false
+	if ipv4 != "" && strings.TrimSpace(row.ClientIPv4) == "" {
 		row.SetClientIPv4(ipv4)
+		changed = true
 	}
-	if ipv6 != "" {
+	if ipv6 != "" && strings.TrimSpace(row.ClientIPv6) == "" {
 		row.SetClientIPv6(ipv6)
+		changed = true
 	}
-	row.SetClientIPsReported(true)
-	PublishUserRegisterUrlAttr(row)
+	if adInfo != "" && strings.TrimSpace(row.AdInfo) == "" {
+		row.SetAdInfo(adInfo)
+		changed = true
+	}
+	hasClientIP := strings.TrimSpace(row.ClientIPv4) != "" || strings.TrimSpace(row.ClientIPv6) != ""
+	if hasClientIP && !row.ClientIPsReported {
+		row.SetClientIPsReported(true)
+		changed = true
+	}
+	if changed {
+		PublishUserRegisterUrlAttr(row)
+	}
 	return row
+}
+
+// SaveRegisterUrlAttrClientIPs 兼容旧调用.
+func SaveRegisterUrlAttrClientIPs(userId uint64, ipv4, ipv6 string) *entity.UserRegisterUrlAttr {
+	return SaveRegisterUrlAttrClientReport(userId, ipv4, ipv6, "")
 }

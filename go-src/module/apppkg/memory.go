@@ -27,6 +27,8 @@ var (
 
 func Init() {
 	reloadAppPkgMemory()
+	reloadPkgPrivacyMemory()
+	reloadPkgEntryMemory()
 }
 
 func reloadAppPkgMemory() {

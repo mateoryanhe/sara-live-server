@@ -20,6 +20,10 @@
       </el-alert>
 
       <el-form ref="formRef" :model="formData" :rules="formRules" class="cfg-form" label-width="140px">
+        <el-form-item :label="t('pages.attrReportCfg.reportEnabled')">
+          <el-switch v-model="formData.reportEnabled"/>
+          <span class="switch-hint">{{ t('pages.attrReportCfg.reportEnabledHint') }}</span>
+        </el-form-item>
         <el-form-item :label="t('pages.attrReportCfg.baseApi')" prop="baseApi">
           <el-input
               v-model="formData.baseApi"
@@ -63,6 +67,7 @@ const formRef = ref<FormInstance>()
 
 const formData = reactive({
   id: '0',
+  reportEnabled: true,
   baseApi: '',
   secretKey: '',
   rechargeEventEnabled: false,
@@ -88,6 +93,7 @@ const fetchCfg = async () => {
     const cfg = res.cfg
     if (!cfg) {
       formData.id = '0'
+      formData.reportEnabled = true
       formData.baseApi = ''
       formData.secretKey = ''
       formData.rechargeEventEnabled = false
@@ -95,6 +101,7 @@ const fetchCfg = async () => {
       return
     }
     formData.id = cfg.id
+    formData.reportEnabled = cfg.reportEnabled !== false
     formData.baseApi = cfg.baseApi ?? ''
     formData.secretKey = cfg.secretKey ?? ''
     formData.rechargeEventEnabled = cfg.rechargeEventEnabled === true
@@ -115,6 +122,7 @@ const handleSave = async () => {
     try {
       const res = await attrReportCfgApi.saveAttrReportCfg({
         id: Number(formData.id) || 0,
+        reportEnabled: formData.reportEnabled,
         baseApi: formData.baseApi.trim(),
         secretKey: formData.secretKey.trim(),
         rechargeEventEnabled: formData.rechargeEventEnabled,

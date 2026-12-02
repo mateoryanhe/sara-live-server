@@ -740,6 +740,10 @@ export interface UserRegisterUrlAttrDetailItem {
     tjuserid?: string
     acceptLanguage?: string
     acceptReported?: boolean
+    clientIpv4?: string
+    clientIpv6?: string
+    clientIpsReported?: boolean
+    adInfo?: string
     createdAt?: string | null
     updatedAt?: string | null
 }
@@ -1828,6 +1832,22 @@ export interface AppPkgQuery extends PageQuery {
     packageName?: string
 }
 
+export interface GetAppPkgAttributionRes {
+    pkg: AppPkg | null
+}
+
+export interface SaveAppPkgAttributionReq {
+    packageName: string
+    attributionEnabled: boolean
+    attributionProvider: string
+    appsFlyerDevKey: string
+    appsFlyerAppId: string
+}
+
+export interface SaveAppPkgAttributionRes {
+    success: boolean
+}
+
 // 首页 Banner
 export interface Banner {
     id: string
@@ -2367,6 +2387,78 @@ export interface SaveTextModerationCfgRes {
     id: string
 }
 
+export interface AppPkgPrivacyPolicyItem {
+    id: string
+    packageName?: string
+    apiBase: string
+    privacyPolicyUrl: string
+    termsOfServiceUrl: string
+    creatorTermsUrl: string
+    roomOwnerTermsUrl: string
+    vipDescUrl: string
+    aboutSiteUrl: string
+    safetyCenterUrl: string
+    createdAt: string
+    updatedAt: string
+}
+
+export interface GetAppPkgPrivacyPolicyRes {
+    packageName: string
+    cfg: AppPkgPrivacyPolicyItem | null
+    defaultCfg: AppPkgPrivacyPolicyItem | null
+}
+
+export interface SaveAppPkgPrivacyPolicyReq {
+    id?: number
+    packageName: string
+    apiBase: string
+    privacyPolicyUrl: string
+    termsOfServiceUrl: string
+    creatorTermsUrl: string
+    roomOwnerTermsUrl: string
+    vipDescUrl: string
+    aboutSiteUrl: string
+    safetyCenterUrl: string
+}
+
+export interface SaveAppPkgPrivacyPolicyRes {
+    success: boolean
+    id: string
+}
+
+export interface AppPkgEntryItem {
+    packageName: string
+    showcaseLiveRoomEnabled: boolean
+    gameLiveRoomEnabled: boolean
+    audienceGameListHidden: boolean
+    anchorGameListHidden: boolean
+    oneToOneLiveRoomEnabled: boolean
+    voiceChatLiveRoomEnabled: boolean
+    personalAnchorAlbumEnabled: boolean
+    configured: boolean
+}
+
+export interface GetAppPkgEntryRes {
+    packageName: string
+    cfg: AppPkgEntryItem | null
+    defaultCfg: AppPkgEntryItem | null
+}
+
+export interface SaveAppPkgEntryReq {
+    packageName: string
+    showcaseLiveRoomEnabled: boolean
+    gameLiveRoomEnabled: boolean
+    audienceGameListHidden: boolean
+    anchorGameListHidden: boolean
+    oneToOneLiveRoomEnabled: boolean
+    voiceChatLiveRoomEnabled: boolean
+    personalAnchorAlbumEnabled: boolean
+}
+
+export interface SaveAppPkgEntryRes {
+    success: boolean
+}
+
 export interface PrivacyPolicyCfg {
     id: string
     packageName?: string
@@ -2897,6 +2989,8 @@ export interface AttrReportCfg {
     id: string
     baseApi: string
     secretKey: string
+  /** TJ 上报总开关，默认开 */
+    reportEnabled: boolean
   /** 非首充 TJ event_name=Recharge，默认关 */
     rechargeEventEnabled: boolean
     createdAt: string
@@ -2909,6 +3003,7 @@ export interface GetAttrReportCfgRes {
 
 export interface SaveAttrReportCfgReq {
     id?: number
+    reportEnabled?: boolean
     baseApi: string
     secretKey: string
     rechargeEventEnabled?: boolean

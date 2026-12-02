@@ -422,6 +422,12 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'AppPkgManagement:create': '/appPkg/createAppPkg',
     'AppPkgManagement:edit': '/appPkg/updateAppPkg',
     'AppPkgManagement:delete': '/appPkg/deleteAppPkg',
+    'AppPkgManagement:privacyView': '/appPkg/getAppPkgPrivacyPolicy',
+    'AppPkgManagement:privacySave': '/appPkg/saveAppPkgPrivacyPolicy',
+    'AppPkgManagement:attributionView': '/appPkg/getAppPkgAttribution',
+    'AppPkgManagement:attributionSave': '/appPkg/saveAppPkgAttribution',
+    'AppPkgManagement:entryView': '/appPkg/getAppPkgEntry',
+    'AppPkgManagement:entrySave': '/appPkg/saveAppPkgEntry',
 
     RandomNicknameManagement: '/randomNickname/getRandomNicknameCfg',
     'RandomNicknameManagement:view': '/randomNickname/getRandomNicknameCfg',

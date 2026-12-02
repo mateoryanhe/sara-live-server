@@ -104,5 +104,6 @@ func postTJAcceptForRechargeOrder(ctx context.Context, order *rechargeentity.Rec
 		Currency:        currency,
 		Value:           value,
 		AcceptLanguage:  strings.TrimSpace(attr.AcceptLanguage),
+		AdInfo:          strings.TrimSpace(attr.AdInfo),
 	})
 }

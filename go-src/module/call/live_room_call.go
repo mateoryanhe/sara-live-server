@@ -51,10 +51,10 @@ func LiveRoomCall(ctx context.Context, req *calldto.LiveRoomCallReq) (*calldto.L
 	if cfg == nil {
 		return nil, errercode.CreateCode(errercode.LiveRoomNotExist)
 	}
-	if !livecfg.IsOneToOneLiveRoomEnabled() {
+	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
 		return nil, errercode.CreateCode(errercode.OneToOneLiveRoomStartDisabled)
 	}
-	if !liveroom.CanInitiateLiveRoomCall(room, cfg, callerId) {
+	if !liveroom.CanInitiateLiveRoomCall(ctx, room, cfg, callerId) {
 		return nil, errercode.CreateCode(errercode.NoPermission)
 	}
 

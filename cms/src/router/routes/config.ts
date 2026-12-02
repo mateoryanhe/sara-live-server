@@ -243,6 +243,34 @@ export const configRoutes: RouteRecordRaw = {
             meta: {title: 'App包管理'},
         },
         {
+            path: 'app-pkg-apps-flyer',
+            name: 'AppPkgAppsFlyer',
+            component: () => import('@/views/operation/app-pkg/app-pkg-apps-flyer.vue'),
+            meta: {title: 'AppsFlyer配置', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
+            path: 'app-pkg-official-site',
+            name: 'AppPkgOfficialSite',
+            component: () => import('@/views/operation/app-pkg/app-pkg-official-site.vue'),
+            meta: {
+                title: '官网部署',
+                hidden: true,
+                parentPermission: ['AppPkgManagement', 'OfficialSiteDeployManagement'],
+            },
+        },
+        {
+            path: 'app-pkg-privacy-policy',
+            name: 'AppPkgPrivacyPolicy',
+            component: () => import('@/views/operation/app-pkg/app-pkg-privacy-policy.vue'),
+            meta: {title: 'App包隐私政策', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
+            path: 'app-pkg-app-entry',
+            name: 'AppPkgAppEntry',
+            component: () => import('@/views/operation/app-pkg/app-pkg-app-entry.vue'),
+            meta: {title: 'App入口展示', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
             path: 'data-sync',
             name: 'DataSyncCfgManagement',
             component: () => import('@/views/config/data-sync.vue'),

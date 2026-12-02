@@ -59,6 +59,8 @@ type AcceptPayload struct {
 	Country string `json:"country"`
 	// AcceptLanguage 客户端语言(X-Language 优先,否则 Accept-Language);可空.
 	AcceptLanguage string `json:"accept_language"`
+	// AdInfo 前端 submitRegisterClientIps 上报的广告信息(可空).
+	AdInfo string `json:"ad_info"`
 	// Currency / Value 充值 Purchase 用; 无则 omitempty 不上报(注册等事件留空).
 	Currency string  `json:"currency,omitempty"`
 	Value    float64 `json:"value,omitempty"`
@@ -90,6 +92,7 @@ func (p *AcceptPayload) Normalize() {
 	p.SystemVersion = strings.TrimSpace(p.SystemVersion)
 	p.Country = strings.ToUpper(strings.TrimSpace(p.Country))
 	p.AcceptLanguage = strings.TrimSpace(p.AcceptLanguage)
+	p.AdInfo = strings.TrimSpace(p.AdInfo)
 	p.Currency = strings.ToUpper(strings.TrimSpace(p.Currency))
 	if p.ActionSource == "" {
 		p.ActionSource = DefaultActionSource
@@ -139,7 +142,7 @@ func PostAccept(ctx context.Context, payload *AcceptPayload) bool {
 		return false
 	}
 	cfg := cfgdao.ResolveAttrReportCfg()
-	if cfg == nil || !cfg.IsConfigured() {
+	if cfg == nil || !cfg.AcceptPostingEnabled() {
 		return false
 	}
 	payload.Normalize()
@@ -177,7 +180,8 @@ func PostAccept(ctx context.Context, payload *AcceptPayload) bool {
 
 // PostAcceptAsync 异步上报(xrpool); payload 按值拷贝,避免调用方改脏.
 func PostAcceptAsync(ctx context.Context, payload AcceptPayload) {
-	if !cfgdao.ResolveAttrReportCfg().IsConfigured() {
+	cfg := cfgdao.ResolveAttrReportCfg()
+	if cfg == nil || !cfg.AcceptPostingEnabled() {
 		return
 	}
 	copied := payload

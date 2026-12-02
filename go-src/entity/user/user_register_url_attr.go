@@ -20,6 +20,7 @@ const (
 	UserRegisterUrlAttrClientIPv4         db.TbCol = "client_ipv4"
 	UserRegisterUrlAttrClientIPv6         db.TbCol = "client_ipv6"
 	UserRegisterUrlAttrClientIPsReported  db.TbCol = "client_ips_reported"
+	UserRegisterUrlAttrAdInfo             db.TbCol = "ad_info"
 )
 
 const (
@@ -82,6 +83,7 @@ type UserRegisterUrlAttr struct {
 	ClientIPv4           string `gorm:"size:64;default:'';comment:前端上报 client_ipv4(TJ)" json:"clientIpv4"`
 	ClientIPv6           string `gorm:"size:128;default:'';comment:前端上报 client_ipv6(TJ)" json:"clientIpv6"`
 	ClientIPsReported    bool   `gorm:"default:0;comment:是否已通过接口上报 ipv4/ipv6" json:"clientIpsReported"`
+	AdInfo               string `gorm:"type:text;comment:前端上报广告信息(TJ ad_info)" json:"adInfo"`
 }
 
 // HasValues 是否已有有效归因(首充 Purchase 等); type/ch/tjuserid 任一非空即可,tjuserid 单独为空仍有效.
@@ -156,7 +158,14 @@ func (r *UserRegisterUrlAttr) SetClientIPsReported(v bool) {
 	syndb.AddData(TbUserRegisterUrlAttr, UserRegisterUrlAttrClientIPsReported, &syndb.ColData{IdVal: r.ID, ColVal: v})
 }
 
-// ReadyForCompleteRegistrationClientIPs 前端接口已上报 ipv4/ipv6 后才打 TJ CompleteRegistration.
+func (r *UserRegisterUrlAttr) SetAdInfo(v string) {
+	v = strings.TrimSpace(v)
+	r.AdInfo = v
+	r.SetUpdatedAt(time.Now())
+	syndb.AddData(TbUserRegisterUrlAttr, UserRegisterUrlAttrAdInfo, &syndb.ColData{IdVal: r.ID, ColVal: v})
+}
+
+// ReadyForCompleteRegistrationClientIPs 是否已通过 submitRegisterClientIps 上报过 IPv4/IPv6(打 TJ 前置条件).
 func (r *UserRegisterUrlAttr) ReadyForCompleteRegistrationClientIPs() bool {
 	return r != nil && r.ClientIPsReported
 }
@@ -182,5 +191,6 @@ func initUserRegisterUrlAttr() {
 	syndb.RegQuick(TbUserRegisterUrlAttr, UserRegisterUrlAttrClientIPv4)
 	syndb.RegQuick(TbUserRegisterUrlAttr, UserRegisterUrlAttrClientIPv6)
 	syndb.RegQuick(TbUserRegisterUrlAttr, UserRegisterUrlAttrClientIPsReported)
+	syndb.RegQuick(TbUserRegisterUrlAttr, UserRegisterUrlAttrAdInfo)
 	migrate.AutoMigrate(&UserRegisterUrlAttr{})
 }

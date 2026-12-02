@@ -16,12 +16,11 @@ import (
 
 func initEvents() {
 	event.Sub(gameevent.RegisterEvent, onRegisterEvent)
-	event.Sub(gameevent.LoginEvent, onLoginEvent)
 	event.Sub(gameevent.RechargeGoldArrivedEvent, onRechargeGoldArrivedEvent)
 	event.Sub(gameevent.RechargeOrderPayTimeoutEvent, onRechargeOrderPayTimeoutEvent)
 }
 
-// onRegisterEvent 写入 user_register_url_attrs; CompleteRegistration 须 type 非空且前端 reportRegisterClientIps 后再打 TJ.
+// onRegisterEvent 仅写入 user_register_url_attrs; CompleteRegistration 只由 submitRegisterClientIps(含 ipv4/ipv6) 触发.
 func onRegisterEvent(data any) {
 	val, ok := data.(*gameevent.RegisterEventData)
 	if !ok || val == nil || val.UserId == 0 {
@@ -41,25 +40,7 @@ func onRegisterEvent(data any) {
 		if typ != "" || ch != "" || tjUserId != "" {
 			userinfodao.SaveRegisterUrlAttr(userId, typ, ch, tjUserId, acceptLanguage)
 		}
-		snap := &AfAttributionSnap{
-			WebViewUserAgent: strings.TrimSpace(val.WebViewUserAgent),
-			AdvertisingId:    strings.TrimSpace(val.AdvertisingId),
-		}
-		TryPostCompleteRegistrationAsync(userId, snap)
 	})
-}
-
-// onLoginEvent 登录补打: accept_reported=0 且 type 非空; ua/madid 优先当次 header.
-func onLoginEvent(data any) {
-	val, ok := data.(*gameevent.LoginEventData)
-	if !ok || val == nil || val.UserId == 0 {
-		return
-	}
-	snap := &AfAttributionSnap{
-		WebViewUserAgent: strings.TrimSpace(val.WebViewUserAgent),
-		AdvertisingId:    strings.TrimSpace(val.AdvertisingId),
-	}
-	TryPostCompleteRegistrationAsync(val.UserId, snap)
 }
 
 // onRechargeGoldArrivedEvent 充值到账上报 TJ: 首充 Purchase,非首充 Recharge; type 非空才打.

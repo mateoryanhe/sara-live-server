@@ -3,10 +3,26 @@ package attrreport
 import (
 	"net"
 	"strings"
+	"unicode/utf8"
 
 	userentity "xr-game-server/entity/user"
 	"xr-game-server/dao/userloginlocationdao"
 )
+
+const maxReportedAdInfoRunes = 8000
+
+// NormalizeReportedAdInfo 清洗广告信息文本; 超长截断.
+func NormalizeReportedAdInfo(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	if utf8.RuneCountInString(s) <= maxReportedAdInfoRunes {
+		return s
+	}
+	runes := []rune(s)
+	return string(runes[:maxReportedAdInfoRunes])
+}
 
 // NormalizeReportedIPv4 校验并规范上报 IPv4; 无效返回空.
 func NormalizeReportedIPv4(raw string) string {
@@ -44,23 +60,27 @@ func NormalizeReportedIPv6(raw string) string {
 	return ip.String()
 }
 
-// resolveAcceptClientIPs 优先 user_register_url_attrs 中前端上报的 ipv4/ipv6; client_ip_address 同步优先.
+// resolveAcceptClientIPs 前端已写入的 ipv4/ipv6 优先; 空的一侧用 fallback(当次请求头或登录/注册 IP)补.
 func resolveAcceptClientIPs(attr *userentity.UserRegisterUrlAttr, fallbackClientIP string) (clientIP, ipv4, ipv6 string) {
-	if attr != nil && attr.ClientIPsReported {
+	if attr != nil {
 		ipv4 = strings.TrimSpace(attr.ClientIPv4)
 		ipv6 = strings.TrimSpace(attr.ClientIPv6)
-		switch {
-		case ipv4 != "":
-			clientIP = ipv4
-		case ipv6 != "":
-			clientIP = ipv6
-		}
-		if clientIP != "" {
-			return clientIP, ipv4, ipv6
-		}
 	}
-	clientIP = strings.TrimSpace(fallbackClientIP)
-	ipv4, ipv6 = SplitClientIPs(clientIP)
+	fb4, fb6 := SplitClientIPs(fallbackClientIP)
+	if ipv4 == "" {
+		ipv4 = fb4
+	}
+	if ipv6 == "" {
+		ipv6 = fb6
+	}
+	switch {
+	case ipv4 != "":
+		clientIP = ipv4
+	case ipv6 != "":
+		clientIP = ipv6
+	default:
+		clientIP = strings.TrimSpace(fallbackClientIP)
+	}
 	return clientIP, ipv4, ipv6
 }
 

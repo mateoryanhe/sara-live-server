@@ -49,7 +49,10 @@ func QueryUserDetail(_ context.Context, req *accountdto.GetUserDetailReq) (*acco
 }
 
 func toUserRegisterUrlAttrDetailItem(row *userentity.UserRegisterUrlAttr) *accountdto.UserRegisterUrlAttrDetailItem {
-	if row == nil || row.ID == 0 || !row.HasValues() {
+	if row == nil || row.ID == 0 {
+		return nil
+	}
+	if !row.HasValues() && !row.ClientIPsReported && strings.TrimSpace(row.AdInfo) == "" {
 		return nil
 	}
 	item := &accountdto.UserRegisterUrlAttrDetailItem{
@@ -61,6 +64,7 @@ func toUserRegisterUrlAttrDetailItem(row *userentity.UserRegisterUrlAttr) *accou
 		ClientIpv4:        strings.TrimSpace(row.ClientIPv4),
 		ClientIpv6:        strings.TrimSpace(row.ClientIPv6),
 		ClientIpsReported: row.ClientIPsReported,
+		AdInfo:            strings.TrimSpace(row.AdInfo),
 	}
 	if !row.CreatedAt.IsZero() {
 		createdAt := row.CreatedAt

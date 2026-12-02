@@ -158,9 +158,9 @@
 ## 归因数据上报配置（2026-11-11）
 
 - CMS：系统配置 → 基础配置 → **归因数据上报** `/config/attribution-report-cfg`
-- 表 `attr_report_cfgs`：`base_api`（只填主机，如 `https://cdntk.showsme.click`）、`secret_key`（→ body `api_token`）
+- 表 `attr_report_cfgs`：`base_api`（只填主机，如 `https://cdntk.showsme.click`）、`secret_key`（→ body `api_token`）、`report_enabled`（总开关默认开，关则不打任何 TJ）
 - 上报固定拼路径：`{baseApi}/tj/api/accept.php`
-- 业务通用方法：`attrreport.PostAccept(ctx, payload)` / `PostAcceptAsync`（xrpool）；未配置则跳过
+- 业务通用方法：`attrreport.PostAccept(ctx, payload)` / `PostAcceptAsync`（xrpool）；未配置或总开关关则跳过
 - 所有事件必带：`event_time`（Unix 秒/UTC）、`country`（ISO alpha-2 如 `ID`；注册国→登录国→IP Geo，解析不到空串）、`accept_language`（`X-Language` 优先否则 `Accept-Language`，可空；注册写入 `user_register_url_attrs.accept_language`，首充 Purchase 复用）
 - CMS 接口：`/attrReportCfg/getAttrReportCfg`、`/attrReportCfg/saveAttrReportCfg`
 

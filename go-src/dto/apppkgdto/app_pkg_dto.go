@@ -65,3 +65,25 @@ type DeleteAppPkgReq struct {
 type DeleteAppPkgRes struct {
 	Success bool `json:"success"`
 }
+
+type GetAppPkgAttributionReq struct {
+	g.Meta      `path:"/getAppPkgAttribution" method:"post" summary:"查询App包归因配置" tags:"App包管理"`
+	PackageName string `json:"packageName" v:"required|max-length:128#包名不能为空|包名最长128字符"`
+}
+
+type GetAppPkgAttributionRes struct {
+	Pkg *AppPkgListRes `json:"pkg"`
+}
+
+type SaveAppPkgAttributionReq struct {
+	g.Meta              `path:"/saveAppPkgAttribution" method:"post" summary:"保存App包归因配置" tags:"App包管理"`
+	PackageName         string `json:"packageName" v:"required|max-length:128#包名不能为空|包名最长128字符"`
+	AttributionEnabled  bool   `json:"attributionEnabled"`
+	AttributionProvider string `json:"attributionProvider" v:"max-length:64"`
+	AppsFlyerDevKey     string `json:"appsFlyerDevKey" v:"max-length:128"`
+	AppsFlyerAppId      string `json:"appsFlyerAppId" v:"max-length:128"`
+}
+
+type SaveAppPkgAttributionRes struct {
+	Success bool `json:"success"`
+}

@@ -23,7 +23,7 @@ func GetLiveRoomGameRecommendList(ctx context.Context, req *liveroomdto.GetLiveR
 	if req == nil || req.LiveRoomId == 0 {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
-	if livecfg.ShouldHideAppGameListForUser(httpserver.GetAuthId(ctx)) {
+	if livecfg.ShouldHideAppGameListForUser(ctx, httpserver.GetAuthId(ctx)) {
 		return &liveroomdto.GetLiveRoomGameRecommendListRes{List: []*liveroomdto.LiveRoomGameRecommendItem{}}, nil
 	}
 	rows := liveroomdao.GetActiveLiveRoomGameRecommendsByRoomID(req.LiveRoomId)

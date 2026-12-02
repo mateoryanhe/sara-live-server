@@ -31,3 +31,27 @@ func (c *AppPkgController) UpdateAppPkg(ctx context.Context, req *apppkgdto.Upda
 func (c *AppPkgController) DeleteAppPkg(ctx context.Context, req *apppkgdto.DeleteAppPkgReq) (*apppkgdto.DeleteAppPkgRes, error) {
 	return apppkg.Delete(ctx, req)
 }
+
+func (c *AppPkgController) GetAppPkgAttribution(ctx context.Context, req *apppkgdto.GetAppPkgAttributionReq) (*apppkgdto.GetAppPkgAttributionRes, error) {
+	return apppkg.GetAttribution(ctx, req)
+}
+
+func (c *AppPkgController) SaveAppPkgAttribution(ctx context.Context, req *apppkgdto.SaveAppPkgAttributionReq) (*apppkgdto.SaveAppPkgAttributionRes, error) {
+	return apppkg.SaveAttribution(ctx, req)
+}
+
+func (c *AppPkgController) GetAppPkgEntry(ctx context.Context, req *apppkgdto.GetAppPkgEntryReq) (*apppkgdto.GetAppPkgEntryRes, error) {
+	return apppkg.GetAppPkgEntry(ctx, req)
+}
+
+func (c *AppPkgController) SaveAppPkgEntry(ctx context.Context, req *apppkgdto.SaveAppPkgEntryReq) (*apppkgdto.SaveAppPkgEntryRes, error) {
+	return apppkg.SaveAppPkgEntry(ctx, req)
+}
+
+func (c *AppPkgController) GetAppPkgPrivacyPolicy(ctx context.Context, req *apppkgdto.GetAppPkgPrivacyPolicyReq) (*apppkgdto.GetAppPkgPrivacyPolicyRes, error) {
+	return apppkg.GetAppPkgPrivacyPolicy(ctx, req)
+}
+
+func (c *AppPkgController) SaveAppPkgPrivacyPolicy(ctx context.Context, req *apppkgdto.SaveAppPkgPrivacyPolicyReq) (*apppkgdto.SaveAppPkgPrivacyPolicyRes, error) {
+	return apppkg.SaveAppPkgPrivacyPolicy(ctx, req)
+}

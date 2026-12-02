@@ -34,6 +34,7 @@ func SaveAttrReportCfg(_ context.Context, req *attrreportdto.SaveAttrReportCfgRe
 	row := &sysentity.AttrReportCfg{
 		BaseApi:              baseApi,
 		SecretKey:            secretKey,
+		ReportEnabled:        req.ReportEnabled,
 		RechargeEventEnabled: req.RechargeEventEnabled,
 	}
 	if existing != nil && existing.ID > 0 {
@@ -65,6 +66,7 @@ func toAttrReportCfgItem(cfg *sysentity.AttrReportCfg) *attrreportdto.AttrReport
 		ID:                   strconv.FormatUint(cfg.ID, 10),
 		BaseApi:              cfg.BaseApi,
 		SecretKey:            cfg.SecretKey,
+		ReportEnabled:        cfg.ReportEnabled,
 		RechargeEventEnabled: cfg.RechargeEventEnabled,
 		CreatedAt:            formatAttrReportTime(cfg.CreatedAt),
 		UpdatedAt:            formatAttrReportTime(cfg.UpdatedAt),

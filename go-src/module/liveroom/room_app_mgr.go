@@ -277,8 +277,8 @@ func calcAge(birthday *time.Time) int {
 
 // CanInitiateLiveRoomCall 当前用户是否可向该直播间发起 1v1 通话(含类目/私聊邀请等规则)；
 // 直播间按钮展示见 allowShowCallIcon(总开关 + 主播 1v1 上架)。
-func CanInitiateLiveRoomCall(room *liveentity.LiveRoom, cfg *liveentity.LiveRoomCfg, userId uint64) bool {
-	if !livecfg.IsOneToOneLiveRoomEnabled() {
+func CanInitiateLiveRoomCall(ctx context.Context, room *liveentity.LiveRoom, cfg *liveentity.LiveRoomCfg, userId uint64) bool {
+	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
 		return false
 	}
 	return canInitiateLiveRoomCallBase(room, cfg, userId)
@@ -299,8 +299,8 @@ func canInitiateLiveRoomCallBase(room *liveentity.LiveRoom, cfg *liveentity.Live
 
 // allowShowCallIcon App 直播间 1v1 通话按钮(语聊/秀场/游戏等)是否展示：
 // CMS 1v1 模块总开关开启，且该主播 one_to_one_rooms 已上架(开通 1v1 视频通话).
-func allowShowCallIcon(_ context.Context, room *liveentity.LiveRoom, _ *liveentity.LiveRoomCfg, _ uint64) bool {
-	if !livecfg.IsOneToOneLiveRoomEnabled() {
+func allowShowCallIcon(ctx context.Context, room *liveentity.LiveRoom, _ *liveentity.LiveRoomCfg, _ uint64) bool {
+	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
 		return false
 	}
 	if room == nil || room.ID == 0 {

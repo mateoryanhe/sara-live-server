@@ -59,24 +59,61 @@ func Update(_ context.Context, req *apppkgdto.UpdateAppPkgReq) (*apppkgdto.Updat
 	if existing := findAppPkgByPackageNameFromMemory(packageName, req.ID); existing != nil {
 		return nil, errercode.CreateCode(errercode.AppPkgExist)
 	}
+	oldPackageName := row.PackageName
 	updated := *row
 	updated.PackageName = packageName
 	updated.Remark = strings.TrimSpace(req.Remark)
-	applyAttributionFields(&updated, req.AttributionEnabled, req.AttributionProvider, req.AppsFlyerDevKey, req.AppsFlyerAppId)
 	if err := cfgdao.UpdateAppPkg(&updated); err != nil {
 		return nil, err
+	}
+	if oldPackageName != packageName {
+		renameAppPkgPrivacyPolicy(oldPackageName, packageName)
+		renameAppPkgEntry(oldPackageName, packageName)
 	}
 	reloadAppPkgMemory()
 	return &apppkgdto.UpdateAppPkgRes{Success: true}, nil
 }
 
+func GetAttribution(_ context.Context, req *apppkgdto.GetAppPkgAttributionReq) (*apppkgdto.GetAppPkgAttributionRes, error) {
+	if req == nil {
+		return nil, errercode.CreateCode(errercode.InvalidParam)
+	}
+	row := findAppPkgByPackageNameFromMemory(strings.TrimSpace(req.PackageName), 0)
+	if row == nil {
+		return nil, errercode.CreateCode(errercode.AppPkgNonExist)
+	}
+	return &apppkgdto.GetAppPkgAttributionRes{Pkg: toAppPkgListRes(row)}, nil
+}
+
+func SaveAttribution(_ context.Context, req *apppkgdto.SaveAppPkgAttributionReq) (*apppkgdto.SaveAppPkgAttributionRes, error) {
+	if req == nil {
+		return nil, errercode.CreateCode(errercode.InvalidParam)
+	}
+	row := findAppPkgByPackageNameFromMemory(strings.TrimSpace(req.PackageName), 0)
+	if row == nil {
+		return nil, errercode.CreateCode(errercode.AppPkgNonExist)
+	}
+	updated := *row
+	applyAttributionFields(&updated, req.AttributionEnabled, req.AttributionProvider, req.AppsFlyerDevKey, req.AppsFlyerAppId)
+	if err := cfgdao.UpdateAppPkg(&updated); err != nil {
+		return nil, err
+	}
+	reloadAppPkgMemory()
+	return &apppkgdto.SaveAppPkgAttributionRes{Success: true}, nil
+}
+
 func Delete(_ context.Context, req *apppkgdto.DeleteAppPkgReq) (*apppkgdto.DeleteAppPkgRes, error) {
-	if getAppPkgByIDFromMemory(req.ID) == nil {
+	row := getAppPkgByIDFromMemory(req.ID)
+	if row == nil {
 		return nil, errercode.CreateCode(errercode.AppPkgNonExist)
 	}
 	if err := cfgdao.DeleteAppPkg(req.ID); err != nil {
 		return nil, err
 	}
+	_ = cfgdao.DeleteAppPkgPrivacyPolicyByPackageName(row.PackageName)
+	_ = cfgdao.DeleteAppPkgEntryByPackageName(row.PackageName)
 	reloadAppPkgMemory()
+	reloadPkgPrivacyMemory()
+	reloadPkgEntryMemory()
 	return &apppkgdto.DeleteAppPkgRes{Success: true}, nil
 }

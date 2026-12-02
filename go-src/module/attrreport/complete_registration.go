@@ -21,6 +21,8 @@ type AfAttributionSnap struct {
 	AdvertisingId    string
 	MediaSource      string
 	Campaign         string
+	// HeaderClientIP 当次请求头看到的客户端 IP(CF/X-Forwarded-For); 前端未报的 v4/v6 用它补.
+	HeaderClientIP string
 }
 
 func snapToHeaderFallback(snap *AfAttributionSnap) *userattributionreportdao.AttributionHeaderFallback {
@@ -52,7 +54,8 @@ func resolveWebUAMadidForAccept(snap *AfAttributionSnap, af *userentity.UserAttr
 	return webUA, madid
 }
 
-// TryPostCompleteRegistrationAsync 未上报过且 type 非空时打 TJ; ua/madid 优先 header.
+// TryPostCompleteRegistrationAsync 未上报过且 type 非空时打 TJ; 仅 submitRegisterClientIps 调用.
+// ipv4/ipv6 优先用已落库的前端值,空的一侧用 snap.HeaderClientIP(再没有则注册/登录 IP).
 func TryPostCompleteRegistrationAsync(userId uint64, snap *AfAttributionSnap) {
 	if userId == 0 {
 		return
@@ -77,9 +80,6 @@ func tryPostCompleteRegistration(ctx context.Context, userId uint64, snap *AfAtt
 	if typ == "" {
 		return
 	}
-	if !attr.ReadyForCompleteRegistrationClientIPs() {
-		return
-	}
 
 	af := userattributionreportdao.ResolveLatestAttribution(userId, snapToHeaderFallback(snap))
 	webUA, madid := resolveWebUAMadidForAccept(snap, af)
@@ -95,7 +95,13 @@ func tryPostCompleteRegistration(ctx context.Context, userId uint64, snap *AfAtt
 	if registeredAt.IsZero() && account != nil {
 		registeredAt = account.CreatedAt
 	}
-	clientIP := FallbackClientIPFromUserLocation(userId, false)
+	clientIP := ""
+	if snap != nil {
+		clientIP = strings.TrimSpace(snap.HeaderClientIP)
+	}
+	if clientIP == "" {
+		clientIP = FallbackClientIPFromUserLocation(userId, false)
+	}
 	deviceModel, deviceType, osVersion := "", "", ""
 	if dev := userlogindevicedao.GetUserLoginDeviceFromDB(userId); dev != nil {
 		deviceModel = strings.TrimSpace(dev.DeviceModel)
@@ -126,6 +132,7 @@ func tryPostCompleteRegistration(ctx context.Context, userId uint64, snap *AfAtt
 		SystemVersion:   FormatTJSystemVersion(deviceType, osVersion),
 		Country:         ResolveCountryForUser(userId, clientIP),
 		AcceptLanguage:  acceptLanguage,
+		AdInfo:          strings.TrimSpace(attr.AdInfo),
 	})
 	if ok {
 		attr.SetAcceptReported(true)

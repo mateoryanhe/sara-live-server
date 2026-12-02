@@ -115,6 +115,7 @@ type UserRegisterUrlAttrDetailItem struct {
 	ClientIpv4         string     `json:"clientIpv4" dc:"前端上报 client_ipv4"`
 	ClientIpv6         string     `json:"clientIpv6" dc:"前端上报 client_ipv6"`
 	ClientIpsReported  bool       `json:"clientIpsReported" dc:"是否已上报客户端 IP"`
+	AdInfo             string     `json:"adInfo" dc:"前端上报广告信息"`
 	CreatedAt          *time.Time `json:"createdAt"`
 	UpdatedAt      *time.Time `json:"updatedAt"`
 }

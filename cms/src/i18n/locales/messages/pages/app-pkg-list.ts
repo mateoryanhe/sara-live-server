@@ -22,6 +22,15 @@ const zh = {
   saveFailed: '保存App包失败',
   deleteConfirm: '确定删除App包「{name}」吗？',
   promptTitle: '提示',
+  appsFlyerTitle: 'AppsFlyer配置',
+  privacyPolicy: '隐私政策配置',
+  privacyPolicyTitle: 'App包隐私政策',
+  privacyPolicyHint: '留空则使用「隐私政策」页的默认配置。填写后仅对该包名生效。',
+  appEntryTitle: 'App入口展示',
+  appEntryHint: '未单独保存时沿用「直播配置」里的 App 入口展示。保存后只对该包名生效，之后改直播配置不会覆盖这里。',
+  defaultValue: '默认：{value}',
+  backToList: '返回App包列表',
+  packageNameMissing: '缺少包名',
 } as const
 
 const en = {
@@ -46,6 +55,15 @@ const en = {
   saveFailed: 'Failed to save app package',
   deleteConfirm: 'Delete app package «{name}»?',
   promptTitle: 'Confirm',
+  appsFlyerTitle: 'AppsFlyer',
+  privacyPolicy: 'Privacy policy',
+  privacyPolicyTitle: 'App package privacy policy',
+  privacyPolicyHint: 'Leave blank to use the default Privacy Policy page. Filled fields apply only to this package.',
+  appEntryTitle: 'App entry visibility',
+  appEntryHint: 'Until saved, this package uses the App entry switches on Live Config. After save, only this package is affected; later Live Config edits do not overwrite it.',
+  defaultValue: 'Default: {value}',
+  backToList: 'Back to app packages',
+  packageNameMissing: 'Package name is required',
 }
 
 export const appPkgListMessages = definePageMessages(

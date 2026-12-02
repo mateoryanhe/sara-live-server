@@ -48,7 +48,7 @@ func BatchInviteLiveRoomCall(ctx context.Context, req *calldto.BatchInviteLiveRo
 	if cfg == nil {
 		return nil, errercode.CreateCode(errercode.LiveRoomNotExist)
 	}
-	if !livecfg.IsOneToOneLiveRoomEnabled() {
+	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
 		return nil, errercode.CreateCode(errercode.OneToOneLiveRoomStartDisabled)
 	}
 

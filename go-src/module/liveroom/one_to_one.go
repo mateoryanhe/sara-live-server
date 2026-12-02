@@ -117,7 +117,7 @@ func maybeAutoOpenOneToOneFromCreateLiveRoom(ctx context.Context, anchorId uint6
 	if req == nil || anchorId == 0 || room == nil || cfg == nil {
 		return
 	}
-	if !livecfg.IsOneToOneLiveRoomEnabled() {
+	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
 		return
 	}
 	if req.Billing <= common.Zero {
