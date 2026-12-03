@@ -35,6 +35,16 @@
               value-format="YYYY-MM-DD"
           />
         </el-form-item>
+        <el-form-item :label="t('common.timezone')">
+          <el-select v-model="searchForm.timezoneOffsetHours" style="width: 120px" @change="handleTimezoneChange">
+            <el-option
+                v-for="offset in timezoneOffsetHours"
+                :key="offset"
+                :label="formatTimezoneLabel(offset)"
+                :value="offset"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item :label="t('pages.rechargeOrderList.orderStatus')">
           <el-select v-model="searchForm.statusFilter" :placeholder="t('common.all')" style="width: 140px">
             <el-option :value="0" :label="t('common.all')"/>
@@ -230,14 +240,28 @@ import {
   buildRechargeOrderStatusLabels,
 } from '@/utils/recharge-order-csv'
 import {formatAmount, NUMBER_INPUT_DECIMALS} from '@/utils/number-format'
-import {toServerDayStartUnix, toServerDayEndUnix, formatServerDateTime} from '@/utils/server-datetime'
+import {
+  formatServerDateTimeInOffset,
+  localDateEndInclusiveToUtcUnix,
+  localDateStartToUtcUnix,
+} from '@/utils/server-datetime'
 
 interface SearchForm {
   orderId: string
   userId: string
   dateRange: string[]
+  timezoneOffsetHours: number
   statusFilter: number
   sourceFilter: number
+}
+
+const timezoneOffsetHours = Array.from({length: 27}, (_, index) => index - 12)
+
+const formatTimezoneLabel = (offsetHours: number) => {
+  if (offsetHours === 0) {
+    return 'UTC+0'
+  }
+  return offsetHours > 0 ? `UTC+${offsetHours}` : `UTC${offsetHours}`
 }
 
 const {t} = useI18n()
@@ -266,6 +290,7 @@ const searchForm = reactive<SearchForm>({
   orderId: '',
   userId: '',
   dateRange: [],
+  timezoneOffsetHours: 7,
   statusFilter: 0,
   sourceFilter: 0,
 })
@@ -292,13 +317,14 @@ const createOrderByCfgRules = computed<FormRules>(() => ({
 
 const buildFilterParams = () => {
   const [startDate, endDate] = searchForm.dateRange || []
+  const offsetMinutes = searchForm.timezoneOffsetHours * 60
   return {
     orderId: searchForm.orderId.trim(),
     userId: searchForm.userId.trim(),
     statusFilter: searchForm.statusFilter,
     source: searchForm.sourceFilter,
-    startTime: startDate ? toServerDayStartUnix(startDate) : 0,
-    endTime: endDate ? toServerDayEndUnix(endDate) : 0,
+    startTime: startDate ? localDateStartToUtcUnix(startDate, offsetMinutes) : 0,
+    endTime: endDate ? localDateEndInclusiveToUtcUnix(endDate, offsetMinutes) : 0,
   }
 }
 
@@ -336,6 +362,14 @@ const fetchOrderList = async () => {
 }
 
 const handleSearch = () => {
+  currentPage.value = 1
+  fetchOrderList()
+}
+
+const handleTimezoneChange = () => {
+  if (!searchForm.dateRange?.length) {
+    return
+  }
   currentPage.value = 1
   fetchOrderList()
 }
@@ -501,7 +535,7 @@ const handleCreateOrder = async () => {
 
 const formatUnixTime = (ts: number | null | undefined) => {
   if (!ts) return '-'
-  return formatServerDateTime(ts)
+  return formatServerDateTimeInOffset(ts, searchForm.timezoneOffsetHours * 60)
 }
 
 const statusLabel = (status: number) => {

@@ -1,5 +1,5 @@
 <template>
-  <CurrencyLogListPanel currency-type="2" page-name="DiamondCurrencyLogList"/>
+  <CurrencyLogListPanel :currency-type="2" page-name="DiamondCurrencyLogList"/>
 </template>
 
 <script lang="ts" setup>

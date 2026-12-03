@@ -439,9 +439,6 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     AudienceOnlineAnchorGreetManagement: '/audienceOnlineAnchorGreet/getAudienceOnlineAnchorGreetCfg',
     'AudienceOnlineAnchorGreetManagement:view': '/audienceOnlineAnchorGreet/getAudienceOnlineAnchorGreetCfg',
     'AudienceOnlineAnchorGreetManagement:save': '/audienceOnlineAnchorGreet/saveAudienceOnlineAnchorGreetCfg',
-    UserSegmentGreetScriptManagement: '/userSegmentGreetScript/getUserSegmentGreetScripts',
-    'UserSegmentGreetScriptManagement:view': '/userSegmentGreetScript/getUserSegmentGreetScripts',
-    'UserSegmentGreetScriptManagement:save': '/userSegmentGreetScript/saveUserSegmentGreetScripts',
 
     WalletExchangeCfgManagement: '/wallet/getWalletExchangeCfg',
     'WalletExchangeCfgManagement:view': '/wallet/getWalletExchangeCfg',

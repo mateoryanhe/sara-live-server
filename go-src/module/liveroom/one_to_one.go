@@ -2,9 +2,7 @@ package liveroom
 
 import (
 	"context"
-	"sort"
 	"strconv"
-	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
 	"xr-game-server/constants/common"
@@ -136,7 +134,7 @@ func maybeAutoOpenOneToOneFromCreateLiveRoom(ctx context.Context, anchorId uint6
 	} else if room.Cover != "" {
 		profile.Cover = room.Cover
 	}
-	existing := liveroomdao.GetOneToOneRoom(anchorId)
+	existing := liveroomdao.FindOneToOneRoom(anchorId)
 	if existing == nil {
 		if _, err := enrollOneToOneRoom(anchorId, profile); err != nil {
 			g.Log().Warningf(ctx, "auto open one_to_one from createRoom anchorId=%d err=%v", anchorId, err)
@@ -153,7 +151,7 @@ func enrollOneToOneRoom(anchorId uint64, profile oneToOneRoomProfile) (*liveenti
 	if user == nil || !user.IsAnchor() {
 		return nil, errercode.CreateCode(errercode.LiveRoomNotAnchor)
 	}
-	if existing := liveroomdao.GetOneToOneRoom(anchorId); existing != nil {
+	if existing := liveroomdao.FindOneToOneRoom(anchorId); existing != nil {
 		return nil, errercode.CreateCode(errercode.OneToOneRoomExist)
 	}
 	EnsureAnchorRoom(anchorId, liveroomdao.GetAnchorGuildId(anchorId))
@@ -162,14 +160,16 @@ func enrollOneToOneRoom(anchorId uint64, profile oneToOneRoomProfile) (*liveenti
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
 	applyOneToOneRoomProfile(row, profile, true)
+	liveroomdao.SyncOneToOneRoomCache(row)
 	return row, nil
 }
 
 func CreateOneToOneRoom(ctx context.Context, req *liveroomdto.CreateOneToOneRoomReq) (*liveroomdto.CreateOneToOneRoomRes, error) {
 	anchorId := httpserver.GetAuthId(ctx)
 	profile := profileFromCreateReq(req)
-	if existing := liveroomdao.GetOneToOneRoom(anchorId); existing != nil {
+	if existing := liveroomdao.FindOneToOneRoom(anchorId); existing != nil {
 		applyOneToOneRoomProfile(existing, profile, false)
+		liveroomdao.SyncOneToOneRoomCache(existing)
 		return &liveroomdto.CreateOneToOneRoomRes{
 			RoomId: strconv.FormatUint(existing.ID, 10),
 		}, nil
@@ -218,44 +218,18 @@ func GetCMSOneToOneRoomList(_ context.Context, req *liveroomdto.CMSOneToOneRoomL
 	if req == nil {
 		return httpserver.NewCMSQueryResp(0, []*liveroomdto.CMSOneToOneRoomItem{}), nil
 	}
-	key := strings.ToLower(strings.TrimSpace(req.Key))
-	items := make([]*liveroomdto.CMSOneToOneRoomItem, 0)
-	for _, row := range liveroomdao.GetAllOneToOneRooms() {
+	total, rows := liveroomdao.ListCMSOneToOneRooms(req.Key, req.Status, req.PageIndex, req.PageSize)
+	items := make([]*liveroomdto.CMSOneToOneRoomItem, 0, len(rows))
+	for _, row := range rows {
 		if row == nil {
 			continue
 		}
-		if req.Status != nil && row.Status != *req.Status {
-			continue
+		if cached := liveroomdao.GetOneToOneRoom(row.ID); cached != nil {
+			row = cached
 		}
-		item := buildCMSOneToOneRoomItem(row)
-		if key != "" && !matchCMSOneToOneRoomItem(item, key) {
-			continue
-		}
-		items = append(items, item)
+		items = append(items, buildCMSOneToOneRoomItem(row))
 	}
-	sort.SliceStable(items, func(i, j int) bool {
-		ai, aj := items[i], items[j]
-		if ai == nil || ai.UpdatedAt == nil {
-			return false
-		}
-		if aj == nil || aj.UpdatedAt == nil {
-			return true
-		}
-		return ai.UpdatedAt.Unix() > aj.UpdatedAt.Unix()
-	})
-	total := len(items)
-	start := req.PageOffset()
-	if start > total {
-		start = total
-	}
-	end := start + req.PageSize
-	if req.PageSize <= 0 {
-		end = total
-	}
-	if end > total {
-		end = total
-	}
-	return httpserver.NewCMSQueryResp(total, items[start:end]), nil
+	return httpserver.NewCMSQueryResp(total, items), nil
 }
 
 func CMSCreateOneToOneRoom(_ context.Context, req *liveroomdto.CMSCreateOneToOneRoomReq) (*liveroomdto.CMSCreateOneToOneRoomRes, error) {
@@ -275,11 +249,12 @@ func CMSUpdateOneToOneRoom(_ context.Context, req *liveroomdto.CMSUpdateOneToOne
 	if req == nil || req.UserId == 0 {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
-	row := liveroomdao.GetOneToOneRoom(req.UserId)
+	row := liveroomdao.FindOneToOneRoom(req.UserId)
 	if row == nil {
 		return nil, errercode.CreateCode(errercode.OneToOneRoomNonExist)
 	}
 	applyOneToOneRoomProfile(row, profileFromCMSUpdateReq(req), false)
+	liveroomdao.SyncOneToOneRoomCache(row)
 	return &liveroomdto.CMSUpdateOneToOneRoomRes{}, nil
 }
 
@@ -287,13 +262,14 @@ func CMSSetOneToOneRoomStatus(_ context.Context, req *liveroomdto.CMSSetOneToOne
 	if req == nil || req.UserId == 0 {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
-	row := liveroomdao.GetOneToOneRoom(req.UserId)
+	row := liveroomdao.FindOneToOneRoom(req.UserId)
 	if row == nil {
 		return nil, errercode.CreateCode(errercode.OneToOneRoomNonExist)
 	}
 	if row.Status != req.Status {
 		row.SetStatus(req.Status)
 	}
+	liveroomdao.SyncOneToOneRoomCache(row)
 	return &liveroomdto.CMSSetOneToOneRoomStatusRes{}, nil
 }
 
@@ -327,20 +303,4 @@ func buildCMSOneToOneRoomItem(row *liveentity.OneToOneRoom) *liveroomdto.CMSOneT
 		item.LiveRoomStatus = room.Status
 	}
 	return item
-}
-
-func matchCMSOneToOneRoomItem(item *liveroomdto.CMSOneToOneRoomItem, key string) bool {
-	if item == nil {
-		return false
-	}
-	if strings.Contains(strings.ToLower(item.UserId), key) {
-		return true
-	}
-	if strings.Contains(strings.ToLower(item.Nickname), key) {
-		return true
-	}
-	if strings.Contains(strings.ToLower(item.Title), key) {
-		return true
-	}
-	return strings.Contains(strings.ToLower(item.Phone), key)
 }

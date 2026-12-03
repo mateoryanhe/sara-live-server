@@ -4,7 +4,6 @@ import (
 	"xr-game-server/dao/anchorphotodao"
 	"xr-game-server/dao/anchorvideodao"
 	"xr-game-server/module/accountcfg"
-	"xr-game-server/module/audienceonlinegreet"
 	"xr-game-server/module/activity"
 	"xr-game-server/module/agora"
 	"xr-game-server/module/aliyunmoderation"
@@ -13,9 +12,10 @@ import (
 	"xr-game-server/module/anchorvideopricetier"
 	"xr-game-server/module/apkpromotionchannel"
 	"xr-game-server/module/apppkg"
-	"xr-game-server/module/appversioncfg"
 	"xr-game-server/module/appsflyercfg"
+	"xr-game-server/module/appversioncfg"
 	"xr-game-server/module/attrreport"
+	"xr-game-server/module/audienceonlinegreet"
 	"xr-game-server/module/auth"
 	"xr-game-server/module/banner"
 	"xr-game-server/module/botanchor"
@@ -61,7 +61,6 @@ import (
 	"xr-game-server/module/stat"
 	"xr-game-server/module/staticcachecfg"
 	"xr-game-server/module/tracking"
-	"xr-game-server/module/usersegmentgreetscript"
 	"xr-game-server/module/upload"
 	"xr-game-server/module/userinfo"
 	"xr-game-server/module/usermaxid"
@@ -135,7 +134,6 @@ func Init() {
 	simulatorblacklistlog.Init()
 	customerservice.Init()
 	audienceonlinegreet.Init()
-	usersegmentgreetscript.Init()
 	anchornosalarysharecfg.Init()
 	liverevenuesharecfg.Init()
 	logquery.Init()

@@ -227,7 +227,7 @@ const hasMenuPermission = (moduleName: string) => {
           </el-menu-item>
         </el-sub-menu>
         <el-sub-menu
-            v-if="hasMenuPermission('LiveRoomRecycleBinManagement') || hasMenuPermission('OneToOneRoomManagement') || hasMenuPermission('GuildManagement') || hasMenuPermission('GuildAnchorListManagement') || hasMenuPermission('PlatformAnchorList') || hasMenuPermission('GuildRecycleBinManagement') || hasMenuPermission('GuildCMSUserManagement') || hasMenuPermission('CustomerServiceCfgManagement') || hasMenuPermission('AudienceOnlineAnchorGreetManagement') || hasMenuPermission('UserSegmentGreetScriptManagement')"
+            v-if="hasMenuPermission('LiveRoomRecycleBinManagement') || hasMenuPermission('OneToOneRoomManagement') || hasMenuPermission('GuildManagement') || hasMenuPermission('GuildAnchorListManagement') || hasMenuPermission('PlatformAnchorList') || hasMenuPermission('GuildRecycleBinManagement') || hasMenuPermission('GuildCMSUserManagement') || hasMenuPermission('CustomerServiceCfgManagement') || hasMenuPermission('AudienceOnlineAnchorGreetManagement')"
             index="/anchor-guild">
           <template #title>
             <el-icon>
@@ -276,12 +276,6 @@ const hasMenuPermission = (moduleName: string) => {
               <ChatDotRound/>
             </el-icon>
             <span>{{ t('menu.AudienceOnlineAnchorGreetManagement') }}</span>
-          </el-menu-item>
-          <el-menu-item v-if="hasMenuPermission('UserSegmentGreetScriptManagement')" index="/operation/customer-service/user-segment-greet-script-cfg">
-            <el-icon>
-              <EditPen/>
-            </el-icon>
-            <span>{{ t('menu.UserSegmentGreetScriptManagement') }}</span>
           </el-menu-item>
           <el-menu-item v-if="hasMenuPermission('LiveRoomRecycleBinManagement')" index="/user/anchor/live-room-recycle-bin">
             <el-icon>

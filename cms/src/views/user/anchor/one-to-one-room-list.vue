@@ -79,42 +79,29 @@
         <el-table-column :label="t('common.updatedAt')" prop="updatedAt" width="170">
           <template #default="{ row }">{{ formatDate(row.updatedAt) }}</template>
         </el-table-column>
-        <el-table-column fixed="right" :label="t('common.actions')" min-width="220">
+        <el-table-column fixed="right" :label="t('common.actions')" width="100">
           <template #default="{ row }">
-            <div class="action-links">
-              <el-button
-                  v-if="can('edit')"
-                  link
-                  type="primary"
-                  @click="openEdit(row)"
-              >
-                {{ t('common.edit') }}
+            <el-dropdown v-if="hasRowActions" trigger="click" @command="(cmd: string) => handleRowCommand(row, cmd)">
+              <el-button size="small" type="primary">
+                {{ t('common.actions') }}
+                <el-icon class="el-icon--right">
+                  <ArrowDown/>
+                </el-icon>
               </el-button>
-              <el-button
-                  v-if="row.status !== 1 && can('onShelf')"
-                  link
-                  type="success"
-                  @click="handleSetStatus(row, 1)"
-              >
-                {{ t('common.onShelf') }}
-              </el-button>
-              <el-button
-                  v-if="row.status === 1 && can('offShelf')"
-                  link
-                  type="warning"
-                  @click="handleSetStatus(row, 0)"
-              >
-                {{ t('common.offShelf') }}
-              </el-button>
-              <el-button
-                  v-if="row.liveRoomStatus === 1 && can('offShelfAutoRestore')"
-                  link
-                  type="danger"
-                  @click="openLiveRoomTimedOffShelf(row)"
-              >
-                {{ t('pages.oneToOneRoomList.offShelfAutoRestore') }}
-              </el-button>
-            </div>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item v-if="can('edit')" command="edit">{{ t('common.edit') }}</el-dropdown-item>
+                  <el-dropdown-item v-if="row.status !== 1 && can('onShelf')" command="onShelf">{{ t('common.onShelf') }}</el-dropdown-item>
+                  <el-dropdown-item v-if="row.status === 1 && can('offShelf')" command="offShelf">{{ t('common.offShelf') }}</el-dropdown-item>
+                  <el-dropdown-item
+                      v-if="row.liveRoomStatus === 1 && can('offShelfAutoRestore')"
+                      command="offShelfAutoRestore"
+                  >
+                    {{ t('pages.oneToOneRoomList.offShelfAutoRestore') }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </template>
         </el-table-column>
       </el-table>
@@ -206,6 +193,7 @@
 import {computed, onMounted, reactive, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {ElMessage, ElMessageBox, type FormInstance, type FormRules} from 'element-plus'
+import {ArrowDown} from '@element-plus/icons-vue'
 import {accountApi, oneToOneRoomApi} from '@/api'
 import type {OneToOneRoomItem} from '@/types/api'
 import {usePagePermission} from '@/composables/usePagePermission'
@@ -213,6 +201,7 @@ import {formatServerDateTime as formatDate} from '@/utils/server-datetime'
 
 const {t} = useI18n()
 const {can} = usePagePermission('OneToOneRoomManagement')
+const hasRowActions = computed(() => ['edit', 'onShelf', 'offShelf', 'offShelfAutoRestore'].some(key => can(key)))
 
 const loading = ref(false)
 const saving = ref(false)
@@ -415,6 +404,24 @@ const submitLiveRoomTimedOffShelf = async () => {
   }
 }
 
+const handleRowCommand = (row: OneToOneRoomItem, command: string) => {
+  if (command === 'edit') {
+    openEdit(row)
+    return
+  }
+  if (command === 'onShelf') {
+    handleSetStatus(row, 1)
+    return
+  }
+  if (command === 'offShelf') {
+    handleSetStatus(row, 0)
+    return
+  }
+  if (command === 'offShelfAutoRestore') {
+    openLiveRoomTimedOffShelf(row)
+  }
+}
+
 const handleSetStatus = async (row: OneToOneRoomItem, status: number) => {
   const confirmKey = status === 1 ? 'onShelfConfirm' : 'offShelfConfirm'
   const successKey = status === 1 ? 'onShelfSuccess' : 'offShelfSuccess'
@@ -449,16 +456,5 @@ onMounted(fetchList)
   display: flex;
   justify-content: flex-end;
   margin-top: 16px;
-}
-
-.action-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  align-items: center;
-}
-
-.action-links :deep(.el-button + .el-button) {
-  margin-left: 0;
 }
 </style>

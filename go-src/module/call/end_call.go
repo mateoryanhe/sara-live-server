@@ -39,6 +39,7 @@ func EndCall(ctx context.Context, req *calldto.EndCallReq) (*calldto.EndCallRes,
 		if err := refundLiveRoomCallLastMinuteIfNeeded(order, now); err != nil {
 			return nil, err
 		}
+		settleCallBillingLog(order.ID)
 	}
 	if userId == order.CallerId {
 		order.SetCallerHangUpTime(&now)
@@ -75,6 +76,7 @@ func finishCallOrderOnBillingFailed(order *entity.CallOrder, now time.Time) {
 	}
 	if order.IsCallStarted() {
 		_ = refundLiveRoomCallLastMinuteIfNeeded(order, now)
+		settleCallBillingLog(order.ID)
 	}
 	order.SetCallerHangUpTime(&now)
 	order.SetOrderEndTime(&now)

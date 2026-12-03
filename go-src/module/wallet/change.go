@@ -13,6 +13,15 @@ import (
 
 // DiamondAdd 给指定用户增加钻石,amount 必须为正数,reason 流水原因枚举
 func DiamondAdd(userId uint64, amount float64, reason currency.Reason) (float64, error) {
+	return diamondAdd(userId, amount, reason, true)
+}
+
+// DiamondAddWithoutFlow 增加钻石并更新累计,不发布货币流水事件
+func DiamondAddWithoutFlow(userId uint64, amount float64, reason currency.Reason) (float64, error) {
+	return diamondAdd(userId, amount, reason, false)
+}
+
+func diamondAdd(userId uint64, amount float64, reason currency.Reason, publishFlow bool) (float64, error) {
 	if amount <= 0 {
 		return 0, errercode.CreateCode(errercode.DiamondAmountInvalid)
 	}
@@ -28,10 +37,12 @@ func DiamondAdd(userId uint64, amount float64, reason currency.Reason) (float64,
 		stat.AddTotalDiamondConsume(-amount)
 		userinfodao.PublishUserCumulativeStat(stat)
 	}
-	event.Pub(gameevent.CurrencyChangeEvent, gameevent.NewCurrencyChangeEventData(
-		userId, gameevent.CurrencyTypeDiamond, gameevent.CurrencyActionAdd,
-		amount, before, after, reason,
-	))
+	if publishFlow {
+		event.Pub(gameevent.CurrencyChangeEvent, gameevent.NewCurrencyChangeEventData(
+			userId, gameevent.CurrencyTypeDiamond, gameevent.CurrencyActionAdd,
+			amount, before, after, reason,
+		))
+	}
 	pushDiamondToApp(userId, after)
 	return after, nil
 }
@@ -63,7 +74,16 @@ func CanPayWithGoldExchange(userId uint64, amount float64) error {
 
 // DiamondSubWithGoldExchange 扣减钻石;余额不足时按缺口自动用金币兑换钻石(仅兑换所需数量)
 func DiamondSubWithGoldExchange(userId uint64, amount float64, reason currency.Reason) (float64, error) {
-	after, err := DiamondSub(userId, amount, reason)
+	return diamondSubWithGoldExchange(userId, amount, reason, true)
+}
+
+// DiamondSubWithGoldExchangeWithoutFlow 扣减钻石,金币兑换仍记流水,本次钻石扣减不记流水
+func DiamondSubWithGoldExchangeWithoutFlow(userId uint64, amount float64, reason currency.Reason) (float64, error) {
+	return diamondSubWithGoldExchange(userId, amount, reason, false)
+}
+
+func diamondSubWithGoldExchange(userId uint64, amount float64, reason currency.Reason, publishFlow bool) (float64, error) {
+	after, err := diamondSub(userId, amount, reason, publishFlow)
 	if err == nil {
 		return after, nil
 	}
@@ -74,7 +94,7 @@ func DiamondSubWithGoldExchange(userId uint64, amount float64, reason currency.R
 	data := userinfodao.GetUserInfoByUserId(userId)
 	shortfall := amount - data.Diamond
 	if shortfall <= 0 {
-		return DiamondSub(userId, amount, reason)
+		return diamondSub(userId, amount, reason, publishFlow)
 	}
 
 	goldNeeded := calcGoldForDiamondShortfall(shortfall)
@@ -84,7 +104,7 @@ func DiamondSubWithGoldExchange(userId uint64, amount float64, reason currency.R
 	if _, _, err = exchangeGoldToDiamondForAutoPay(userId, goldNeeded); err != nil {
 		return 0, err
 	}
-	return DiamondSub(userId, amount, reason)
+	return diamondSub(userId, amount, reason, publishFlow)
 }
 
 func calcGoldForDiamondShortfall(shortfall float64) float64 {
@@ -101,6 +121,10 @@ func isDiamondNotEnough(err error) bool {
 
 // DiamondSub 扣减指定用户钻石,amount 必须为正数,余额不足返回错误,reason 流水原因枚举
 func DiamondSub(userId uint64, amount float64, reason currency.Reason) (float64, error) {
+	return diamondSub(userId, amount, reason, true)
+}
+
+func diamondSub(userId uint64, amount float64, reason currency.Reason, publishFlow bool) (float64, error) {
 	if amount <= 0 {
 		return 0, errercode.CreateCode(errercode.DiamondAmountInvalid)
 	}
@@ -119,10 +143,12 @@ func DiamondSub(userId uint64, amount float64, reason currency.Reason) (float64,
 	stat.AddTotalDiamondConsume(amount)
 	userinfodao.PublishUserCumulativeStat(stat)
 
-	event.Pub(gameevent.CurrencyChangeEvent, gameevent.NewCurrencyChangeEventData(
-		userId, gameevent.CurrencyTypeDiamond, gameevent.CurrencyActionSub,
-		amount, before, after, reason,
-	))
+	if publishFlow {
+		event.Pub(gameevent.CurrencyChangeEvent, gameevent.NewCurrencyChangeEventData(
+			userId, gameevent.CurrencyTypeDiamond, gameevent.CurrencyActionSub,
+			amount, before, after, reason,
+		))
+	}
 	pushDiamondToApp(userId, after)
 	return after, nil
 }

@@ -101,10 +101,11 @@ const props = defineProps<{
 const {t} = useI18n()
 const {canViewUserDetail, openUserDetail} = useUserDetailNav(props.pageName)
 
+const resolvedCurrencyType = computed<1 | 2>(() => (Number(props.currencyType) === 2 ? 2 : 1))
 const pageTitle = computed(() =>
-    props.currencyType === 2 ? t('menu.DiamondCurrencyLogList') : t('menu.GoldCurrencyLogList'))
+    resolvedCurrencyType.value === 2 ? t('menu.DiamondCurrencyLogList') : t('menu.GoldCurrencyLogList'))
 const amountColumnLabel = computed(() =>
-    props.currencyType === 2 ? t('pages.currencyLogList.diamondChange') : t('pages.currencyLogList.goldChange'))
+    resolvedCurrencyType.value === 2 ? t('pages.currencyLogList.diamondChange') : t('pages.currencyLogList.goldChange'))
 
 const loading = ref(false)
 const tableData = ref<CurrencyLogItem[]>([])
@@ -124,7 +125,7 @@ const fetchList = async () => {
   try {
     const response = await currencyLogApi.getCurrencyLogList({
       userId: searchForm.userId.trim(),
-      currencyType: props.currencyType,
+      currencyType: resolvedCurrencyType.value,
       pageIndex: pagination.pageIndex,
       pageSize: pagination.pageSize,
     })

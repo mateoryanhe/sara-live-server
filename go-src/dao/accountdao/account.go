@@ -16,6 +16,37 @@ import (
 
 var accountCacheMgr *cache.ListCache[*entity.Account]
 
+// userListCreatedRange 解析创建时间筛选，返回 UTC 区间 [start, end)。
+// "2006-01-02 15:04:05" 按 UTC 原样使用。仅日期的结束日扩展到次日 0 点。
+func userListCreatedRange(startRaw, endRaw string) (time.Time, time.Time, bool) {
+	start, _, okStart := parseUserListFilterTime(startRaw)
+	end, endDateOnly, okEnd := parseUserListFilterTime(endRaw)
+	if !okStart || !okEnd {
+		return time.Time{}, time.Time{}, false
+	}
+	if endDateOnly {
+		end = end.Add(24 * time.Hour)
+	}
+	if !end.After(start) {
+		return time.Time{}, time.Time{}, false
+	}
+	return start, end, true
+}
+
+func parseUserListFilterTime(raw string) (time.Time, bool, bool) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return time.Time{}, false, false
+	}
+	if parsed, err := time.ParseInLocation("2006-01-02 15:04:05", raw, time.UTC); err == nil {
+		return parsed, false, true
+	}
+	if parsed, err := time.ParseInLocation("2006-01-02", raw, time.UTC); err == nil {
+		return parsed, true, true
+	}
+	return time.Time{}, false, false
+}
+
 func GetAccountById(accountId uint64) *entity.Account {
 	var account *entity.Account
 	g.Model(string(entity.TbAccount)).Unscoped().Where(db.IdName, accountId).Scan(&account)
@@ -51,11 +82,9 @@ func GetUserInfo(req *accountdto.QueryUserInfoReq) (int, []*accountdto.UserInfoD
 		sql += ` and (CAST(a.id AS CHAR) LIKE ? or a.open_id = ? or IFNULL(e.email, '') LIKE ? or e.email = ?)`
 		param = append(param, "%"+key+"%", key, "%"+emailKey+"%", emailKey)
 	}
-	if req.StartTime != "" {
-		sql += ` and (a.created_at between ? and ?)`
-		startTime, _ := time.Parse("2006-01-02", req.StartTime)
-		endTime, _ := time.Parse("2006-01-02", req.EndTime)
-		param = append(param, startTime, endTime)
+	if start, end, ok := userListCreatedRange(req.StartTime, req.EndTime); ok {
+		sql += ` and a.created_at >= ? and a.created_at < ?`
+		param = append(param, start, end)
 	}
 	if req.RechargeWhitelist != nil {
 		if *req.RechargeWhitelist == 1 {

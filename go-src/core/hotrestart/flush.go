@@ -20,6 +20,8 @@ var (
 	trackingFlushMu       sync.Mutex
 	trackingDrainFn       func()
 	trackingIdleFn        func() bool
+	callBillingFlushMu    sync.Mutex
+	callBillingDrainFn    func()
 	phase1IdlePoll        = 50 * time.Millisecond
 	phase1FlushDone       atomic.Bool
 	oldProcessFlushStop   atomic.Bool
@@ -61,6 +63,22 @@ func statQueueIdle() bool {
 	return fn()
 }
 
+// RegisterCallBillingLogFlush 由通话模块注册:关机/热重启刷盘前把内存中的通话流水刷入 syndb 队列.
+func RegisterCallBillingLogFlush(drain func()) {
+	callBillingFlushMu.Lock()
+	defer callBillingFlushMu.Unlock()
+	callBillingDrainFn = drain
+}
+
+func drainCallBillingLogs() {
+	callBillingFlushMu.Lock()
+	fn := callBillingDrainFn
+	callBillingFlushMu.Unlock()
+	if fn != nil {
+		fn()
+	}
+}
+
 func drainTrackingQueue() {
 	trackingFlushMu.Lock()
 	fn := trackingDrainFn
@@ -86,6 +104,7 @@ func oldProcessQueuesIdle() bool {
 
 // flushOldProcessRound 旧进程一轮:业务队列排空 + syndb 落库.
 func flushOldProcessRound() int {
+	drainCallBillingLogs()
 	drainStatQueue()
 	drainTrackingQueue()
 	return syndb.FlushShutdownOnce()

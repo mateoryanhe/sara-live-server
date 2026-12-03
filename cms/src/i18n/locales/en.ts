@@ -69,7 +69,6 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   RandomNicknameManagement: 'Random Nicknames',
   CustomerServiceCfgManagement: 'Customer Service',
   AudienceOnlineAnchorGreetManagement: 'Audience online anchor greet',
-  UserSegmentGreetScriptManagement: 'Segmented pickup scripts',
   WalletExchangeCfgManagement: 'Settlement Base Config',
   PaymentCountryCfgManagement: 'Standard User Collection Config',
   CoinMerchantPaymentCountryCfgManagement: 'Dealer Collection Config',

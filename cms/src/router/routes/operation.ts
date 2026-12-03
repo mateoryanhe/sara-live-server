@@ -229,12 +229,6 @@ export const operationRoutes: RouteRecordRaw = {
             meta: {title: '观众上线主播招呼', parentTitle: '主播与工会管理'},
         },
         {
-            path: 'customer-service/user-segment-greet-script-cfg',
-            name: 'UserSegmentGreetScriptManagement',
-            component: () => import('@/views/operation/customer-service/user-segment-greet-script-cfg.vue'),
-            meta: {title: '分人群搭讪话术', parentTitle: '主播与工会管理'},
-        },
-        {
             path: 'wallet/wallet-exchange-cfg',
             name: 'WalletExchangeCfgManagement',
             component: () => import('@/views/operation/wallet/wallet-exchange-cfg.vue'),

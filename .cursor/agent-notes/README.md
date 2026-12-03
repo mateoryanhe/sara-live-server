@@ -517,3 +517,14 @@ App/CMS 建单 API  ──►  recharge 业务（写订单、白名单）
 - CMS：用户管理 → `SimulatorBlacklistLogListManagement` `/user/simulator-blacklist-log`；列表 API `/simulatorBlacklistLog/listSimulatorBlacklistLog`
 - 发版后需给角色勾选该菜单权限；冷启/热启后 AutoMigrate 建表
 
+## 1v1 视频通话流水（2026-12-02）
+
+- 扣钻石仍按分钟；货币流水和主播收益流水先留在内存，通话结束合并成各一条再 `syndb` 入库
+- 订阅 `PrepareRestart`，热重启刷盘每轮也会把内存流水刷进入库队列，避免关机丢掉未结束通话的记录
+- 结束时未满 30 秒的最后一分钟仍退钻；流水还在内存里就从合并金额里扣掉，已经入库的只减这一分钟
+
+## 分人群搭讪话术（2026-12-02 已下线）
+
+- CMS 页 `/operation/customer-service/user-segment-greet-script-cfg` 与 Go 包 `usersegmentgreetscript`、CMS 接口 `/userSegmentGreetScript/*` 已删除，不再开发
+- 表 `user_segment_greet_scripts` 未 DROP；观众上线主播招呼 `AudienceOnlineAnchorGreetManagement` 仍保留
+

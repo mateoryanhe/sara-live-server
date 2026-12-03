@@ -38,6 +38,16 @@
                 value-format="YYYY-MM-DD"
             />
           </el-form-item>
+          <el-form-item :label="t('common.timezone')">
+            <el-select v-model="searchForm.timezoneOffsetHours" style="width: 120px" @change="handleTimezoneChange">
+              <el-option
+                  v-for="offset in timezoneOffsetHours"
+                  :key="offset"
+                  :label="formatTimezoneLabel(offset)"
+                  :value="offset"
+              />
+            </el-select>
+          </el-form-item>
           <el-form-item :label="t('pages.userList.rechargeWhitelist')">
             <el-select v-model="searchForm.rechargeWhitelist" clearable :placeholder="t('common.all')" style="width: 120px">
               <el-option :value="1" :label="t('common.yes')"/>
@@ -522,7 +532,12 @@ import {
   buildUserListUserTypeLabels,
   buildUserListYesNoLabels,
 } from '@/utils/user-list-csv'
-import {formatServerDateTime as formatDate, formatServerNowPlusDays} from '@/utils/server-datetime'
+import {
+  formatServerDateTimeInOffset,
+  formatServerNowPlusDays,
+  localDateEndExclusiveToUtcDateTime,
+  localDateStartToUtcDateTime,
+} from '@/utils/server-datetime'
 
 const {t} = useI18n()
 const {can} = usePagePermission('UserList')
@@ -777,13 +792,34 @@ const currencyFormRules = computed<FormRules>(() => ({
   ],
 }))
 
+const timezoneOffsetHours = Array.from({length: 27}, (_, index) => index - 12)
+
+const formatTimezoneLabel = (offsetHours: number) => {
+  if (offsetHours === 0) {
+    return 'UTC+0'
+  }
+  return offsetHours > 0 ? `UTC+${offsetHours}` : `UTC${offsetHours}`
+}
+
 const searchForm = reactive({
   key: '',
   startTime: '',
   endTime: '',
+  timezoneOffsetHours: 7,
   rechargeWhitelist: undefined as number | undefined,
   isAnchor: undefined as number | undefined,
 })
+
+const formatDate = (value: string | number | Date | null | undefined) =>
+  formatServerDateTimeInOffset(value, searchForm.timezoneOffsetHours * 60)
+
+const buildCreatedRangeParams = () => {
+  const offsetMinutes = searchForm.timezoneOffsetHours * 60
+  return {
+    startTime: searchForm.startTime ? localDateStartToUtcDateTime(searchForm.startTime, offsetMinutes) : '',
+    endTime: searchForm.endTime ? localDateEndExclusiveToUtcDateTime(searchForm.endTime, offsetMinutes) : '',
+  }
+}
 
 const router = useRouter()
 const route = useRoute()
@@ -809,8 +845,7 @@ const fetchUserList = async (silent = false) => {
       pageIndex: pagination.pageIndex,
       pageSize: pagination.pageSize,
       key: searchForm.key,
-      startTime: searchForm.startTime,
-      endTime: searchForm.endTime,
+      ...buildCreatedRangeParams(),
     }
     if (searchForm.rechargeWhitelist !== undefined && searchForm.rechargeWhitelist !== null) {
       params.rechargeWhitelist = searchForm.rechargeWhitelist
@@ -839,11 +874,18 @@ const handleSearch = () => {
   fetchUserList()
 }
 
+const handleTimezoneChange = () => {
+  if (!searchForm.startTime && !searchForm.endTime) {
+    return
+  }
+  pagination.pageIndex = 1
+  fetchUserList()
+}
+
 const buildExportFilterParams = () => {
   const params: Record<string, unknown> = {
     key: searchForm.key,
-    startTime: searchForm.startTime,
-    endTime: searchForm.endTime,
+    ...buildCreatedRangeParams(),
     userTypeLabels: buildUserListUserTypeLabels(t),
     yesNoLabels: buildUserListYesNoLabels(t),
     banLabels: buildUserListBanLabels(t),

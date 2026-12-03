@@ -202,7 +202,6 @@ export const PERMISSION_MENU_TREE: PermissionMenuNode[] = [
             page('GuildCMSUserManagement', {buttonGroups: GUILD_CMS_USER_BUTTON_GROUPS}),
             page('CustomerServiceCfgManagement'),
             page('AudienceOnlineAnchorGreetManagement'),
-            page('UserSegmentGreetScriptManagement'),
             page('LiveRoomRecycleBinManagement'),
             page('GuildRecycleBinManagement'),
         ],

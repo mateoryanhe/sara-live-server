@@ -130,6 +130,7 @@ func finishCallOrderOnHeartTimeout(order *entity.CallOrder, now time.Time) {
 	}
 	if order.IsCallStarted() {
 		_ = refundLiveRoomCallLastMinuteIfNeeded(order, now)
+		settleCallBillingLog(order.ID)
 	}
 
 	endUserId := resolveCallOfflineUserId(order, now)

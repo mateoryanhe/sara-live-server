@@ -13,6 +13,11 @@ export function parseServerDateInput(value: string | number | Date): Date | null
         const date = new Date(ms)
         return Number.isNaN(date.getTime()) ? null : date
     }
+    const naive = value.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(\.\d+)?$/)
+    if (naive) {
+        const date = new Date(`${naive[1]}T${naive[2]}${naive[3] ?? ''}Z`)
+        return Number.isNaN(date.getTime()) ? null : date
+    }
     const date = new Date(value)
     return Number.isNaN(date.getTime()) ? null : date
 }
@@ -28,6 +33,61 @@ function formatUtcDateOnlyParts(date: Date): string {
 function formatUtcDateOnlyFromMs(ms: number): string {
     const date = new Date(ms)
     return formatUtcDateOnlyParts(date)
+}
+
+/** 展示服务器下发的时间，按偏移分钟换算（0 为 UTC+0） */
+export function formatServerDateTimeInOffset(
+    value: string | number | Date | null | undefined,
+    offsetMinutes: number,
+): string {
+    if (value == null || value === '') {
+        return '-'
+    }
+    const date = parseServerDateInput(value)
+    if (!date) {
+        return '-'
+    }
+    const shifted = new Date(date.getTime() + offsetMinutes * 60 * 1000)
+    return formatUtcDateTimeParts(shifted)
+}
+
+/** 所选时区某日 00:00:00 对应的 UTC 时间，格式 YYYY-MM-DD HH:mm:ss */
+export function localDateStartToUtcDateTime(dateStr: string, offsetMinutes: number): string {
+    return shiftLocalDateToUtc(dateStr, offsetMinutes, 0)
+}
+
+/** 所选时区次日 00:00:00 对应的 UTC 时间，作为结束边界（不含） */
+export function localDateEndExclusiveToUtcDateTime(dateStr: string, offsetMinutes: number): string {
+    return shiftLocalDateToUtc(dateStr, offsetMinutes, 1)
+}
+
+/** 所选时区某日 00:00:00 的 UTC Unix 秒 */
+export function localDateStartToUtcUnix(dateStr: string, offsetMinutes: number): number {
+    return utcDateTimeTextToUnix(localDateStartToUtcDateTime(dateStr, offsetMinutes))
+}
+
+/** 所选时区当日 23:59:59 的 UTC Unix 秒 */
+export function localDateEndInclusiveToUtcUnix(dateStr: string, offsetMinutes: number): number {
+    const exclusive = utcDateTimeTextToUnix(localDateEndExclusiveToUtcDateTime(dateStr, offsetMinutes))
+    return exclusive > 0 ? exclusive - 1 : 0
+}
+
+function utcDateTimeTextToUnix(text: string): number {
+    if (!text) {
+        return 0
+    }
+    const ms = Date.parse(`${text.replace(' ', 'T')}Z`)
+    return Number.isNaN(ms) ? 0 : Math.floor(ms / 1000)
+}
+
+function shiftLocalDateToUtc(dateStr: string, offsetMinutes: number, addDays: number): string {
+    const parts = dateStr.split('-').map((part) => Number(part))
+    if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part))) {
+        return ''
+    }
+    const [year, month, day] = parts
+    const utcMs = Date.UTC(year, month - 1, day + addDays) - offsetMinutes * 60 * 1000
+    return formatUtcDateTimeParts(new Date(utcMs))
 }
 
 /** 展示服务器下发的时间（UTC+0） */

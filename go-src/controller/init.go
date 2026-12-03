@@ -50,7 +50,7 @@ func Init() {
 	initSofiePrivacyPolicyCMSController()            // Sofie 隐私政策配置(CMS)
 	initAuditCodeCMSController()                     // 审核码生成(CMS)
 	initShareAppDownloadCMSController()              // 分享App下载文案(CMS)
-	initSofieShareAppDownloadCMSController()       // Sofie 分享下载(Google Play, CMS)
+	initSofieShareAppDownloadCMSController()         // Sofie 分享下载(Google Play, CMS)
 	initLiveRoomShareCMSController()                 // 直播间分享(CMS)
 	initShareAppDownloadAppController()              // APK下载链接(App,免登录)
 	initGooglePlayCMSController()                    // Google Play 配置(CMS)
@@ -75,8 +75,7 @@ func Init() {
 	initGooglePlayWebhookController()                // Google Play RTDN Webhook
 	initHaiPayWebhookController()                    // HaiPay代收回调
 	initCustomerServiceCMSController()               // 客服联系配置(CMS)
-	initAudienceOnlineAnchorGreetCMSController()       // 观众上线主播招呼(CMS)
-	initUserSegmentGreetScriptCMSController()        // 分人群搭讪话术(CMS)
+	initAudienceOnlineAnchorGreetCMSController()     // 观众上线主播招呼(CMS)
 	initCustomerServiceAppController()               // 客服联系配置(App)
 	initAppSwitchAppController()                     // App 功能开关(需登录)
 	initWalletCMSController()                        // 钱包配置(CMS)

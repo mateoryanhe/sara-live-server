@@ -68,7 +68,6 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   RandomNicknameManagement: 'रैंडम उपनाम',
   CustomerServiceCfgManagement: 'ग्राहक सेवा',
   AudienceOnlineAnchorGreetManagement: 'ऑडियंस ऑनलाइन अभिवादन',
-  UserSegmentGreetScriptManagement: 'सेगमेंट स्क्रिप्ट',
   WalletExchangeCfgManagement: 'सेटलमेंट मूल कॉन्फ़िग',
   PaymentCountryCfgManagement: 'सामान्य उपयोगकर्ता संग्रह',
   CoinMerchantPaymentCountryCfgManagement: 'डीलर संग्रह',

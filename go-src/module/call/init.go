@@ -4,4 +4,5 @@ package call
 func Init() {
 	initCallOrderWatch()
 	initLiveRoomCallJoinNotify()
+	initCallBillingLogFlush()
 }

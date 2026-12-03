@@ -7,12 +7,10 @@ import (
 	"github.com/gogf/gf/v2/os/gctx"
 	"xr-game-server/constants/currency"
 	"xr-game-server/constants/liverevenue"
-	"xr-game-server/core/event"
 	"xr-game-server/core/math"
 	"xr-game-server/dao/liveroomdao"
 	callentity "xr-game-server/entity/call"
 	liveentity "xr-game-server/entity/live"
-	"xr-game-server/gameevent"
 	"xr-game-server/module/livecfg"
 	"xr-game-server/module/liveroom"
 	"xr-game-server/module/wallet"
@@ -128,19 +126,21 @@ func chargeLiveRoomCallOnAccept(order *callentity.CallOrder, now time.Time) erro
 	ticketPrice := liveRoomCallTicketPrice(order, livecfg.IsVideoCallTicketEnabled())
 
 	if ticketPrice > 0 {
-		if _, err := wallet.DiamondSubWithGoldExchange(payerId, ticketPrice, currency.ReasonLiveRoomVideoCallTicket); err != nil {
+		if _, err := wallet.DiamondSubWithGoldExchangeWithoutFlow(payerId, ticketPrice, currency.ReasonLiveRoomVideoCallTicket); err != nil {
 			return err
 		}
 		totalCost = math.AddFloat64(totalCost, ticketPrice)
-		recordLiveRoomCallRevenue(anchorId, liveRecordId, payerId, order.ID, ticketPrice, liverevenue.LiveRoomVideoCallTicket)
+		rememberCallBillingCharge(order.ID, anchorId, payerId, liveRecordId, ticketPrice, 0, true)
+		recordLiveRoomCallRevenue(anchorId, liveRecordId, ticketPrice, liverevenue.LiveRoomVideoCallTicket)
 	}
 
 	if order.PricePerMinute > 0 {
-		if _, err := wallet.DiamondSubWithGoldExchange(payerId, order.PricePerMinute, currency.ReasonLiveRoomVideoCallBilling); err != nil {
+		if _, err := wallet.DiamondSubWithGoldExchangeWithoutFlow(payerId, order.PricePerMinute, currency.ReasonLiveRoomVideoCallBilling); err != nil {
 			return err
 		}
 		totalCost = math.AddFloat64(totalCost, order.PricePerMinute)
-		recordLiveRoomCallRevenue(anchorId, liveRecordId, payerId, order.ID, order.PricePerMinute, liverevenue.LiveRoomVideoCallBilling)
+		rememberCallBillingCharge(order.ID, anchorId, payerId, liveRecordId, order.PricePerMinute, order.PricePerMinute, false)
+		recordLiveRoomCallRevenue(anchorId, liveRecordId, order.PricePerMinute, liverevenue.LiveRoomVideoCallBilling)
 		order.AddBillingDuration(1)
 		nextCharge := now.Add(time.Minute)
 		order.SetChargeTime(&nextCharge)
@@ -168,10 +168,11 @@ func chargeLiveRoomCallBillingIfDue(order *callentity.CallOrder, now time.Time) 
 	}
 
 	liveRecordId, _ := strconv.ParseUint(order.Params, 10, 64)
-	if _, err := wallet.DiamondSubWithGoldExchange(payerId, order.PricePerMinute, currency.ReasonLiveRoomVideoCallBilling); err != nil {
+	if _, err := wallet.DiamondSubWithGoldExchangeWithoutFlow(payerId, order.PricePerMinute, currency.ReasonLiveRoomVideoCallBilling); err != nil {
 		return err
 	}
-	recordLiveRoomCallRevenue(anchorId, liveRecordId, payerId, order.ID, order.PricePerMinute, liverevenue.LiveRoomVideoCallBilling)
+	rememberCallBillingCharge(order.ID, anchorId, payerId, liveRecordId, order.PricePerMinute, order.PricePerMinute, false)
+	recordLiveRoomCallRevenue(anchorId, liveRecordId, order.PricePerMinute, liverevenue.LiveRoomVideoCallBilling)
 	order.SetTotalCost(math.AddFloat64(order.TotalCost, order.PricePerMinute))
 	order.AddBillingDuration(1)
 	nextCharge := now.Add(time.Minute)
@@ -180,11 +181,11 @@ func chargeLiveRoomCallBillingIfDue(order *callentity.CallOrder, now time.Time) 
 	return nil
 }
 
-func recordLiveRoomCallRevenue(roomId, liveRecordId, callerId, orderId uint64, amount float64, revenueType liverevenue.Type) {
-	applyLiveRoomCallRevenue(roomId, liveRecordId, callerId, orderId, amount, revenueType)
+func recordLiveRoomCallRevenue(roomId, liveRecordId uint64, amount float64, revenueType liverevenue.Type) {
+	applyLiveRoomCallRevenue(roomId, liveRecordId, amount, revenueType)
 }
 
-func applyLiveRoomCallRevenue(roomId, liveRecordId, callerId, orderId uint64, amount float64, revenueType liverevenue.Type) {
+func applyLiveRoomCallRevenue(roomId, liveRecordId uint64, amount float64, revenueType liverevenue.Type) {
 	if amount <= 0 || roomId == 0 {
 		return
 	}
@@ -206,29 +207,15 @@ func applyLiveRoomCallRevenue(roomId, liveRecordId, callerId, orderId uint64, am
 	}
 	applyRoomCallRevenueDelta(room, amount, ticket, billing)
 
-	count := 1
-	unitPrice := amount
-	if ticket {
-		count = 0
-		unitPrice = 0
-	}
-	eventData := liveentity.NewLiveRevenueLogRecord(roomId, liveRecordId, callerId, orderId, count, unitPrice, amount, uint8(revenueType))
-	event.Pub(gameevent.RevenueEventEvent, eventData)
 	if liveRecordId > 0 {
 		liveroom.NotifyLiveRecordTotalIncome(room)
 	}
 }
 
-func refundLiveRoomCallRevenue(order *callentity.CallOrder, anchorId, payerId, liveRecordId uint64, refundAmount float64) {
-	if order == nil || anchorId == 0 || payerId == 0 || refundAmount <= 0 {
+func reverseLiveRoomCallBillingIncome(anchorId, liveRecordId uint64, refundAmount float64) {
+	if anchorId == 0 || refundAmount <= 0 {
 		return
 	}
-
-	if log := liveroomdao.FindLatestUnrefundedVideoCallBillingLog(order.ID, payerId); log != nil {
-		log.SetStatus(liveentity.LiveRevenueLogStatusRefunded)
-		liveroomdao.PublishRevenueLog(log)
-	}
-
 	room := liveroomdao.GetRoomById(anchorId)
 	if room == nil {
 		return
@@ -243,6 +230,30 @@ func refundLiveRoomCallRevenue(order *callentity.CallOrder, anchorId, payerId, l
 	if liveRecordId > 0 {
 		liveroom.NotifyLiveRecordTotalIncome(room)
 	}
+}
+
+// refundPersistedCallBillingLog 流水已经入库时,从合并后的收益流水里扣回这一分钟.
+func refundPersistedCallBillingLog(orderId, payerId uint64, refundAmount float64) {
+	if orderId == 0 || payerId == 0 || refundAmount <= 0 {
+		return
+	}
+	log := latestFlushedCallBillingRevenueLog(orderId)
+	if log == nil {
+		log = liveroomdao.FindLatestUnrefundedVideoCallBillingLog(orderId, payerId)
+	}
+	if log == nil {
+		return
+	}
+	remain := math.SubFloat64(log.TotalAmount, refundAmount)
+	if remain <= 0 {
+		log.SetStatus(liveentity.LiveRevenueLogStatusRefunded)
+	} else {
+		log.SetTotalAmount(remain)
+		if log.Count > 1 {
+			log.SetCount(log.Count - 1)
+		}
+	}
+	liveroomdao.PublishRevenueLog(log)
 }
 
 func applyRoomCallRevenueDelta(room *liveentity.LiveRoom, amount float64, ticket, billing bool) {
@@ -276,12 +287,20 @@ func refundLiveRoomCallLastMinuteIfNeeded(order *callentity.CallOrder, endTime t
 	}
 
 	refundAmount := order.PricePerMinute
-	if _, err := wallet.DiamondAdd(payerId, refundAmount, currency.ReasonRefund); err != nil {
-		return err
-	}
-
 	liveRecordId, _ := strconv.ParseUint(order.Params, 10, 64)
-	refundLiveRoomCallRevenue(order, anchorId, payerId, liveRecordId, refundAmount)
+	if consumePendingBillingMinute(order.ID, refundAmount) {
+		if _, err := wallet.DiamondAddWithoutFlow(payerId, refundAmount, currency.ReasonRefund); err != nil {
+			restorePendingBillingMinute(order.ID, anchorId, payerId, liveRecordId, refundAmount, order.PricePerMinute)
+			return err
+		}
+		reverseLiveRoomCallBillingIncome(anchorId, liveRecordId, refundAmount)
+	} else {
+		if _, err := wallet.DiamondAdd(payerId, refundAmount, currency.ReasonRefund); err != nil {
+			return err
+		}
+		refundPersistedCallBillingLog(order.ID, payerId, refundAmount)
+		reverseLiveRoomCallBillingIncome(anchorId, liveRecordId, refundAmount)
+	}
 
 	order.SetTotalCost(math.SubFloat64(order.TotalCost, refundAmount))
 	order.SubBillingDuration(1)

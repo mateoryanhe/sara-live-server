@@ -39,7 +39,6 @@ import {appPkgListMessages} from './app-pkg-list'
 import {randomNicknameCfgMessages} from './random-nickname-cfg'
 import {customerServiceCfgMessages} from './customer-service-cfg'
 import {audienceOnlineAnchorGreetMessages} from './audience-online-anchor-greet'
-import {userSegmentGreetScriptMessages} from './user-segment-greet-script'
 import {walletExchangeCfgMessages} from './wallet-exchange-cfg'
 import {effectiveLiveCfgMessages} from './effective-live-cfg'
 import {platformAnchorSettlementCfgMessages} from './platform-anchor-settlement-cfg'
@@ -189,7 +188,6 @@ const pageMessageBuilders = [
   ['randomNicknameCfg', randomNicknameCfgMessages],
   ['customerServiceCfg', customerServiceCfgMessages],
   ['audienceOnlineAnchorGreet', audienceOnlineAnchorGreetMessages],
-  ['userSegmentGreetScript', userSegmentGreetScriptMessages],
   ['walletExchangeCfg', walletExchangeCfgMessages],
   ['effectiveLiveCfg', effectiveLiveCfgMessages],
   ['platformAnchorSettlementCfg', platformAnchorSettlementCfgMessages],

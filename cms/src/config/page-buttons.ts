@@ -127,7 +127,6 @@ const CONFIG_PAGES = new Set([
     'RandomNicknameManagement',
     'CustomerServiceCfgManagement',
     'AudienceOnlineAnchorGreetManagement',
-    'UserSegmentGreetScriptManagement',
     'WalletExchangeCfgManagement',
     'ShortVideoCfgManagement',
     'GamePlatformCfgManagement',

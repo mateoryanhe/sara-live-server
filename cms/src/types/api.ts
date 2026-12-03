@@ -2681,41 +2681,6 @@ export interface SaveAudienceOnlineAnchorGreetCfgRes {
     id: string
 }
 
-export interface UserSegmentGreetScriptStyleOption {
-    key: string
-    name: string
-}
-
-export interface UserSegmentGreetScriptSegmentItem {
-    segmentKey: string
-    segmentName: string
-    styleKey: string
-    lines: string[]
-    sortOrder: number
-}
-
-export interface GetUserSegmentGreetScriptsRes {
-    editLang: string
-    editLangSupported: boolean
-    styleOptions: UserSegmentGreetScriptStyleOption[]
-    segments: UserSegmentGreetScriptSegmentItem[]
-    updatedAt?: string
-}
-
-export interface SaveUserSegmentGreetScriptSegmentInput {
-    segmentKey: string
-    styleKey?: string
-    lines?: string[]
-}
-
-export interface SaveUserSegmentGreetScriptsReq {
-    segments: SaveUserSegmentGreetScriptSegmentInput[]
-}
-
-export interface SaveUserSegmentGreetScriptsRes {
-    success: boolean
-}
-
 export interface WalletExchangeCfg {
     id: string
     goldToDiamondRate: number
