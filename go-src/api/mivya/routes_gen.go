@@ -247,6 +247,7 @@ func Init() {
 		{Path: "/scanBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).RoomList)},
 		{Path: "/pullHostStates", Handler: jsonHandler((&controller.LiveRoomAppController{}).BatchAnchorStatus)},
 		{Path: "/scanDirectBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).OneToOneRoomList)},
+		{Path: "/scanFollowedDirectBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).FollowedOneToOneRoomList)},
 		{Path: "/scanMergedBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).MergedRoomList)},
 		{Path: "/scanOnlineNormals", Handler: jsonHandler((&controller.LiveRoomAppController{}).ServerOnlineNormalUserList)},
 		{Path: "/scanNearbyBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).NearbyRoomList)},
@@ -290,3 +291,4 @@ func Init() {
 	registerMivyaOnlyRoutes()
 	setupMivyaOpenApi()
 }
+

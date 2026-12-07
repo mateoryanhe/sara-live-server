@@ -328,6 +328,53 @@ func getLiveRoomIncomeUnsettledForArchive(roomId uint64) *entity.LiveRoomIncomeU
 	return &row
 }
 
+// GuildAnchorUnsettledVideoCallList 直查 live_room_income_unsettleds：工会名下主播当前未结算视频通话收入。缓存有该主播则回填。
+func GuildAnchorUnsettledVideoCallList(guildIds []uint64, roomId uint64, pageIndex, pageSize int) (int, []*entity.LiveRoomIncomeUnsettled) {
+	list := make([]*entity.LiveRoomIncomeUnsettled, 0)
+	if len(guildIds) == 0 {
+		return 0, list
+	}
+	if pageIndex <= 0 {
+		pageIndex = 1
+	}
+	if pageSize <= 0 {
+		pageSize = 20
+	}
+	if pageSize > 100 {
+		pageSize = 100
+	}
+	m := g.Model(string(entity.TbLiveRoomIncomeUnsettled)+" u").
+		InnerJoin(string(entity.TbLiveRoom)+" room", "room.id = u.id").
+		Where("room."+string(entity.LiveRoomGuildId)+" IN (?)", guildIds).
+		Where("(u." + string(entity.LiveRoomIncomeTotalVideoCallIncome) + " > 0 OR u." + string(entity.LiveRoomIncomeTotalVideoCallTicketIncome) + " > 0 OR u." + string(entity.LiveRoomIncomeTotalVideoCallBillingIncome) + " > 0)")
+	if roomId > 0 {
+		m = m.Where("u.id = ?", roomId)
+	}
+	total, err := m.Clone().Count()
+	if err != nil {
+		return 0, list
+	}
+	_ = m.Clone().Fields("u.*").Order("u.updated_at desc, u.id desc").
+		Limit(pageSize).Offset((pageIndex - 1) * pageSize).
+		Scan(&list)
+	for i, row := range list {
+		list[i] = overlayUnsettledVideoCallFromCache(row)
+	}
+	return total, list
+}
+
+func overlayUnsettledVideoCallFromCache(row *entity.LiveRoomIncomeUnsettled) *entity.LiveRoomIncomeUnsettled {
+	if row == nil || row.ID == 0 {
+		return row
+	}
+	if incomeUnsettledCache.Contains(row.ID) {
+		if cached := incomeUnsettledCache.Get(row.ID); cached != nil && cached.ID != 0 {
+			return cached
+		}
+	}
+	return row
+}
+
 // ArchiveAndClearUnsettledIncome 下架时:新建一条归档记录并清零未结算表
 func ArchiveAndClearUnsettledIncome(roomId, guildId uint64) {
 	unsettled := getLiveRoomIncomeUnsettledForArchive(roomId)

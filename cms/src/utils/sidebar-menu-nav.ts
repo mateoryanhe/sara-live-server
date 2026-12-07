@@ -103,6 +103,7 @@ export function resolveSidebarSubmenusToOpen(path: string): string[] {
         || path === '/config/coin-merchant-deploy'
         || path === '/config/third-pay-deploy'
         || path === '/config/user-withdraw-deploy'
+        || path === '/config/guild-leader-deploy'
         || path === '/config/official-site-deploy'
         || path === '/config/third-pay-official-site-deploy'
         || path === '/config/sofie-official-site-deploy'

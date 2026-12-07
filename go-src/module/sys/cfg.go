@@ -43,6 +43,11 @@ func resolveSafetyCenterUrl(useSofie bool) string {
 	return upload.GetSafetyCenterUrl()
 }
 
+func googlePlayVisibleFromMemory() bool {
+	cfg := cfgdao.GetGooglePlayCfgFromMemory()
+	return cfg != nil && cfg.AppVisible
+}
+
 func GetSysCfg(ctx context.Context, req *sysdto.SysCfgReq) (*sysdto.SysCfgResp, error) {
 	_ = req
 	packageName := httpserver.GetPackageNameFromContext(ctx)
@@ -121,6 +126,7 @@ func GetSysCfg(ctx context.Context, req *sysdto.SysCfgReq) (*sysdto.SysCfgResp, 
 		AboutSiteUrl:               apppkg.ResolveAboutSiteUrl(packageName, resolveAboutSiteUrl(useSofiePrivacy)),
 		SafetyCenterUrl:            apppkg.ResolveSafetyCenterUrl(packageName, resolveSafetyCenterUrl(useSofiePrivacy)),
 		EnvType:                    accountcfg.GetEnvType(),
+		GooglePlayVisible:          googlePlayVisibleFromMemory(),
 	}
 	if pkg := apppkg.GetAppPkgFromMemoryByPackageName(packageName); pkg != nil {
 		resp.AttributionEnabled = pkg.AttributionEnabled

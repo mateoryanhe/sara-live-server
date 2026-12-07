@@ -174,6 +174,7 @@ const menu = {
   CountryFlagDeployManagement: '国旗资源部署',
   ThirdPayDeployManagement: '第三方支付部署',
   UserWithdrawDeployManagement: '提现部署',
+  GuildLeaderDeployManagement: '工会长端部署',
   OfficialSiteDeployManagement: '官网部署',
   ThirdPayOfficialSiteDeployManagement: '第三方支付官网部署',
   SofieOfficialSiteDeployManagement: 'Sofie官网部署',

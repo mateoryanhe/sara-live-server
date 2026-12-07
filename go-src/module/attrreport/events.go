@@ -10,8 +10,8 @@ import (
 	"xr-game-server/core/xrpool"
 	"xr-game-server/dao/rechargeorderdao"
 	"xr-game-server/dao/userinfodao"
-	"xr-game-server/gameevent"
 	rechargeentity "xr-game-server/entity/recharge"
+	"xr-game-server/gameevent"
 )
 
 func initEvents() {
@@ -44,6 +44,7 @@ func onRegisterEvent(data any) {
 }
 
 // onRechargeGoldArrivedEvent 充值到账上报 TJ: 首充 Purchase,非首充 Recharge; type 非空才打.
+// 注册事件未成功上报过时,先补打 CompleteRegistration.
 func onRechargeGoldArrivedEvent(data any) {
 	val, ok := data.(*gameevent.RechargeGoldArrivedEventData)
 	if !ok || val == nil || val.Order == nil || val.Order.UserId == 0 {
@@ -65,6 +66,7 @@ func onRechargeGoldArrivedEvent(data any) {
 }
 
 // onRechargeOrderPayTimeoutEvent 待支付超时取消后上报 InitiateCheckout.
+// 注册事件未成功上报过时,先补打 CompleteRegistration.
 func onRechargeOrderPayTimeoutEvent(data any) {
 	val, ok := data.(*gameevent.RechargeOrderPayTimeoutEventData)
 	if !ok || val == nil || val.OrderId == 0 {

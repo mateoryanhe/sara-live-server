@@ -34,6 +34,7 @@ func ReportRegisterClientIps(ctx context.Context, req *userinfodto.ReportRegiste
 	if row == nil {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
+	markGooglePlayInstalledIfNeeded(userId, adInfo)
 	attr := userinfodao.GetUserRegisterUrlAttrRow(userId)
 	if attr == nil || strings.TrimSpace(attr.Type) == "" {
 		return &userinfodto.ReportRegisterClientIpsRes{Success: true}, nil
@@ -47,6 +48,18 @@ func ReportRegisterClientIps(ctx context.Context, req *userinfodto.ReportRegiste
 		attrreport.TryPostCompleteRegistrationAsync(userId, snap)
 	})
 	return &userinfodto.ReportRegisterClientIpsRes{Success: true}, nil
+}
+
+func markGooglePlayInstalledIfNeeded(userId uint64, adInfo string) {
+	if userId == 0 || !attrreport.IsGooglePlayInstallAdInfo(adInfo) {
+		return
+	}
+	ext := userinfodao.GetUserExtByUserId(userId)
+	if ext == nil || ext.GooglePlayInstalled {
+		return
+	}
+	ext.SetGooglePlayInstalled(true)
+	userinfodao.PublishUserExt(ext)
 }
 
 func requestClientIP(ctx context.Context) string {

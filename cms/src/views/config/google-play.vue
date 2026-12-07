@@ -28,6 +28,11 @@
       </el-alert>
 
       <el-form ref="formRef" :model="formData" :rules="formRules" class="cfg-form" label-width="180px">
+        <el-form-item :label="t('pages.googlePlay.appVisible')">
+          <el-switch v-model="formData.appVisible"/>
+          <span class="form-tip">{{ t('pages.googlePlay.appVisibleTip') }}</span>
+        </el-form-item>
+
         <el-form-item :label="t('pages.googlePlay.packageName')" prop="packageName">
           <el-input
               v-model="formData.packageName"
@@ -78,6 +83,7 @@ const formRef = ref()
 
 const formData = reactive({
   id: '0',
+  appVisible: false,
   packageName: '',
   serviceAccountJson: '',
 })
@@ -113,6 +119,7 @@ const formRules = computed(() => ({
 const applyCfg = (cfg: GooglePlayCfg | null | undefined) => {
   if (!cfg) {
     formData.id = '0'
+    formData.appVisible = false
     formData.packageName = ''
     formData.serviceAccountJson = ''
     metaInfo.createdAt = ''
@@ -120,6 +127,7 @@ const applyCfg = (cfg: GooglePlayCfg | null | undefined) => {
     return
   }
   formData.id = cfg.id || '0'
+  formData.appVisible = !!cfg.appVisible
   formData.packageName = cfg.packageName || ''
   formData.serviceAccountJson = cfg.serviceAccountJson || ''
   metaInfo.createdAt = cfg.createdAt || ''
@@ -146,6 +154,7 @@ const handleSave = async () => {
     const response = await googlePlayApi.saveGooglePlayCfg({
       id: formData.id === '0' ? 0 : Number(formData.id),
       enabled: true,
+      appVisible: formData.appVisible,
       packageName: formData.packageName.trim(),
       serviceAccountJson: formData.serviceAccountJson.trim(),
     })

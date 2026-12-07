@@ -554,42 +554,62 @@ func buildOneToOneRoomListItems(ctx context.Context, rooms []*liveentity.LiveRoo
 
 // GetOneToOneRoomList App 分页查询1v1房间；WebSocket 在线优先，同态下开播优先。
 func GetOneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
+	if req == nil {
+		req = &liveroomdto.GetOneToOneRoomListReq{}
+	}
+	res := listOneToOneRooms(ctx, req.Page, req.PageSize, req.StatusFilter, req.Key, false)
+	pubOneToOneRoomListTracking(httpserver.GetAuthId(ctx), time.Now())
+	return res, nil
+}
+
+// GetFollowedOneToOneRoomList App 分页查询当前用户关注主播的上架1v1房间。过滤、风控和排序与1v1列表相同。
+func GetFollowedOneToOneRoomList(ctx context.Context, req *liveroomdto.GetFollowedOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
+	if req == nil {
+		req = &liveroomdto.GetFollowedOneToOneRoomListReq{}
+	}
+	return listOneToOneRooms(ctx, req.Page, req.PageSize, req.StatusFilter, req.Key, true), nil
+}
+
+func listOneToOneRooms(ctx context.Context, page, pageSize, statusFilter int, key string, followedOnly bool) *liveroomdto.GetOneToOneRoomListRes {
 	userID := httpserver.GetAuthId(ctx)
-	page, pageSize := normalizeRoomListPage(req.Page, req.PageSize)
+	page, pageSize = normalizeRoomListPage(page, pageSize)
+	empty := &liveroomdto.GetOneToOneRoomListRes{
+		Total:    0,
+		Page:     page,
+		PageSize: pageSize,
+		List:     make([]*liveroomdto.OneToOneRoomListItem, 0),
+	}
 	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
-		return &liveroomdto.GetOneToOneRoomListRes{
-			Total:    0,
-			Page:     page,
-			PageSize: pageSize,
-			List:     make([]*liveroomdto.OneToOneRoomListItem, 0),
-		}, nil
+		return empty
 	}
 
 	cached := listOnShelfOneToOneLiveRooms()
-	filtered := filterRoomsByKey(cached, req.Key)
+	filtered := filterRoomsByKey(cached, key)
+	if followedOnly {
+		filtered = filterRoomsByFollowing(filtered, userID)
+	}
 	filtered = filterRoomsBySeniorAnchor(filtered, userID)
+	if oneToOneRiskHidesSeniorAnchors(ctx, userID) {
+		filtered = filterOutSeniorAnchors(filtered)
+	}
 	filtered = filterRoomsByBlocked(filtered, userID)
-	filtered, onlineByRoomID := selectOneToOneRooms(filtered, req.StatusFilter)
+	filtered, onlineByRoomID := selectOneToOneRooms(filtered, statusFilter)
 	total := len(filtered)
 	start, end := roomListPageRange(total, page, pageSize)
-
-	now := time.Now()
-	pubOneToOneRoomListTracking(userID, now)
-
 	return &liveroomdto.GetOneToOneRoomListRes{
 		Total:    total,
 		Page:     page,
 		PageSize: pageSize,
 		List:     buildOneToOneRoomListItems(ctx, filtered[start:end], userID, onlineByRoomID),
-	}, nil
+	}
 }
 
 type mergedRoomCandidate struct {
-	room         *liveentity.LiveRoom
-	inLive       bool
-	inOneToOne   bool
-	online       bool
-	audienceCnt  int
+	room        *liveentity.LiveRoom
+	inLive      bool
+	inOneToOne  bool
+	online      bool
+	audienceCnt int
 }
 
 func collectMergedRoomCandidates(ctx context.Context, oneToOneEnabled bool) []*mergedRoomCandidate {

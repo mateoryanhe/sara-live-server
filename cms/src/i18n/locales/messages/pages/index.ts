@@ -124,6 +124,7 @@ import {coinMerchantDeployMessages} from './coin-merchant-deploy'
 import {countryFlagDeployMessages} from './country-flag-deploy'
 import {thirdPayDeployMessages} from './third-pay-deploy'
 import {userWithdrawDeployMessages} from './user-withdraw-deploy'
+import {guildLeaderDeployMessages} from './guild-leader-deploy'
 import {officialSiteDeployMessages} from './official-site-deploy'
 import {deployZipConfirmMessages} from './deploy-zip-confirm'
 import {dataSyncMessages} from './data-sync'
@@ -272,6 +273,7 @@ const pageMessageBuilders = [
   ['countryFlagDeploy', countryFlagDeployMessages],
   ['thirdPayDeploy', thirdPayDeployMessages],
   ['userWithdrawDeploy', userWithdrawDeployMessages],
+  ['guildLeaderDeploy', guildLeaderDeployMessages],
   ['officialSiteDeploy', officialSiteDeployMessages],
   ['deployZipConfirm', deployZipConfirmMessages],
   ['dataSync', dataSyncMessages],

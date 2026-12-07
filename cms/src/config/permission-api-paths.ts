@@ -428,6 +428,8 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'AppPkgManagement:attributionSave': '/appPkg/saveAppPkgAttribution',
     'AppPkgManagement:entryView': '/appPkg/getAppPkgEntry',
     'AppPkgManagement:entrySave': '/appPkg/saveAppPkgEntry',
+    'AppPkgManagement:riskCountryView': '/appPkg/getAppPkgRiskCountries',
+    'AppPkgManagement:riskCountrySave': '/appPkg/saveAppPkgRiskCountries',
 
     RandomNicknameManagement: '/randomNickname/getRandomNicknameCfg',
     'RandomNicknameManagement:view': '/randomNickname/getRandomNicknameCfg',
@@ -881,6 +883,10 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'UserWithdrawDeployManagement:view': '/userWithdrawDeploy/getUserWithdrawDeployInfo',
     'UserWithdrawDeployManagement:save': '/userWithdrawDeploy/saveUserWithdrawDeployCfg',
     'UserWithdrawDeployManagement:deploy': '/userWithdrawDeploy/deployZip',
+    GuildLeaderDeployManagement: '/guildLeaderDeploy/getGuildLeaderDeployInfo',
+    'GuildLeaderDeployManagement:view': '/guildLeaderDeploy/getGuildLeaderDeployInfo',
+    'GuildLeaderDeployManagement:save': '/guildLeaderDeploy/saveGuildLeaderDeployCfg',
+    'GuildLeaderDeployManagement:deploy': '/guildLeaderDeploy/deployZip',
 
     OfficialSiteDeployManagement: '/officialSiteDeploy/getOfficialSiteDeployInfo',
     'OfficialSiteDeployManagement:view': '/officialSiteDeploy/getOfficialSiteDeployInfo',

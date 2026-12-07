@@ -12,8 +12,8 @@ import (
 	userentity "xr-game-server/entity/user"
 )
 
-
-func collectRevenueLogUserIds(rows []*entity.LiveRevenueLog) []uint64 {
+// CollectRevenueLogUserIds 收集流水里的付款人和主播 ID。
+func CollectRevenueLogUserIds(rows []*entity.LiveRevenueLog) []uint64 {
 	userIds := make([]uint64, 0, len(rows)*2)
 	for _, row := range rows {
 		if row == nil {
@@ -27,6 +27,17 @@ func collectRevenueLogUserIds(rows []*entity.LiveRevenueLog) []uint64 {
 		}
 	}
 	return userIds
+}
+
+// RevenueLogsToCMSItems 把直播收益流水转成 CMS 列表项。
+func RevenueLogsToCMSItems(rows []*entity.LiveRevenueLog, profileMap map[uint64]*userentity.UserInfo) []*liverevenuedto.CMSLiveRevenueLogItem {
+	list := make([]*liverevenuedto.CMSLiveRevenueLogItem, 0, len(rows))
+	for _, row := range rows {
+		if item := revenueLogToCMSItem(row, profileMap); item != nil {
+			list = append(list, item)
+		}
+	}
+	return list
 }
 
 func revenueLogStatusText(status uint8) string {
@@ -86,10 +97,7 @@ func GetRevenueLogCMSList(_ context.Context, req *liverevenuedto.CMSLiveRevenueL
 		PageIndex:    req.PageIndex,
 		PageSize:     req.PageSize,
 	})
-	profileMap := userinfodao.GetUserProfileMapByUserIds(collectRevenueLogUserIds(rows))
-	list := make([]*liverevenuedto.CMSLiveRevenueLogItem, 0, len(rows))
-	for _, row := range rows {
-		list = append(list, revenueLogToCMSItem(row, profileMap))
-	}
+	profileMap := userinfodao.GetUserProfileMapByUserIds(CollectRevenueLogUserIds(rows))
+	list := RevenueLogsToCMSItems(rows, profileMap)
 	return httpserver.NewCMSQueryResp(total, list), nil
 }

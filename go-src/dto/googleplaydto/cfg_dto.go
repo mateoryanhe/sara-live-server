@@ -9,6 +9,7 @@ type GetGooglePlayCfgReq struct {
 type GooglePlayCfgItem struct {
 	ID                 string `json:"id"`
 	Enabled            bool   `json:"enabled"`
+	AppVisible         bool   `json:"appVisible"`
 	PackageName        string `json:"packageName"`
 	ServiceAccountJson string `json:"serviceAccountJson"`
 	CreatedAt          string `json:"createdAt"`
@@ -23,6 +24,7 @@ type SaveGooglePlayCfgReq struct {
 	g.Meta             `path:"/saveGooglePlayCfg" method:"post" summary:"保存Google Play配置" tags:"Google Play配置"`
 	ID                 uint64 `json:"id" dc:"配置ID,新建传0"`
 	Enabled            bool   `json:"enabled" dc:"是否启用RTDN充值到账"`
+	AppVisible         bool   `json:"appVisible" dc:"App是否显示Google Play,由/sysInfo/cfg下发"`
 	PackageName        string `json:"packageName" v:"max-length:128#包名最长128字符" dc:"Android包名"`
 	ServiceAccountJson string `json:"serviceAccountJson" dc:"Google服务账号JSON全文"`
 }

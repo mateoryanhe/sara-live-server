@@ -237,6 +237,7 @@ func Init() {
 		{Path: "/browseBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).RoomList)},
 		{Path: "/fetchHostStates", Handler: jsonHandler((&controller.LiveRoomAppController{}).BatchAnchorStatus)},
 		{Path: "/browseDirectBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).OneToOneRoomList)},
+		{Path: "/browseFollowedDirectBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).FollowedOneToOneRoomList)},
 		{Path: "/browseMergedBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).MergedRoomList)},
 		{Path: "/browseOnlineNormals", Handler: jsonHandler((&controller.LiveRoomAppController{}).ServerOnlineNormalUserList)},
 		{Path: "/browseNearbyBooths", Handler: jsonHandler((&controller.LiveRoomAppController{}).NearbyRoomList)},

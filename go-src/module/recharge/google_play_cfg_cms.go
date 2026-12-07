@@ -41,6 +41,7 @@ func SaveGooglePlayCfg(_ context.Context, req *googleplaydto.SaveGooglePlayCfgRe
 	existing := cfgdao.GetGooglePlayCfgFromMemory()
 	row := &entity.GooglePlayCfg{
 		Enabled:            req.Enabled,
+		AppVisible:         req.AppVisible,
 		PackageName:        packageName,
 		ServiceAccountJson: serviceAccountJson,
 	}
@@ -76,6 +77,7 @@ func toGooglePlayCfgItem(cfg *entity.GooglePlayCfg) *googleplaydto.GooglePlayCfg
 	return &googleplaydto.GooglePlayCfgItem{
 		ID:                 strconv.FormatUint(cfg.ID, 10),
 		Enabled:            cfg.Enabled,
+		AppVisible:         cfg.AppVisible,
 		PackageName:        cfg.PackageName,
 		ServiceAccountJson: cfg.ServiceAccountJson,
 		CreatedAt:          formatGooglePlayCfgTime(cfg.CreatedAt),

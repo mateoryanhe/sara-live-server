@@ -16,28 +16,28 @@ type GetLiveRoomListReq struct {
 
 // LiveRoomListItem 直播间列表条目
 type LiveRoomListItem struct {
-	RoomId             string  `json:"roomId" dc:"直播间ID(同主播用户ID)"`
-	GuildId            string  `json:"guildId" dc:"所属工会ID"`
-	Title              string  `json:"title" dc:"直播间标题"`
-	Cover              string  `json:"cover" dc:"封面图URL(已拼资源域名)"`
-	Notice             string  `json:"notice" dc:"公告"`
-	Status             uint8   `json:"status" dc:"状态(0未开播,1直播中)"`
-	Category           uint8   `json:"category" dc:"分类(1=hot,2=game,5=语聊房)"`
-	VoiceChatMicSeatCount uint8 `json:"voiceChatMicSeatCount" dc:"语聊麦位总数(含主播位;非语聊房为0)"`
-	TagId              string  `json:"tagId" dc:"直播间标签ID"`
-	TagName            string  `json:"tagName" dc:"直播间标签名称"`
-	Billing            float64 `json:"billing" dc:"视频通话价格(每分钟钻石)"`
-	AllowCallIcon      bool    `json:"allowCallIcon" dc:"1v1通话按钮;CMS oneToOneLiveRoomEnabled且主播one_to_one_rooms上架"`
-	CreateAt           int64   `json:"createAt" dc:"创建时间(秒)"`
-	AnchorNickname     string  `json:"anchorNickname" dc:"主播昵称"`
-	AnchorAvatar       string  `json:"anchorAvatar" dc:"主播头像URL(已拼资源域名)"`
-	OnlineCount        int     `json:"onlineCount" dc:"在线观众人数(不含主播)"`
-	AgoraToken         string  `json:"agoraToken" dc:"声网RTC Token"`
-	AgoraTokenExpireAt int64   `json:"agoraTokenExpireAt" dc:"声网Token过期时间(Unix秒)"`
-	IsBotAnchor        bool    `json:"isBotAnchor" dc:"是否机器人主播"`
-	IsTest             bool    `json:"isTest" dc:"是否测试机器人主播"`
-	CloudPlayerVideo   string  `json:"cloudPlayerVideo" dc:"云播视频地址"`
-	UserType           uint8   `json:"userType" dc:"主播用户类型(7=高级主播)"`
+	RoomId                string  `json:"roomId" dc:"直播间ID(同主播用户ID)"`
+	GuildId               string  `json:"guildId" dc:"所属工会ID"`
+	Title                 string  `json:"title" dc:"直播间标题"`
+	Cover                 string  `json:"cover" dc:"封面图URL(已拼资源域名)"`
+	Notice                string  `json:"notice" dc:"公告"`
+	Status                uint8   `json:"status" dc:"状态(0未开播,1直播中)"`
+	Category              uint8   `json:"category" dc:"分类(1=hot,2=game,5=语聊房)"`
+	VoiceChatMicSeatCount uint8   `json:"voiceChatMicSeatCount" dc:"语聊麦位总数(含主播位;非语聊房为0)"`
+	TagId                 string  `json:"tagId" dc:"直播间标签ID"`
+	TagName               string  `json:"tagName" dc:"直播间标签名称"`
+	Billing               float64 `json:"billing" dc:"视频通话价格(每分钟钻石)"`
+	AllowCallIcon         bool    `json:"allowCallIcon" dc:"1v1通话按钮;CMS oneToOneLiveRoomEnabled且主播one_to_one_rooms上架"`
+	CreateAt              int64   `json:"createAt" dc:"创建时间(秒)"`
+	AnchorNickname        string  `json:"anchorNickname" dc:"主播昵称"`
+	AnchorAvatar          string  `json:"anchorAvatar" dc:"主播头像URL(已拼资源域名)"`
+	OnlineCount           int     `json:"onlineCount" dc:"在线观众人数(不含主播)"`
+	AgoraToken            string  `json:"agoraToken" dc:"声网RTC Token"`
+	AgoraTokenExpireAt    int64   `json:"agoraTokenExpireAt" dc:"声网Token过期时间(Unix秒)"`
+	IsBotAnchor           bool    `json:"isBotAnchor" dc:"是否机器人主播"`
+	IsTest                bool    `json:"isTest" dc:"是否测试机器人主播"`
+	CloudPlayerVideo      string  `json:"cloudPlayerVideo" dc:"云播视频地址"`
+	UserType              uint8   `json:"userType" dc:"主播用户类型(7=高级主播)"`
 }
 
 type GetLiveRoomListRes struct {
@@ -74,6 +74,15 @@ type GetOneToOneRoomListRes struct {
 	Page     int                     `json:"page" dc:"当前页码"`
 	PageSize int                     `json:"pageSize" dc:"每页数量"`
 	List     []*OneToOneRoomListItem `json:"list" dc:"1v1房间列表(在线优先,同态下开播优先)"`
+}
+
+// GetFollowedOneToOneRoomListReq App 分页查询当前用户关注主播的1v1房间。
+type GetFollowedOneToOneRoomListReq struct {
+	g.Meta       `path:"/followedOneToOneRoomList" method:"post" summary:"查询我关注的主播1v1房间列表" tags:"直播间"`
+	Page         int    `json:"page" dc:"页码(从1开始,默认1)"`
+	PageSize     int    `json:"pageSize" dc:"每页数量(默认20,最大100)"`
+	StatusFilter int    `json:"statusFilter" v:"in:0,1,2#在线状态无效" dc:"在线状态过滤(0=全部,1=在线,2=离线)"`
+	Key          string `json:"key" dc:"关键字(模糊匹配主播ID或主播昵称)"`
 }
 
 // GetMergedRoomListReq App 合并直播间与1v1房间列表(并集)；过滤参数对齐 roomList + oneToOneRoomList。

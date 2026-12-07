@@ -741,7 +741,7 @@ const hasMenuPermission = (moduleName: string) => {
           </el-menu-item>
         </el-sub-menu>
         <el-sub-menu
-            v-if="hasMenuPermission('AnchorListManagement') || hasMenuPermission('BotAnchorManagement') || hasMenuPermission('StaticCacheCfgManagement') || hasMenuPermission('AppVersionCfgManagement') || hasMenuPermission('FirebaseCfgManagement') || hasMenuPermission('AppsFlyerCfgManagement') || hasMenuPermission('FirebasePushCfgManagement') || hasMenuPermission('GameActivityCfgManagement') || hasMenuPermission('H5LiveDeployManagement') || hasMenuPermission('ChannelDownloadLandingDeployManagement') || hasMenuPermission('ShareActivityDeployManagement') || hasMenuPermission('CoinMerchantDeployManagement') || hasMenuPermission('ThirdPayDeployManagement') || hasMenuPermission('UserWithdrawDeployManagement') || hasMenuPermission('OfficialSiteDeployManagement') || hasMenuPermission('ThirdPayOfficialSiteDeployManagement') || hasMenuPermission('SofieOfficialSiteDeployManagement') || hasMenuPermission('AppPkgManagement') || hasMenuPermission('PrivacyPolicyCfgManagement') || hasMenuPermission('SofiePrivacyPolicyCfgManagement') || hasMenuPermission('AuditCodeCfgManagement') || hasMenuPermission('UserFeedbackRecordManagement') || hasMenuPermission('UserReportRecordManagement')"
+            v-if="hasMenuPermission('AnchorListManagement') || hasMenuPermission('BotAnchorManagement') || hasMenuPermission('StaticCacheCfgManagement') || hasMenuPermission('AppVersionCfgManagement') || hasMenuPermission('FirebaseCfgManagement') || hasMenuPermission('AppsFlyerCfgManagement') || hasMenuPermission('FirebasePushCfgManagement') || hasMenuPermission('GameActivityCfgManagement') || hasMenuPermission('H5LiveDeployManagement') || hasMenuPermission('ChannelDownloadLandingDeployManagement') || hasMenuPermission('ShareActivityDeployManagement') || hasMenuPermission('CoinMerchantDeployManagement') || hasMenuPermission('ThirdPayDeployManagement') || hasMenuPermission('UserWithdrawDeployManagement') || hasMenuPermission('GuildLeaderDeployManagement') || hasMenuPermission('OfficialSiteDeployManagement') || hasMenuPermission('ThirdPayOfficialSiteDeployManagement') || hasMenuPermission('SofieOfficialSiteDeployManagement') || hasMenuPermission('AppPkgManagement') || hasMenuPermission('PrivacyPolicyCfgManagement') || hasMenuPermission('SofiePrivacyPolicyCfgManagement') || hasMenuPermission('AuditCodeCfgManagement') || hasMenuPermission('UserFeedbackRecordManagement') || hasMenuPermission('UserReportRecordManagement')"
             index="/frontend-module">
           <template #title>
             <el-icon>
@@ -844,7 +844,7 @@ const hasMenuPermission = (moduleName: string) => {
             </el-menu-item>
           </el-sub-menu>
           <el-sub-menu
-              v-if="hasMenuPermission('H5LiveDeployManagement') || hasMenuPermission('ChannelDownloadLandingDeployManagement') || hasMenuPermission('ShareActivityDeployManagement') || hasMenuPermission('CoinMerchantDeployManagement') || hasMenuPermission('ThirdPayDeployManagement') || hasMenuPermission('UserWithdrawDeployManagement') || hasMenuPermission('OfficialSiteDeployManagement') || hasMenuPermission('ThirdPayOfficialSiteDeployManagement') || hasMenuPermission('SofieOfficialSiteDeployManagement')"
+              v-if="hasMenuPermission('H5LiveDeployManagement') || hasMenuPermission('ChannelDownloadLandingDeployManagement') || hasMenuPermission('ShareActivityDeployManagement') || hasMenuPermission('CoinMerchantDeployManagement') || hasMenuPermission('ThirdPayDeployManagement') || hasMenuPermission('UserWithdrawDeployManagement') || hasMenuPermission('GuildLeaderDeployManagement') || hasMenuPermission('OfficialSiteDeployManagement') || hasMenuPermission('ThirdPayOfficialSiteDeployManagement') || hasMenuPermission('SofieOfficialSiteDeployManagement')"
               index="/frontend-module/deploy">
             <template #title>
               <el-icon>
@@ -887,6 +887,12 @@ const hasMenuPermission = (moduleName: string) => {
                 <UploadFilled/>
               </el-icon>
               <span>{{ t('menu.UserWithdrawDeployManagement') }}</span>
+            </el-menu-item>
+            <el-menu-item v-if="hasMenuPermission('GuildLeaderDeployManagement')" index="/config/guild-leader-deploy">
+              <el-icon>
+                <UploadFilled/>
+              </el-icon>
+              <span>{{ t('menu.GuildLeaderDeployManagement') }}</span>
             </el-menu-item>
             <el-menu-item v-if="hasMenuPermission('OfficialSiteDeployManagement')" index="/config/official-site-deploy">
               <el-icon>

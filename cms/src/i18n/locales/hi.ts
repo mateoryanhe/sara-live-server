@@ -152,6 +152,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   CountryFlagDeployManagement: 'देश ध्वज डिप्लॉय',
   ThirdPayDeployManagement: 'थर्ड-पार्टी पे डिप्लॉय',
   UserWithdrawDeployManagement: 'निकासी डिप्लॉय',
+  GuildLeaderDeployManagement: 'गिल्ड लीडर डिप्लॉय',
   OfficialSiteDeployManagement: 'आधिकारिक साइट डिप्लॉय',
   ThirdPayOfficialSiteDeployManagement: 'थर्ड-पार्टी भुगतान साइट डिप्लॉय',
   SofieOfficialSiteDeployManagement: 'Sofie साइट डिप्लॉय',

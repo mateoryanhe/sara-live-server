@@ -12,16 +12,16 @@ import (
 
 // RevenueLogCMSListFilter CMS直播收益流水查询条件
 type RevenueLogCMSListFilter struct {
-	ReceiverId    uint64
-	ReceiverIds   []uint64
-	Visibility CMSAnchorRoomVisibilityScope
-	LiveRecordId  uint64
-	Keyword       string
-	RevenueType   uint8
-	StartTime     int64
-	EndTime       int64
-	PageIndex     int
-	PageSize      int
+	ReceiverId   uint64
+	ReceiverIds  []uint64
+	Visibility   CMSAnchorRoomVisibilityScope
+	LiveRecordId uint64
+	Keyword      string
+	RevenueType  uint8
+	StartTime    int64
+	EndTime      int64
+	PageIndex    int
+	PageSize     int
 }
 
 func (f *RevenueLogCMSListFilter) receiverIds() []uint64 {

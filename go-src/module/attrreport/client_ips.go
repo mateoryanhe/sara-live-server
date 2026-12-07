@@ -1,15 +1,46 @@
 package attrreport
 
 import (
+	"encoding/json"
 	"net"
 	"strings"
 	"unicode/utf8"
 
-	userentity "xr-game-server/entity/user"
 	"xr-game-server/dao/userloginlocationdao"
+	userentity "xr-game-server/entity/user"
 )
 
+// playInstallReferrerKeys Play Install Referrer SDK 成功结果必须同时带上的字段。
+var playInstallReferrerKeys = []string{
+	"installReferrer",
+	"referrerClickTimestampSeconds",
+	"installBeginTimestampSeconds",
+	"referrerClickTimestampServerSeconds",
+	"installBeginTimestampServerSeconds",
+	"installVersion",
+	"googlePlayInstantParam",
+}
+
 const maxReportedAdInfoRunes = 8000
+
+// IsGooglePlayInstallAdInfo 判断本次上报的 adInfo 是不是 Play Install Referrer SDK 的成功结果。
+// 只看这组字段是否都在，不看 utm_source。旁加载或没调到 SDK 时没有这组字段。
+func IsGooglePlayInstallAdInfo(raw string) bool {
+	s := strings.TrimSpace(raw)
+	if s == "" || s[0] != '{' {
+		return false
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(s), &fields); err != nil {
+		return false
+	}
+	for _, key := range playInstallReferrerKeys {
+		if _, ok := fields[key]; !ok {
+			return false
+		}
+	}
+	return true
+}
 
 // NormalizeReportedAdInfo 清洗广告信息文本; 超长截断.
 func NormalizeReportedAdInfo(raw string) string {

@@ -158,6 +158,11 @@ func (c *LiveRoomAppController) OneToOneRoomList(ctx context.Context, req *liver
 	return liveroom.GetOneToOneRoomList(ctx, req)
 }
 
+// FollowedOneToOneRoomList 分页查询当前用户关注主播的1v1房间列表。
+func (c *LiveRoomAppController) FollowedOneToOneRoomList(ctx context.Context, req *liveroomdto.GetFollowedOneToOneRoomListReq) (res *liveroomdto.GetOneToOneRoomListRes, err error) {
+	return liveroom.GetFollowedOneToOneRoomList(ctx, req)
+}
+
 // MergedRoomList 合并上架直播间与上架1v1房间列表；排序开播优先，未开播再按 WebSocket 在线优先。
 func (c *LiveRoomAppController) MergedRoomList(ctx context.Context, req *liveroomdto.GetMergedRoomListReq) (res *liveroomdto.GetMergedRoomListRes, err error) {
 	return liveroom.GetMergedRoomList(ctx, req)

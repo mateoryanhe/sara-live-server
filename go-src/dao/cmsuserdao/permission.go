@@ -185,6 +185,10 @@ func cmsApiPermissionAliasPaths(apiPath string) []string {
 		return []string{"/guild/getMyGuildProfile", "/account/getAnchorList"}
 	case "/guild/getMyGuildAnchorDailyEffectiveLiveList":
 		return []string{"/guild/getMyGuildProfile", "/account/getAnchorDailyEffectiveLiveList"}
+	case "/guild/cmsMyGuildAnchorVideoCallRevenueLogList":
+		return []string{"/guild/getMyGuildProfile"}
+	case "/guild/cmsMyGuildAnchorVideoCallTotalList":
+		return []string{"/guild/getMyGuildProfile"}
 	case "/account/getAnchorList":
 		return []string{"/liveRecord/cmsLiveRecordList", "/liveRecord/cmsDailyEffectiveLiveList", "/liveRevenueLog/cmsLiveRevenueLogList", "/account/getAnchorList", "/guild/cmsGuildAnchorDailyEffectiveLiveList", "/guild/cmsMyGuildAnchorDailyEffectiveLiveList", "/guild/getMyOwnedGuildAnchorList"}
 	case "/liveRecord/cmsDailyEffectiveLiveList":

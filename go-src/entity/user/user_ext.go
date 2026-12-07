@@ -20,55 +20,57 @@ const (
 )
 
 const (
-	UserExtCanRank                   db.TbCol = "can_rank"
-	UserExtPrettyId                  db.TbCol = "pretty_id"
-	UserExtPackageName               db.TbCol = "package_name"
-	UserExtAppVersion                db.TbCol = "app_version"
-	UserExtFollowCount               db.TbCol = "follow_count"
-	UserExtFollowerCount             db.TbCol = "follower_count"
-	UserExtCancelCode                db.TbCol = "cancel_code"
-	UserExtCancelCodeExpireAt        db.TbCol = "cancel_code_expire_at"
-	UserExtRechargeWhitelist         db.TbCol = "recharge_whitelist"
-	UserExtFirstRecharge             db.TbCol = "first_recharge"
-	UserExtFirstRechargeAt           db.TbCol = "first_recharge_at"
-	UserExtShortVideoUnsettledIncome db.TbCol = "short_video_unsettled_income"
-	UserExtEmail                     db.TbCol = "email"
-	UserExtFirebaseUID               db.TbCol = "firebase_uid"
-	UserExtGameWinCount              db.TbCol = "game_win_count"
-	UserExtInviterId                 db.TbCol = "inviter_id"
-	UserExtPromotionChannelCode      db.TbCol = "promotion_channel_code"
-	UserExtApkPromotionChannel       db.TbCol = "apk_promotion_channel"
-	UserExtRegisterPromotionPlatform db.TbCol = "register_promotion_platform"
-	UserExtRegisterClientPlatform    db.TbCol = "register_client_platform"
+	UserExtCanRank                         db.TbCol = "can_rank"
+	UserExtPrettyId                        db.TbCol = "pretty_id"
+	UserExtPackageName                     db.TbCol = "package_name"
+	UserExtAppVersion                      db.TbCol = "app_version"
+	UserExtFollowCount                     db.TbCol = "follow_count"
+	UserExtFollowerCount                   db.TbCol = "follower_count"
+	UserExtCancelCode                      db.TbCol = "cancel_code"
+	UserExtCancelCodeExpireAt              db.TbCol = "cancel_code_expire_at"
+	UserExtRechargeWhitelist               db.TbCol = "recharge_whitelist"
+	UserExtFirstRecharge                   db.TbCol = "first_recharge"
+	UserExtFirstRechargeAt                 db.TbCol = "first_recharge_at"
+	UserExtShortVideoUnsettledIncome       db.TbCol = "short_video_unsettled_income"
+	UserExtEmail                           db.TbCol = "email"
+	UserExtFirebaseUID                     db.TbCol = "firebase_uid"
+	UserExtGameWinCount                    db.TbCol = "game_win_count"
+	UserExtInviterId                       db.TbCol = "inviter_id"
+	UserExtPromotionChannelCode            db.TbCol = "promotion_channel_code"
+	UserExtApkPromotionChannel             db.TbCol = "apk_promotion_channel"
+	UserExtRegisterPromotionPlatform       db.TbCol = "register_promotion_platform"
+	UserExtRegisterClientPlatform          db.TbCol = "register_client_platform"
 	UserExtInviterInviteRechargeRewardGold db.TbCol = "inviter_invite_recharge_reward_gold"
-	UserExtGameLiveRoomId            db.TbCol = "game_live_room_id"
+	UserExtGameLiveRoomId                  db.TbCol = "game_live_room_id"
+	UserExtGooglePlayInstalled             db.TbCol = "google_play_installed"
 )
 
 // UserExt 用户扩展信息(与用户一一对应,主键ID即用户ID)
 type UserExt struct {
 	migrate.OneModel
-	CanRank                   bool       `gorm:"default:1;comment:是否可上排行榜" json:"canRank"`
-	PrettyId                  uint64     `gorm:"default:0;comment:靓号(默认等于用户ID)" json:"prettyId"`
-	PackageName               string     `gorm:"default:'';comment:注册包名" json:"packageName"`
-	AppVersion                string     `gorm:"default:'';comment:注册版本号" json:"appVersion"`
-	FollowCount               uint64     `gorm:"default:0;comment:当前关注数" json:"followCount"`
-	FollowerCount             uint64     `gorm:"default:0;comment:当前粉丝数" json:"followerCount"`
-	CancelCode                string     `gorm:"size:128;default:'';index;comment:注销码" json:"cancelCode"`
-	CancelCodeExpireAt        *time.Time `gorm:"comment:注销码过期时间" json:"cancelCodeExpireAt"`
-	RechargeWhitelist         bool       `gorm:"default:0;comment:充值白名单(创建订单后直接到账)" json:"rechargeWhitelist"`
-	FirstRecharge             bool       `gorm:"default:1;comment:是否首次充值(1=未首充,0=已首充)" json:"firstRecharge"`
-	FirstRechargeAt           *time.Time `gorm:"comment:账号首充完成时间" json:"firstRechargeAt"`
-	ShortVideoUnsettledIncome float64    `gorm:"type:decimal(16,4);default:0;comment:短视频未结算收益(非主播作者)" json:"shortVideoUnsettledIncome"`
-	Email                     string     `gorm:"size:256;index;default:'';comment:绑定邮箱(规范化小写)" json:"email"`
-	FirebaseUID               string     `gorm:"size:128;index;default:'';comment:绑定Firebase UID" json:"firebaseUid"`
-	GameWinCount              uint64     `gorm:"default:0;comment:游戏派彩(win)次数(>0提现需满足档位游戏消费累计)" json:"gameWinCount"`
-	InviterId                 uint64     `gorm:"index;default:0;comment:邀请者用户ID(0为无)" json:"inviterId"`
-	PromotionChannelCode      int        `gorm:"index;default:0;comment:注册推广渠道编码(0为无)" json:"promotionChannelCode"`
-	ApkPromotionChannel       string     `gorm:"size:64;index;default:'';comment:APK推广渠道编码(空为无)" json:"apkPromotionChannel"`
-	RegisterPromotionPlatform string     `gorm:"size:8;default:'';comment:注册客户端平台(h5/app;优先X-Platform:web→h5,android/ios→app)" json:"registerPromotionPlatform"`
-	RegisterClientPlatform    string     `gorm:"size:16;default:'';comment:注册时X-Platform(android/ios/web)" json:"registerClientPlatform"`
+	CanRank                         bool       `gorm:"default:1;comment:是否可上排行榜" json:"canRank"`
+	PrettyId                        uint64     `gorm:"default:0;comment:靓号(默认等于用户ID)" json:"prettyId"`
+	PackageName                     string     `gorm:"default:'';comment:注册包名" json:"packageName"`
+	AppVersion                      string     `gorm:"default:'';comment:注册版本号" json:"appVersion"`
+	FollowCount                     uint64     `gorm:"default:0;comment:当前关注数" json:"followCount"`
+	FollowerCount                   uint64     `gorm:"default:0;comment:当前粉丝数" json:"followerCount"`
+	CancelCode                      string     `gorm:"size:128;default:'';index;comment:注销码" json:"cancelCode"`
+	CancelCodeExpireAt              *time.Time `gorm:"comment:注销码过期时间" json:"cancelCodeExpireAt"`
+	RechargeWhitelist               bool       `gorm:"default:0;comment:充值白名单(创建订单后直接到账)" json:"rechargeWhitelist"`
+	FirstRecharge                   bool       `gorm:"default:1;comment:是否首次充值(1=未首充,0=已首充)" json:"firstRecharge"`
+	FirstRechargeAt                 *time.Time `gorm:"comment:账号首充完成时间" json:"firstRechargeAt"`
+	ShortVideoUnsettledIncome       float64    `gorm:"type:decimal(16,4);default:0;comment:短视频未结算收益(非主播作者)" json:"shortVideoUnsettledIncome"`
+	Email                           string     `gorm:"size:256;index;default:'';comment:绑定邮箱(规范化小写)" json:"email"`
+	FirebaseUID                     string     `gorm:"size:128;index;default:'';comment:绑定Firebase UID" json:"firebaseUid"`
+	GameWinCount                    uint64     `gorm:"default:0;comment:游戏派彩(win)次数(>0提现需满足档位游戏消费累计)" json:"gameWinCount"`
+	InviterId                       uint64     `gorm:"index;default:0;comment:邀请者用户ID(0为无)" json:"inviterId"`
+	PromotionChannelCode            int        `gorm:"index;default:0;comment:注册推广渠道编码(0为无)" json:"promotionChannelCode"`
+	ApkPromotionChannel             string     `gorm:"size:64;index;default:'';comment:APK推广渠道编码(空为无)" json:"apkPromotionChannel"`
+	RegisterPromotionPlatform       string     `gorm:"size:8;default:'';comment:注册客户端平台(h5/app;优先X-Platform:web→h5,android/ios→app)" json:"registerPromotionPlatform"`
+	RegisterClientPlatform          string     `gorm:"size:16;default:'';comment:注册时X-Platform(android/ios/web)" json:"registerClientPlatform"`
 	InviterInviteRechargeRewardGold float64    `gorm:"type:decimal(16,4);default:0;comment:因该用户充值已发放给邀请人的返现金币累计" json:"inviterInviteRechargeRewardGold"`
-	GameLiveRoomId            uint64     `gorm:"index;default:0;comment:玩游戏上下文直播间ID(0大厅无关联,>0写入game_bet_logs)" json:"gameLiveRoomId"`
+	GameLiveRoomId                  uint64     `gorm:"index;default:0;comment:玩游戏上下文直播间ID(0大厅无关联,>0写入game_bet_logs)" json:"gameLiveRoomId"`
+	GooglePlayInstalled             bool       `gorm:"default:0;comment:是否Google Play安装(默认否,置真后不再改回)" json:"googlePlayInstalled"`
 }
 
 func NewUserExt(userId uint64) *UserExt {
@@ -81,6 +83,15 @@ func NewUserExt(userId uint64) *UserExt {
 	ret.SetPrettyId(userId)
 	ret.SetFirstRecharge(true)
 	return ret
+}
+
+func (receiver *UserExt) SetGooglePlayInstalled(v bool) {
+	receiver.GooglePlayInstalled = v
+	receiver.SetUpdatedAt(time.Now())
+	syndb.AddData(TbUserExt, UserExtGooglePlayInstalled, &syndb.ColData{
+		IdVal:  receiver.ID,
+		ColVal: v,
+	})
 }
 
 func (receiver *UserExt) SetCanRank(canRank bool) {
@@ -379,6 +390,7 @@ func initUserExt() {
 	syndb.RegQuick(TbUserExt, UserExtRegisterClientPlatform)
 	syndb.RegQuick(TbUserExt, UserExtInviterInviteRechargeRewardGold)
 	syndb.RegQuick(TbUserExt, UserExtGameLiveRoomId)
+	syndb.RegQuick(TbUserExt, UserExtGooglePlayInstalled)
 
 	migrate.AutoMigrate(&UserExt{})
 }

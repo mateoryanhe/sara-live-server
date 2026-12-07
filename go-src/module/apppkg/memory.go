@@ -131,6 +131,7 @@ func toAppPkgListRes(row *entity.AppPkg) *apppkgdto.AppPkgListRes {
 		AttributionProvider: row.AttributionProvider,
 		AppsFlyerDevKey:     row.AppsFlyerDevKey,
 		AppsFlyerAppId:      row.AppsFlyerAppId,
+		RiskCheckEnabled:    row.RiskCheckEnabled,
 		CreatedAt:           formatAppPkgTime(row.CreatedAt),
 		UpdatedAt:           formatAppPkgTime(row.UpdatedAt),
 	}

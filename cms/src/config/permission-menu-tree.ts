@@ -377,6 +377,7 @@ export const PERMISSION_MENU_TREE: PermissionMenuNode[] = [
                 page('CoinMerchantDeployManagement'),
                 page('ThirdPayDeployManagement'),
                 page('UserWithdrawDeployManagement'),
+                page('GuildLeaderDeployManagement'),
                 page('OfficialSiteDeployManagement'),
                 page('ThirdPayOfficialSiteDeployManagement'),
                 page('SofieOfficialSiteDeployManagement'),

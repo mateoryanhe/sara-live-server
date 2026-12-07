@@ -65,6 +65,7 @@ type GetUserExtRes struct {
 	ShortVideoTotalIncome float64               `json:"shortVideoTotalIncome" dc:"累计短视频收入总额(钻石)"`
 	ShortVideoLikeCount   uint64                `json:"shortVideoLikeCount" dc:"累计短视频点赞总数"`
 	ShareCode             string                `json:"shareCode" dc:"分享码(user_infos.share_code 原始值)"`
+	RiskTriggered         bool                  `json:"riskTriggered" dc:"当前登录用户本次请求是否触发风控(与被查询userId无关;包风控开启且Google Play安装,或非Google Play且当前国家不在解封国家)"`
 }
 
 // UpdateGenderReq 修改性别

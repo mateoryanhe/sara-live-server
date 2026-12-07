@@ -36,8 +36,9 @@ func Create(_ context.Context, req *apppkgdto.CreateAppPkgReq) (*apppkgdto.Creat
 		return nil, errercode.CreateCode(errercode.AppPkgExist)
 	}
 	row := &entity.AppPkg{
-		PackageName: packageName,
-		Remark:      strings.TrimSpace(req.Remark),
+		PackageName:      packageName,
+		Remark:           strings.TrimSpace(req.Remark),
+		RiskCheckEnabled: req.RiskCheckEnabled,
 	}
 	applyAttributionFields(row, req.AttributionEnabled, req.AttributionProvider, req.AppsFlyerDevKey, req.AppsFlyerAppId)
 	if err := cfgdao.CreateAppPkg(row); err != nil {
@@ -63,6 +64,7 @@ func Update(_ context.Context, req *apppkgdto.UpdateAppPkgReq) (*apppkgdto.Updat
 	updated := *row
 	updated.PackageName = packageName
 	updated.Remark = strings.TrimSpace(req.Remark)
+	updated.RiskCheckEnabled = req.RiskCheckEnabled
 	if err := cfgdao.UpdateAppPkg(&updated); err != nil {
 		return nil, err
 	}

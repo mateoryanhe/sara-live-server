@@ -219,6 +219,12 @@ export const configRoutes: RouteRecordRaw = {
             meta: {title: '提现部署'},
         },
         {
+            path: 'guild-leader-deploy',
+            name: 'GuildLeaderDeployManagement',
+            component: () => import('@/views/config/guild-leader-deploy.vue'),
+            meta: {title: '工会长端部署'},
+        },
+        {
             path: 'official-site-deploy',
             name: 'OfficialSiteDeployManagement',
             component: () => import('@/views/config/official-site-deploy.vue'),
@@ -269,6 +275,18 @@ export const configRoutes: RouteRecordRaw = {
             name: 'AppPkgAppEntry',
             component: () => import('@/views/operation/app-pkg/app-pkg-app-entry.vue'),
             meta: {title: 'App入口展示', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
+            path: 'app-pkg-risk-countries',
+            name: 'AppPkgRiskCountries',
+            component: () => import('@/views/operation/app-pkg/app-pkg-risk-countries.vue'),
+            meta: {title: '解封国家', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
+            path: 'app-pkg-risk-countries/:continent',
+            name: 'AppPkgRiskCountryContinent',
+            component: () => import('@/views/operation/app-pkg/app-pkg-risk-country-continent.vue'),
+            meta: {title: '解封国家', hidden: true, parentPermission: 'AppPkgManagement'},
         },
         {
             path: 'data-sync',

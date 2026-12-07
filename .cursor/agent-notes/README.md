@@ -173,6 +173,7 @@
 - 注册：**新用户一律** `PostAccept(CompleteRegistration)`；未带 `registerAttr` 时 type/ch/tjuserid 空串仍 POST；带了对象则按字段入库（tjuserid 可空）
 - CMS 用户详情「基本信息 → 用户归因」：`registerUrlAttr`（type/ch/tjuserid）+ 既有 `promotionAttribution`
 - 普通用户充值到账：`RechargeGoldArrivedEvent` → `PostAccept`；首充 `Purchase`；非首充 `Recharge`（CMS「充值事件上报」`recharge_event_enabled` 默认关，仅 Recharge 受控）；`type` 非空；排除币商/白名单；带 `currency`/`value`
+- 首充 Purchase、非首充 Recharge、充值超时 InitiateCheckout 上报前：`accept_reported` 仍为否且 `type` 非空时，先再打一次 CompleteRegistration，成功后才把标记置真
 
 ## module/stat 队列（2026-09-04）
 
@@ -307,6 +308,12 @@
 - App 组中间件 `MiddlewareH5Crypto`：`X-H5-Client=1` 用 H5 密钥；`X-Coin-Merchant-Client=1` 用币商密钥；算法同 AES-256-GCM + base64；无对应 Header 则明文
 - 角色需授权页 `CoinMerchantDeployManagement`
 
+## 工会长端部署（2026-12-04）
+
+- CMS「前端部署 → 工会长端部署」`/config/guild-leader-deploy`（域名映射 + zip 上传解压，无加解密密钥）
+- `siteKey=guild-leader`，静态前缀 **`/guild-leader`**，默认目录 `/home/ec2-user/cdn/guild-leader`
+- 接口 `POST /guildLeaderDeploy/getGuildLeaderDeployInfo`、`saveGuildLeaderDeployCfg`、`deployZip`；角色授权页 `GuildLeaderDeployManagement`
+
 ## 分享活动页部署（2026-11-06）
 
 - CMS：`/config/share-activity-deploy`（仿渠道下载落地页：域名映射 + zip 上传解压）
@@ -394,6 +401,7 @@
 
 - **Google Play：必须保留，接入/重构第三方渠道时一律不动**
 - **Google Play RTDN webhook**（2026-11-04）：Sara `POST /webhook/googlePlay/rtdn`；Sofie 专用 `POST /webhook/sofie/googlePlay/rtdn`（同一处理逻辑；Pub/Sub Push 按 App 分开填域名+路径）。不进 Sofie `gen_sofie` 映射
+- **Google Play App 显示**（2026-12-04）：CMS「配置部署 → Google Play」开关 `app_visible`，默认关。`GET /sysInfo/cfg`（Sofie `loadConfig`，Mivya `readConfig`）从内存下发 `googlePlayVisible`，无配置或关闭为 false
 - 第三方渠道目标：**多国收单**（至少印尼、印度、菲律宾、马来西亚、南美等），非仅 IDR
 - **支付 SDK / 通道会频繁替换**：业务线与通道实现必须解耦（见下「可插拔 Provider」）
 - 统一业务流：建本地充值单 → Provider 出 `payUrl` → 异步 notify 验签 → `CompleteOrder` 发币
@@ -522,6 +530,23 @@ App/CMS 建单 API  ──►  recharge 业务（写订单、白名单）
 - 扣钻石仍按分钟；货币流水和主播收益流水先留在内存，通话结束合并成各一条再 `syndb` 入库
 - 订阅 `PrepareRestart`，热重启刷盘每轮也会把内存流水刷进入库队列，避免关机丢掉未结束通话的记录
 - 结束时未满 30 秒的最后一分钟仍退钻；流水还在内存里就从合并金额里扣掉，已经入库的只减这一分钟
+
+## Google Play 安装标记（2026-12-03）
+
+- `user_exts.google_play_installed` 默认否。`reportRegisterClientIps` 的 `adInfo` 带齐 Play Install Referrer SDK 字段才置真，之后不再改回
+- 不看 `utm_source` 是否等于 `google-play`
+
+## App 包风险检查开关（2026-12-03）
+
+- `app_pkgs.risk_check_enabled`，CMS App 包列表可启用/关闭；默认关闭。列表列名是风控状态。开关从关到开会先弹确认，取消则保持关闭
+- 启动和 CMS 保存后整表进 `apppkg` 内存（`GetAppPkgFromMemoryByPackageName`），不要再查库
+- 解封国家存在同一行 `risk_country_codes`（逗号分隔）。CMS 文案叫解封国家。保存时整列覆盖，再 `reloadAppPkgMemory`。读取用 `RiskCountryCodesFromMemory`
+- `POST /liveRoom/oneToOneRoomList`（Sofie `browseDirectBooths`）按请求头 `X-App-Package` 读内存：风控关则不限。风控开时，Google Play 安装只看普通主播；非 Google Play 且当前国家（`CF-IPCountry`，否则 IP）在解封国家里才看得到高级主播
+- `POST /liveRoom/followedOneToOneRoomList`（Sofie `browseFollowedDirectBooths`）只返回当前用户已关注、且 1v1 在架的主播；过滤、风控、在线优先排序与 1v1 列表相同
+- CMS `POST /guild/cmsMyGuildAnchorVideoCallRevenueLogList`：当前登录用户担任会长的工会，名下主播未结算视频通话收入。读 `live_room_income_unsettleds`（周结算清零），直查库，`incomeUnsettledCache` 有该主播则回填。走 CMS token；有「我的工会」权限即可调
+- CMS `POST /guild/cmsMyGuildAnchorVideoCallTotalList`：同上，名下主播未结算视频通话累计。同样读 `live_room_income_unsettleds`，周结算清零，缓存回填规则相同
+- 2026-12-07 正式服 `system_total_stats.total_gold/total_diamond` 已按当时 `SUM(user_infos.gold/diamond)` 写成 313533.3 / 159346。展示仍走原事件累加列，重启后进程从这行加载。旧进程在重启前若再刷 syndb，可能把内存旧值写回。
+- `POST /userInfo/getUserExt`（Sofie `fetchExtra`）增加 `riskTriggered`，按当前登录用户当场计算，不入库。查别人的扩展信息时这个字段仍是登录用户自己
 
 ## 分人群搭讪话术（2026-12-02 已下线）
 

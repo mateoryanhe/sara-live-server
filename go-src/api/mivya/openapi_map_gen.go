@@ -69,6 +69,7 @@ var openAPIDocRoutes = []openAPIDocRoute{
 	{OldMethod: "post", OldPath: "/liveRoom/roomList", NewPath: "/mivya/venue/scanBooths", Tag: "venue", Summary: "直播间列表"},
 	{OldMethod: "post", OldPath: "/liveRoom/batchAnchorStatus", NewPath: "/mivya/venue/pullHostStates", Tag: "venue", Summary: "批量查询主播状态"},
 	{OldMethod: "post", OldPath: "/liveRoom/oneToOneRoomList", NewPath: "/mivya/venue/scanDirectBooths", Tag: "venue", Summary: "1v1房间列表"},
+	{OldMethod: "post", OldPath: "/liveRoom/followedOneToOneRoomList", NewPath: "/mivya/venue/scanFollowedDirectBooths", Tag: "venue", Summary: "我关注的主播1v1房间列表"},
 	{OldMethod: "post", OldPath: "/liveRoom/mergedRoomList", NewPath: "/mivya/venue/scanMergedBooths", Tag: "venue", Summary: "合并直播间与1v1列表"},
 	{OldMethod: "post", OldPath: "/liveRoom/serverOnlineNormalUserList", NewPath: "/mivya/venue/scanOnlineNormals", Tag: "venue", Summary: "服务器在线普通用户"},
 	{OldMethod: "post", OldPath: "/liveRoom/nearbyRoomList", NewPath: "/mivya/venue/scanNearbyBooths", Tag: "venue", Summary: "相邻直播间"},
@@ -215,3 +216,4 @@ var openAPIDocRoutes = []openAPIDocRoute{
 	{OldMethod: "post", OldPath: "/coinMerchantRechargeCfg/paymentRegionList", NewPath: "/mivya/reseller/scanPayRegions", Tag: "reseller", Summary: "币商支付区域"},
 	{OldMethod: "get", OldPath: "/sysInfo/cfg", NewPath: "/mivya/system/readConfig", Tag: "system", Summary: "系统配置"},
 }
+

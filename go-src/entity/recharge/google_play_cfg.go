@@ -13,6 +13,7 @@ const (
 type GooglePlayCfg struct {
 	migrate.OneModel
 	Enabled            bool   `gorm:"default:0;comment:是否启用" json:"enabled"`
+	AppVisible         bool   `gorm:"default:0;comment:App是否显示Google Play" json:"appVisible"`
 	PackageName        string `gorm:"size:128;default:'';comment:Android包名" json:"packageName"`
 	ServiceAccountJson string `gorm:"type:text;comment:Google服务账号JSON" json:"serviceAccountJson"`
 }

@@ -152,6 +152,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   CountryFlagDeployManagement: 'Deploy de bandeiras',
   ThirdPayDeployManagement: 'Deploy pagamento terceiros',
   UserWithdrawDeployManagement: 'Deploy saque',
+  GuildLeaderDeployManagement: 'Deploy líder da agência',
   OfficialSiteDeployManagement: 'Deploy do site oficial',
   ThirdPayOfficialSiteDeployManagement: 'Deploy do site de pagamento de terceiros',
   SofieOfficialSiteDeployManagement: 'Deploy do site Sofie',

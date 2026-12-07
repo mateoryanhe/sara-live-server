@@ -150,6 +150,7 @@ func Init() {
 	initCountryFlagDeployCMSController()             // 国旗资源部署(CMS)
 	initThirdPayDeployCMSController()                // 第三方支付静态资源部署(CMS)
 	initUserWithdrawDeployCMSController()            // 提现 H5 静态资源部署(CMS)
+	initGuildLeaderDeployCMSController()             // 工会长端静态资源部署(CMS)
 	initUserWithdrawPayoutCountryCfgCMSController()  // 用户提现代付国家配置(CMS)
 	initOfficialSiteDeployCMSController()            // 官网/第三方支付官网/Sofie官网静态资源部署(CMS)
 	initRandomNicknameController()                   // 随机昵称库(CMS)

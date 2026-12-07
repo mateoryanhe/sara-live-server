@@ -62,6 +62,7 @@
 | `venue` | 直播间列表 | 需要登录 | `POST /liveRoom/roomList` | `POST /mivya/venue/scanBooths` |
 | `venue` | 批量查询主播状态 | 需要登录 | `POST /liveRoom/batchAnchorStatus` | `POST /mivya/venue/pullHostStates` |
 | `venue` | 1v1房间列表 | 需要登录 | `POST /liveRoom/oneToOneRoomList` | `POST /mivya/venue/scanDirectBooths` |
+| `venue` | 我关注的主播1v1房间列表 | 需要登录 | `POST /liveRoom/followedOneToOneRoomList` | `POST /mivya/venue/scanFollowedDirectBooths` |
 | `venue` | 合并直播间与1v1列表 | 需要登录 | `POST /liveRoom/mergedRoomList` | `POST /mivya/venue/scanMergedBooths` |
 | `venue` | 服务器在线普通用户 | 需要登录 | `POST /liveRoom/serverOnlineNormalUserList` | `POST /mivya/venue/scanOnlineNormals` |
 | `venue` | 相邻直播间 | 需要登录 | `POST /liveRoom/nearbyRoomList` | `POST /mivya/venue/scanNearbyBooths` |

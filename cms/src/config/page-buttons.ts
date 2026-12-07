@@ -611,6 +611,11 @@ export const PAGE_BUTTON_OVERRIDES: Record<string, PageButtonDef[]> = {
         BTN.save,
         {key: 'deploy', label: '上传部署'},
     ],
+    GuildLeaderDeployManagement: [
+        BTN.view,
+        BTN.save,
+        {key: 'deploy', label: '上传部署'},
+    ],
     OfficialSiteDeployManagement: [
         BTN.view,
         BTN.save,

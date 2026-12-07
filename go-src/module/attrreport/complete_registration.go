@@ -54,7 +54,8 @@ func resolveWebUAMadidForAccept(snap *AfAttributionSnap, af *userentity.UserAttr
 	return webUA, madid
 }
 
-// TryPostCompleteRegistrationAsync 未上报过且 type 非空时打 TJ; 仅 submitRegisterClientIps 调用.
+// TryPostCompleteRegistrationAsync 未上报过且 type 非空时打 TJ.
+// submitRegisterClientIps 调用; 首充/充值/充值超时在各自上报前也会同步再试一次.
 // ipv4/ipv6 优先用已落库的前端值,空的一侧用 snap.HeaderClientIP(再没有则注册/登录 IP).
 func TryPostCompleteRegistrationAsync(userId uint64, snap *AfAttributionSnap) {
 	if userId == 0 {

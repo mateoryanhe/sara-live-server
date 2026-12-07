@@ -1824,6 +1824,7 @@ export interface AppPkg {
     attributionProvider?: string
     appsFlyerDevKey?: string
     appsFlyerAppId?: string
+    riskCheckEnabled?: boolean
     createdAt: string
     updatedAt: string
 }
@@ -2843,6 +2844,7 @@ export interface SaveLiveRevenueShareCfgRes {
 export interface GooglePlayCfg {
     id: string
     enabled: boolean
+    appVisible?: boolean
     packageName: string
     serviceAccountJson: string
     createdAt: string
@@ -2856,6 +2858,7 @@ export interface GetGooglePlayCfgRes {
 export interface SaveGooglePlayCfgReq {
     id?: number
     enabled: boolean
+    appVisible?: boolean
     packageName?: string
     serviceAccountJson: string
 }

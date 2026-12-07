@@ -69,6 +69,7 @@ var openAPIDocRoutes = []openAPIDocRoute{
 	{OldMethod: "post", OldPath: "/liveRoom/roomList", NewPath: "/sofie/studio/browseBooths", Tag: "studio", Summary: "直播间列表"},
 	{OldMethod: "post", OldPath: "/liveRoom/batchAnchorStatus", NewPath: "/sofie/studio/fetchHostStates", Tag: "studio", Summary: "批量查询主播状态"},
 	{OldMethod: "post", OldPath: "/liveRoom/oneToOneRoomList", NewPath: "/sofie/studio/browseDirectBooths", Tag: "studio", Summary: "1v1房间列表"},
+	{OldMethod: "post", OldPath: "/liveRoom/followedOneToOneRoomList", NewPath: "/sofie/studio/browseFollowedDirectBooths", Tag: "studio", Summary: "我关注的主播1v1房间列表"},
 	{OldMethod: "post", OldPath: "/liveRoom/mergedRoomList", NewPath: "/sofie/studio/browseMergedBooths", Tag: "studio", Summary: "合并直播间与1v1列表"},
 	{OldMethod: "post", OldPath: "/liveRoom/serverOnlineNormalUserList", NewPath: "/sofie/studio/browseOnlineNormals", Tag: "studio", Summary: "服务器在线普通用户"},
 	{OldMethod: "post", OldPath: "/liveRoom/nearbyRoomList", NewPath: "/sofie/studio/browseNearbyBooths", Tag: "studio", Summary: "相邻直播间"},

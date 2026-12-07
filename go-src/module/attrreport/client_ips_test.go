@@ -7,6 +7,23 @@ import (
 	userentity "xr-game-server/entity/user"
 )
 
+func TestIsGooglePlayInstallAdInfo(t *testing.T) {
+	play := `{"installReferrer":"utm_source=google-play\u0026utm_medium=organic","referrerClickTimestampSeconds":0,"installBeginTimestampSeconds":1796106706,"referrerClickTimestampServerSeconds":0,"installBeginTimestampServerSeconds":1796106706,"installVersion":"1.0.14","googlePlayInstantParam":false}`
+	if !IsGooglePlayInstallAdInfo(play) {
+		t.Fatal("organic play referrer should count")
+	}
+	notSet := `{"installReferrer":"utm_source=(not set)&utm_medium=(not set)","referrerClickTimestampSeconds":1,"installBeginTimestampSeconds":2,"referrerClickTimestampServerSeconds":1,"installBeginTimestampServerSeconds":2,"installVersion":"1.0.13","googlePlayInstantParam":false}`
+	if !IsGooglePlayInstallAdInfo(notSet) {
+		t.Fatal("not set referrer with sdk fields should count")
+	}
+	if IsGooglePlayInstallAdInfo(`{"installReferrer":"utm_source=google-play"}`) {
+		t.Fatal("utm source alone should not count")
+	}
+	if IsGooglePlayInstallAdInfo("tjuserid=abc") || IsGooglePlayInstallAdInfo("") {
+		t.Fatal("plain string should not count")
+	}
+}
+
 func TestNormalizeReportedAdInfo(t *testing.T) {
 	if got := NormalizeReportedAdInfo("  hello  "); got != "hello" {
 		t.Fatalf("trim: got %q", got)

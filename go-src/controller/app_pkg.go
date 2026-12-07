@@ -55,3 +55,11 @@ func (c *AppPkgController) GetAppPkgPrivacyPolicy(ctx context.Context, req *appp
 func (c *AppPkgController) SaveAppPkgPrivacyPolicy(ctx context.Context, req *apppkgdto.SaveAppPkgPrivacyPolicyReq) (*apppkgdto.SaveAppPkgPrivacyPolicyRes, error) {
 	return apppkg.SaveAppPkgPrivacyPolicy(ctx, req)
 }
+
+func (c *AppPkgController) GetAppPkgRiskCountries(ctx context.Context, req *apppkgdto.GetAppPkgRiskCountriesReq) (*apppkgdto.GetAppPkgRiskCountriesRes, error) {
+	return apppkg.GetRiskCountries(ctx, req)
+}
+
+func (c *AppPkgController) SaveAppPkgRiskCountries(ctx context.Context, req *apppkgdto.SaveAppPkgRiskCountriesReq) (*apppkgdto.SaveAppPkgRiskCountriesRes, error) {
+	return apppkg.SaveRiskCountries(ctx, req)
+}

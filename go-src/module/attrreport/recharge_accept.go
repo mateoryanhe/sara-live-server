@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"xr-game-server/dao/cfgdao"
-	rechargeentity "xr-game-server/entity/recharge"
 	"xr-game-server/dao/userinfodao"
 	"xr-game-server/dao/userlogindevicedao"
+	rechargeentity "xr-game-server/entity/recharge"
 )
 
 // tjRechargeArrivedEventName 账号首充用 Purchase,其余到账用 Recharge.
@@ -64,6 +64,8 @@ func postTJAcceptForRechargeOrder(ctx context.Context, order *rechargeentity.Rec
 		return
 	}
 	userId := order.UserId
+	// 注册事件没成功过就先补打 CompleteRegistration,再发当前这笔.
+	tryPostCompleteRegistration(ctx, userId, nil)
 	attr := userinfodao.GetUserRegisterUrlAttrRow(userId)
 	if attr == nil || strings.TrimSpace(attr.Type) == "" {
 		return

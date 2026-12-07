@@ -12,6 +12,7 @@ import (
 	"xr-game-server/dao/shortvideodao"
 	"xr-game-server/dao/userinfodao"
 	"xr-game-server/dto/userinfodto"
+	"xr-game-server/module/apppkg"
 )
 
 // GetUserExt 查询用户扩展信息(不传 userId 时查当前登录用户)
@@ -60,6 +61,7 @@ func GetUserExt(ctx context.Context, req *userinfodto.GetUserExtReq) (*userinfod
 		ShortVideoTotalIncome: shortVideoTotalIncome,
 		ShortVideoLikeCount:   shortVideoLikeCount,
 		ShareCode:             info.ShareCode,
+		RiskTriggered:         apppkg.ViewerTriggeredRisk(ctx, authUserId),
 	}, nil
 }
 

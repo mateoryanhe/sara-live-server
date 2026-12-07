@@ -65,6 +65,7 @@ APIS = [
     ("/liveRoom/roomList", "yes", "(&controller.LiveRoomAppController{}).RoomList", "直播间列表", "studio", "browseBooths"),
     ("/liveRoom/batchAnchorStatus", "yes", "(&controller.LiveRoomAppController{}).BatchAnchorStatus", "批量查询主播状态", "studio", "fetchHostStates"),
     ("/liveRoom/oneToOneRoomList", "yes", "(&controller.LiveRoomAppController{}).OneToOneRoomList", "1v1房间列表", "studio", "browseDirectBooths"),
+    ("/liveRoom/followedOneToOneRoomList", "yes", "(&controller.LiveRoomAppController{}).FollowedOneToOneRoomList", "我关注的主播1v1房间列表", "studio", "browseFollowedDirectBooths"),
     ("/liveRoom/mergedRoomList", "yes", "(&controller.LiveRoomAppController{}).MergedRoomList", "合并直播间与1v1列表", "studio", "browseMergedBooths"),
     ("/liveRoom/serverOnlineNormalUserList", "yes", "(&controller.LiveRoomAppController{}).ServerOnlineNormalUserList", "服务器在线普通用户", "studio", "browseOnlineNormals"),
     ("/liveRoom/nearbyRoomList", "yes", "(&controller.LiveRoomAppController{}).NearbyRoomList", "相邻直播间", "studio", "browseNearbyBooths"),

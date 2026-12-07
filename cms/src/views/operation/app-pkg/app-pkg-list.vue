@@ -24,6 +24,13 @@
         <el-table v-loading="loading" :data="tableData" style="width: 100%">
           <el-table-column label="ID" prop="id" width="100"/>
           <el-table-column :label="t('pages.appPkgList.packageName')" min-width="220" prop="packageName" show-overflow-tooltip/>
+          <el-table-column :label="t('pages.appPkgList.riskCheckStatus')" prop="riskCheckEnabled" width="110">
+            <template #default="{ row }">
+              <el-tag :type="row.riskCheckEnabled ? 'success' : 'info'" size="small">
+                {{ row.riskCheckEnabled ? t('common.enabled') : t('common.disabled') }}
+              </el-tag>
+            </template>
+          </el-table-column>
           <el-table-column :label="t('pages.appPkgList.attributionEnabled')" prop="attributionEnabled" width="110">
             <template #default="{ row }">
               <el-tag :type="row.attributionEnabled ? 'success' : 'info'" size="small">
@@ -51,6 +58,7 @@
                     <el-dropdown-item command="privacy">{{ t('pages.appPkgList.privacyPolicy') }}</el-dropdown-item>
                     <el-dropdown-item command="appEntry">{{ t('pages.liveConfig.tabStartLive') }}</el-dropdown-item>
                     <el-dropdown-item command="officialSite">{{ t('menu.OfficialSiteDeployManagement') }}</el-dropdown-item>
+                    <el-dropdown-item command="riskCountries">{{ t('pages.appPkgList.riskCountries') }}</el-dropdown-item>
                     <el-dropdown-item command="delete">{{ t('common.delete') }}</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -77,6 +85,9 @@
       <el-form ref="formRef" :model="currentRow" :rules="formRules" label-width="100px">
         <el-form-item :label="t('pages.appPkgList.packageName')" prop="packageName">
           <el-input v-model="currentRow.packageName" :placeholder="t('pages.appPkgList.packageNamePlaceholder')"/>
+        </el-form-item>
+        <el-form-item :label="t('pages.appPkgList.riskCheckEnabled')">
+          <el-switch v-model="currentRow.riskCheckEnabled" :before-change="confirmEnableRiskCheck"/>
         </el-form-item>
         <el-form-item :label="t('common.remark')" prop="remark">
           <el-input v-model="currentRow.remark" :rows="3" :placeholder="t('pages.appPkgList.remarkOptional')" type="textarea"/>
@@ -107,6 +118,7 @@ interface AppPkgForm {
   id: string
   packageName: string
   remark: string
+  riskCheckEnabled: boolean
 }
 
 const {t} = useI18n()
@@ -127,6 +139,7 @@ const defaultForm = (): AppPkgForm => ({
   id: '',
   packageName: '',
   remark: '',
+  riskCheckEnabled: false,
 })
 const currentRow = ref<AppPkgForm>(defaultForm())
 const formRef = ref<FormInstance>()
@@ -176,6 +189,29 @@ const resetSearch = () => {
   handleSearch()
 }
 
+const confirmEnableRiskCheck = async () => {
+  if (currentRow.value.riskCheckEnabled) {
+    return true
+  }
+  const name = currentRow.value.packageName.trim()
+  try {
+    await ElMessageBox.confirm(
+      name
+        ? t('pages.appPkgList.riskCheckEnableConfirm', {name})
+        : t('pages.appPkgList.riskCheckEnableConfirmPlain'),
+      t('pages.appPkgList.promptTitle'),
+      {
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('common.cancel'),
+        type: 'warning',
+      },
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
 const handleAdd = () => {
   dialogTitle.value = t('pages.appPkgList.addAppPkg')
   currentRow.value = defaultForm()
@@ -215,6 +251,13 @@ const handleRowCommand = (row: AppPkg, command: string) => {
     })
     return
   }
+  if (command === 'riskCountries') {
+    void router.push({
+      path: '/config/app-pkg-risk-countries',
+      query: {packageName: row.packageName},
+    })
+    return
+  }
   if (command === 'delete') {
     void handleDelete(row)
   }
@@ -226,6 +269,7 @@ const handleEdit = (row: AppPkg) => {
     id: row.id,
     packageName: row.packageName,
     remark: row.remark || '',
+    riskCheckEnabled: !!row.riskCheckEnabled,
   }
   dialogVisible.value = true
 }
@@ -242,6 +286,7 @@ const handleSave = async () => {
       const payload = {
         packageName: currentRow.value.packageName.trim(),
         remark: currentRow.value.remark.trim(),
+        riskCheckEnabled: currentRow.value.riskCheckEnabled,
       }
       if (currentRow.value.id) {
         await appPkgApi.updateAppPkg({
