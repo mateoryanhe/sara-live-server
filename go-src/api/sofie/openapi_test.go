@@ -110,3 +110,19 @@ func TestRewriteOpenAPIRefsRenamesGameCode(t *testing.T) {
 		t.Fatalf("pruned schemas still contain game wording: %s", text)
 	}
 }
+
+func TestCallScreenshotOpenAPIRouteMapped(t *testing.T) {
+	var sofieHit, oldHit bool
+	for _, route := range openAPIDocRoutes {
+		if route.OldPath != "/call/saveCallScreenshot" {
+			continue
+		}
+		oldHit = true
+		if route.NewPath == "/sofie/session/saveDirectShot" && route.OldMethod == "post" {
+			sofieHit = true
+		}
+	}
+	if !oldHit || !sofieHit {
+		t.Fatal("sofie openapi map missing saveCallScreenshot")
+	}
+}

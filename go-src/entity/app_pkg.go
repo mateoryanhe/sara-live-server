@@ -19,7 +19,6 @@ type AppPkg struct {
 	AppsFlyerDevKey     string `gorm:"size:128;default:'';comment:AppsFlyer Dev Key" json:"appsFlyerDevKey"`
 	AppsFlyerAppId      string `gorm:"size:128;default:'';comment:AppsFlyer App ID(iOS)" json:"appsFlyerAppId"`
 	RiskCheckEnabled    bool   `gorm:"default:0;comment:是否启用风险检查" json:"riskCheckEnabled"`
-	RiskCountryCodes    string `gorm:"size:1024;default:'';comment:解封国家代码,逗号分隔,随包配置进内存" json:"riskCountryCodes"`
 }
 
 func initAppPkg() {

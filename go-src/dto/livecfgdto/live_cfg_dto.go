@@ -11,6 +11,7 @@ type LiveCfgItem struct {
 	PaidDanmakuPrice                float64 `json:"paidDanmakuPrice"`
 	VideoCallTicketEnabled          bool    `json:"videoCallTicketEnabled"`
 	AudienceListRefreshSeconds      uint32  `json:"audienceListRefreshSeconds"`
+	CallScreenshotIntervalSeconds   uint32  `json:"callScreenshotIntervalSeconds" dc:"1v1通话截屏间隔(秒),默认40"`
 	OneToOneDailyFreeSeconds        uint32  `json:"oneToOneDailyFreeSeconds" dc:"1v1观众对单主播每日免费通话秒数(0=关闭)"`
 	LiveRoomCallMinTotalRechargeUsd float64 `json:"liveRoomCallMinTotalRechargeUsd" dc:"历史配置项(当前不控制allowCallIcon)"`
 	ShowcaseLiveRoomEnabled         bool    `json:"showcaseLiveRoomEnabled" dc:"App是否展示秀场直播间入口(category=1)"`
@@ -37,6 +38,7 @@ type SaveLiveCfgReq struct {
 	PaidDanmakuPrice                float64 `json:"paidDanmakuPrice" v:"required|min:0#付费弹幕价格不能为空|付费弹幕价格不能小于0"`
 	VideoCallTicketEnabled          *bool   `json:"videoCallTicketEnabled" dc:"直播间视频通话接通是否扣门票;不传时保留原值,首次保存默认开启"`
 	AudienceListRefreshSeconds      uint32  `json:"audienceListRefreshSeconds" v:"required|min:1#在线观众列表刷新时间不能为空|在线观众列表刷新时间不能小于1秒" dc:"在线观众列表刷新间隔(秒),默认300"`
+	CallScreenshotIntervalSeconds   uint32  `json:"callScreenshotIntervalSeconds" dc:"1v1通话截屏间隔(秒),默认40;不传或0时保留原值,首次保存默认40"`
 	OneToOneDailyFreeSeconds        uint32  `json:"oneToOneDailyFreeSeconds" dc:"1v1观众对单主播每日免费通话秒数(0=关闭,默认30)"`
 	LiveRoomCallMinTotalRechargeUsd float64 `json:"liveRoomCallMinTotalRechargeUsd" v:"min:0#累计充值门槛不能小于0" dc:"保留字段(当前不控制allowCallIcon),默认10"`
 	ShowcaseLiveRoomEnabled         *bool   `json:"showcaseLiveRoomEnabled" dc:"App是否展示秀场入口;不传时保留原值,首次保存默认关闭"`

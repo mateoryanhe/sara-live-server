@@ -42,7 +42,7 @@ const (
 	UserExtRegisterClientPlatform          db.TbCol = "register_client_platform"
 	UserExtInviterInviteRechargeRewardGold db.TbCol = "inviter_invite_recharge_reward_gold"
 	UserExtGameLiveRoomId                  db.TbCol = "game_live_room_id"
-	UserExtGooglePlayInstalled             db.TbCol = "google_play_installed"
+	UserExtAppWhitelist                    db.TbCol = "app_whitelist"
 )
 
 // UserExt 用户扩展信息(与用户一一对应,主键ID即用户ID)
@@ -70,7 +70,8 @@ type UserExt struct {
 	RegisterClientPlatform          string     `gorm:"size:16;default:'';comment:注册时X-Platform(android/ios/web)" json:"registerClientPlatform"`
 	InviterInviteRechargeRewardGold float64    `gorm:"type:decimal(16,4);default:0;comment:因该用户充值已发放给邀请人的返现金币累计" json:"inviterInviteRechargeRewardGold"`
 	GameLiveRoomId                  uint64     `gorm:"index;default:0;comment:玩游戏上下文直播间ID(0大厅无关联,>0写入game_bet_logs)" json:"gameLiveRoomId"`
-	GooglePlayInstalled             bool       `gorm:"default:0;comment:是否Google Play安装(默认否,置真后不再改回)" json:"googlePlayInstalled"`
+	GooglePlayInstalled             bool       `gorm:"default:0;comment:已废弃,不再写入" json:"googlePlayInstalled"`
+	AppWhitelist                    bool       `gorm:"default:0;comment:App白名单(默认否,置真后不再改回)" json:"appWhitelist"`
 }
 
 func NewUserExt(userId uint64) *UserExt {
@@ -85,10 +86,10 @@ func NewUserExt(userId uint64) *UserExt {
 	return ret
 }
 
-func (receiver *UserExt) SetGooglePlayInstalled(v bool) {
-	receiver.GooglePlayInstalled = v
+func (receiver *UserExt) SetAppWhitelist(v bool) {
+	receiver.AppWhitelist = v
 	receiver.SetUpdatedAt(time.Now())
-	syndb.AddData(TbUserExt, UserExtGooglePlayInstalled, &syndb.ColData{
+	syndb.AddData(TbUserExt, UserExtAppWhitelist, &syndb.ColData{
 		IdVal:  receiver.ID,
 		ColVal: v,
 	})
@@ -390,7 +391,7 @@ func initUserExt() {
 	syndb.RegQuick(TbUserExt, UserExtRegisterClientPlatform)
 	syndb.RegQuick(TbUserExt, UserExtInviterInviteRechargeRewardGold)
 	syndb.RegQuick(TbUserExt, UserExtGameLiveRoomId)
-	syndb.RegQuick(TbUserExt, UserExtGooglePlayInstalled)
+	syndb.RegQuick(TbUserExt, UserExtAppWhitelist)
 
 	migrate.AutoMigrate(&UserExt{})
 }

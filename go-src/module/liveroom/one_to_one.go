@@ -67,7 +67,7 @@ func applyOneToOneRoomProfile(row *liveentity.OneToOneRoom, profile oneToOneRoom
 		row.SetTitle(profile.Title)
 	}
 	if isNew || profile.Cover != "" {
-		row.SetCover(profile.Cover)
+		row.SetCover(upload.NormalizeStoredImageName(profile.Cover))
 	}
 	if isNew || profile.TagId > 0 {
 		row.SetTagId(profile.TagId)

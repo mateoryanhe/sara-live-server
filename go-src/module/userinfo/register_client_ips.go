@@ -34,10 +34,10 @@ func ReportRegisterClientIps(ctx context.Context, req *userinfodto.ReportRegiste
 	if row == nil {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
-	markGooglePlayInstalledIfNeeded(userId, adInfo)
+	refreshOneToOneList := markAppWhitelistIfNeeded(userId, adInfo)
 	attr := userinfodao.GetUserRegisterUrlAttrRow(userId)
 	if attr == nil || strings.TrimSpace(attr.Type) == "" {
-		return &userinfodto.ReportRegisterClientIpsRes{Success: true}, nil
+		return &userinfodto.ReportRegisterClientIpsRes{Success: true, RefreshOneToOneList: refreshOneToOneList}, nil
 	}
 	snap := &attrreport.AfAttributionSnap{
 		WebViewUserAgent: strings.TrimSpace(httpserver.GetWebViewUserAgentFromContext(ctx)),
@@ -47,19 +47,22 @@ func ReportRegisterClientIps(ctx context.Context, req *userinfodto.ReportRegiste
 	xrpool.AddWithRecover(gctx.New(), func(_ context.Context) {
 		attrreport.TryPostCompleteRegistrationAsync(userId, snap)
 	})
-	return &userinfodto.ReportRegisterClientIpsRes{Success: true}, nil
+	return &userinfodto.ReportRegisterClientIpsRes{Success: true, RefreshOneToOneList: refreshOneToOneList}, nil
 }
 
-func markGooglePlayInstalledIfNeeded(userId uint64, adInfo string) {
-	if userId == 0 || !attrreport.IsGooglePlayInstallAdInfo(adInfo) {
-		return
+// markAppWhitelistIfNeeded 本次 adInfo 解析出 tjuserid= 且原先不是白名单时才标记。
+// 返回 true 表示这次新标上，前端应刷新 1v1 列表；已经是白名单则返回 false。
+func markAppWhitelistIfNeeded(userId uint64, adInfo string) bool {
+	if userId == 0 || !attrreport.AdInfoInstallReferrerIsTJUser(adInfo) {
+		return false
 	}
 	ext := userinfodao.GetUserExtByUserId(userId)
-	if ext == nil || ext.GooglePlayInstalled {
-		return
+	if ext == nil || ext.AppWhitelist {
+		return false
 	}
-	ext.SetGooglePlayInstalled(true)
+	ext.SetAppWhitelist(true)
 	userinfodao.PublishUserExt(ext)
+	return true
 }
 
 func requestClientIP(ctx context.Context) string {

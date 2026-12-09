@@ -18,6 +18,7 @@ type CMSVideoCallLogListReq struct {
 	PlatformAnchorId string   `json:"platformAnchorId" dc:"平台主播ID(可选,兼容旧参数)"`
 	GuildAnchorId    string   `json:"guildAnchorId" dc:"工会主播ID(可选,兼容旧参数)"`
 	ReceiverIds      []string `json:"receiverIds" dc:"接收者ID列表(可选,多选)"`
+	PartyId          string   `json:"partyId" dc:"通话任一方用户ID(可选,主播详情查1v1记录)"`
 	Source           uint8    `json:"source"     dc:"来源(0=全部,1=直播间,2=私信,3=1v1房间)"`
 	Status           uint8    `json:"status"     dc:"订单状态(0=全部,4=已结束,41=响铃中主动挂断,7=心跳超时,8=钻石不足等)"`
 	StartTime        int64    `json:"startTime"  dc:"呼叫开始时间起(秒, 0=不过滤)"`

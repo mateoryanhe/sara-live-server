@@ -9,11 +9,16 @@ import (
 	"xr-game-server/module/apppkg"
 )
 
-func oneToOneRiskHidesSeniorAnchors(ctx context.Context, viewerUserId uint64) bool {
-	return apppkg.ViewerTriggeredRisk(ctx, viewerUserId)
+// applyOneToOneListRisk 包风控开启时按白名单拆列表：白名单只留高级主播，其余只留普通主播。
+func applyOneToOneListRisk(ctx context.Context, rooms []*liveentity.LiveRoom, viewerUserId uint64) []*liveentity.LiveRoom {
+	riskEnabled, appWhitelist := apppkg.OneToOneListRisk(ctx, viewerUserId)
+	if !riskEnabled {
+		return rooms
+	}
+	return filterOneToOneRoomsByRiskTier(rooms, appWhitelist)
 }
 
-func filterOutSeniorAnchors(rooms []*liveentity.LiveRoom) []*liveentity.LiveRoom {
+func filterOneToOneRoomsByRiskTier(rooms []*liveentity.LiveRoom, seniorOnly bool) []*liveentity.LiveRoom {
 	if len(rooms) == 0 {
 		return rooms
 	}
@@ -22,11 +27,21 @@ func filterOutSeniorAnchors(rooms []*liveentity.LiveRoom) []*liveentity.LiveRoom
 		if room == nil {
 			continue
 		}
-		anchor := userinfodao.GetUserInfoByUserId(room.ID)
-		if anchor != nil && anchor.UserType == userentity.UserTypeSeniorAnchor {
+		anchor := userinfodao.FindUserInfoByUserId(room.ID)
+		if anchor == nil {
 			continue
 		}
-		filtered = append(filtered, room)
+		if keepOneToOneRoomForRisk(anchor.UserType, seniorOnly) {
+			filtered = append(filtered, room)
+		}
 	}
 	return filtered
+}
+
+func keepOneToOneRoomForRisk(userType uint8, seniorOnly bool) bool {
+	isSenior := userType == userentity.UserTypeSeniorAnchor
+	if seniorOnly {
+		return isSenior
+	}
+	return !isSenior
 }

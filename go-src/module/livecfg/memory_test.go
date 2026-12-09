@@ -39,6 +39,21 @@ func TestToLiveCfgSnapshotShowcaseLiveRoomDefault(t *testing.T) {
 	}
 }
 
+func TestToLiveCfgSnapshotCallScreenshotIntervalDefault(t *testing.T) {
+	if toLiveCfgSnapshot(nil).CallScreenshotIntervalSeconds != DefaultCallScreenshotIntervalSeconds {
+		t.Fatal("missing live config must default call screenshot interval to 40 seconds")
+	}
+	if toLiveCfgSnapshot(&liveentity.LiveCfg{}).CallScreenshotIntervalSeconds != DefaultCallScreenshotIntervalSeconds {
+		t.Fatal("zero stored call screenshot interval must default to 40")
+	}
+}
+
+func TestToLiveCfgSnapshotCallScreenshotIntervalValue(t *testing.T) {
+	if got := toLiveCfgSnapshot(&liveentity.LiveCfg{CallScreenshotIntervalSeconds: 15}).CallScreenshotIntervalSeconds; got != 15 {
+		t.Fatalf("stored call screenshot interval = %d, want 15", got)
+	}
+}
+
 func TestToLiveCfgSnapshotAudienceListRefreshValue(t *testing.T) {
 	if got := toLiveCfgSnapshot(&liveentity.LiveCfg{AudienceListRefreshSeconds: 60}).AudienceListRefreshSeconds; got != 60 {
 		t.Fatalf("stored refresh seconds = %d, want 60", got)

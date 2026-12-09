@@ -63,6 +63,11 @@ func (c *PushController) LiveRoomCallStarted(_ context.Context, _ *pushdto.LiveR
 	return nil, nil
 }
 
+// LiveRoomPrivateChat cmd=29 私密房文字消息
+func (c *PushController) LiveRoomPrivateChat(_ context.Context, _ *pushdto.LiveRoomPrivateChatPushReq) (*pushdto.LiveRoomPrivateChatPushResp, error) {
+	return nil, nil
+}
+
 // LiveRoomCallEnded cmd=28 直播间通话结束
 func (c *PushController) LiveRoomCallEnded(_ context.Context, _ *pushdto.LiveRoomCallEndedPushReq) (*pushdto.LiveRoomCallEndedPushResp, error) {
 	return nil, nil

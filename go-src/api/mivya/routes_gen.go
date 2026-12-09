@@ -166,6 +166,8 @@ func Init() {
 		{Path: "/ackInviteTimeout", Handler: jsonHandler((&controller.CallAppController{}).CallTimeout)},
 		{Path: "/pulse", Handler: jsonHandler((&controller.CallAppController{}).CallHeart)},
 		{Path: "/dropLine", Handler: jsonHandler((&controller.CallAppController{}).EndCall)},
+		{Path: "/storeDirectShot", Handler: controller.HandleSaveCallScreenshot},
+		{Path: "/pullShotPace", Handler: jsonHandler((&controller.CallAppController{}).GetCallScreenshotInterval)},
 	})
 	httpserver.RegAppRouteGroup("/mivya/snippet", []httpserver.AppRoute{
 		{Path: "/fileMedia", Handler: controller.HandleAppPublishShortVideo},
@@ -274,6 +276,7 @@ func Init() {
 		{Path: "/deliverPresent", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendGift)},
 		{Path: "/deliverPresentToHost", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendGiftToAnchor)},
 		{Path: "/deliverChat", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendChat)},
+		{Path: "/deliverPrivateChat", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendPrivateRoomChat)},
 		{Path: "/deliverPaidBullet", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendPaidDanmaku)},
 		{Path: "/muteViewer", Handler: jsonHandler((&controller.LiveRoomAppController{}).SetAudienceMute)},
 		{Path: "/unmuteViewer", Handler: jsonHandler((&controller.LiveRoomAppController{}).CancelAudienceMute)},

@@ -51,6 +51,16 @@ export const userRoutes: RouteRecordRaw = {
             },
         },
         {
+            path: 'anchor/call-screenshot',
+            name: 'AnchorCallScreenshot',
+            component: () => import('@/views/user/anchor/anchor-call-screenshot.vue'),
+            meta: {
+                title: '通话截屏',
+                hidden: true,
+                parentPermission: ['AnchorDetail'],
+            },
+        },
+        {
             path: 'anchor/anchor-detail',
             name: 'AnchorDetail',
             component: () => import('@/views/user/anchor/anchor-detail.vue'),

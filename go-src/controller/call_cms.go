@@ -19,3 +19,8 @@ func initCallCMSController() {
 func (c *CallCMSController) CMSVideoCallLogList(ctx context.Context, req *calldto.CMSVideoCallLogListReq) (res *httpserver.CMSQueryResp, err error) {
 	return call.GetCMSVideoCallLogList(ctx, req)
 }
+
+// CMSCallScreenshotList CMS按订单查询1v1截屏
+func (c *CallCMSController) CMSCallScreenshotList(ctx context.Context, req *calldto.CMSCallScreenshotListReq) (res *httpserver.CMSQueryResp, err error) {
+	return call.GetCMSCallScreenshotList(ctx, req)
+}

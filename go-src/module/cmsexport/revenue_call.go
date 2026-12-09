@@ -33,13 +33,13 @@ func exportLiveRevenueLogCSV(ctx context.Context, cmsUserId uint64, payload json
 		total, rows := liveroomdao.RevenueLogCMSList(&liveroomdao.RevenueLogCMSListFilter{
 			ReceiverIds:  receiverIds,
 			Visibility:   scope,
-			LiveRecordId:  parseUint64Filter(req.LiveRecordId),
-			Keyword:       req.Keyword,
-			RevenueType:   req.RevenueType,
-			StartTime:     req.StartTime,
-			EndTime:       req.EndTime,
-			PageIndex:     pageIndex,
-			PageSize:      pageSize,
+			LiveRecordId: parseUint64Filter(req.LiveRecordId),
+			Keyword:      req.Keyword,
+			RevenueType:  req.RevenueType,
+			StartTime:    req.StartTime,
+			EndTime:      req.EndTime,
+			PageIndex:    pageIndex,
+			PageSize:     pageSize,
 		})
 		nicknameMap := userinfodao.GetNicknameMapByUserIds(collectRevenueLogUserIds(rows))
 		csvRows := make([][]string, 0, len(rows))
@@ -65,18 +65,19 @@ func exportVideoCallLogCSV(ctx context.Context, cmsUserId uint64, payload json.R
 	return streamCSVExport(ctx, req.Headers, defaultExportPageSize, func(pageIndex, pageSize int) (int, [][]string) {
 		receiverIds := liveroomdao.ParseRevenueLogReceiverIds(req.ReceiverId, req.PlatformAnchorId, req.GuildAnchorId, req.ReceiverIds)
 		total, rows := calldao.CallOrderCMSList(&calldao.CallOrderCMSListFilter{
-			CallerId:     parseUint64Filter(req.CallerId),
-			ReceiverIds:  receiverIds,
-			Visibility:   scope,
-			Keyword:       req.Keyword,
-			CostFilter:    req.CostFilter,
-			Source:        req.Source,
-			Status:        req.Status,
-			CallType:      callentity.CallOrderTypeVideo,
-			StartTime:     req.StartTime,
-			EndTime:       req.EndTime,
-			PageIndex:     pageIndex,
-			PageSize:      pageSize,
+			CallerId:    parseUint64Filter(req.CallerId),
+			ReceiverIds: receiverIds,
+			Visibility:  scope,
+			Keyword:     req.Keyword,
+			CostFilter:  req.CostFilter,
+			Source:      req.Source,
+			Status:      req.Status,
+			CallType:    callentity.CallOrderTypeVideo,
+			PartyId:     parseUint64Filter(req.PartyId),
+			StartTime:   req.StartTime,
+			EndTime:     req.EndTime,
+			PageIndex:   pageIndex,
+			PageSize:    pageSize,
 		})
 		nicknameMap := userinfodao.GetNicknameMapByUserIds(collectCallOrderUserIds(rows))
 		csvRows := make([][]string, 0, len(rows))

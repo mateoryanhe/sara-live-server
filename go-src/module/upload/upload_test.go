@@ -132,6 +132,17 @@ func TestIPv4ResourceDomainKeepsLocalAvatarPathAccessible(t *testing.T) {
 	if got := GetUrlByName("2.png"); got != "http://192.167.2.99/iimage/2.png" {
 		t.Fatalf("avatar URL = %q", got)
 	}
+	full := "http://192.167.2.99/iimage/images/a.png"
+	if got := NormalizeStoredImageName(full); got != "images/a.png" {
+		t.Fatalf("normalize full url = %q", got)
+	}
+	doubled := "http://192.167.2.99/iimage/http://192.167.2.99/iimage/images/a.png"
+	if got := GetUrlByName(doubled); got != "http://192.167.2.99/iimage/images/a.png" {
+		t.Fatalf("doubled cover URL = %q", got)
+	}
+	if got := NormalizeStoredImageName("images/a.png"); got != "images/a.png" {
+		t.Fatalf("relative cover = %q", got)
+	}
 	mappedRoot, rel, ok := cfg.MatchStaticPath("/iimage/2.png")
 	if !ok {
 		t.Fatal("IPv4 avatar URL path was not registered")

@@ -59,15 +59,16 @@ type UserWalletDetailItem struct {
 
 // UserExtDetailItem 用户扩展信息(user_exts)
 type UserExtDetailItem struct {
-	CanRank            bool       `json:"canRank"`
-	PrettyId           uint64     `json:"prettyId,string"`
-	PackageName        string     `json:"packageName"`
-	AppVersion         string     `json:"appVersion"`
-	FollowCount        uint64     `json:"followCount"`
-	FollowerCount      uint64     `json:"followerCount"`
-	CancelCode         string     `json:"cancelCode"`
-	CancelCodeExpireAt *time.Time `json:"cancelCodeExpireAt"`
+	CanRank                   bool       `json:"canRank"`
+	PrettyId                  uint64     `json:"prettyId,string"`
+	PackageName               string     `json:"packageName"`
+	AppVersion                string     `json:"appVersion"`
+	FollowCount               uint64     `json:"followCount"`
+	FollowerCount             uint64     `json:"followerCount"`
+	CancelCode                string     `json:"cancelCode"`
+	CancelCodeExpireAt        *time.Time `json:"cancelCodeExpireAt"`
 	RechargeWhitelist         bool       `json:"rechargeWhitelist"`
+	AppWhitelist              bool       `json:"appWhitelist"`
 	ShortVideoUnsettledIncome float64    `json:"shortVideoUnsettledIncome"`
 	Email                     string     `json:"email" dc:"绑定邮箱(user_exts.email)"`
 	ApkPromotionChannel       string     `json:"apkPromotionChannel" dc:"APK推广渠道编码(空为无)"`
@@ -107,17 +108,17 @@ type UserAppsFlyerAttributionReportItem struct {
 
 // UserRegisterUrlAttrDetailItem CMS 用户详情：注册 URL 归因(user_register_url_attrs, accept 上报用)
 type UserRegisterUrlAttrDetailItem struct {
-	Type           string     `json:"type" dc:"pwa/h5/apk"`
-	Ch             string     `json:"ch" dc:"渠道编号"`
-	TjUserId       string     `json:"tjuserid" dc:"推广用户ID"`
-	AcceptLanguage string     `json:"acceptLanguage" dc:"注册时X-Language/Accept-Language"`
-	AcceptReported     bool       `json:"acceptReported" dc:"CompleteRegistration 是否已上报 accept"`
-	ClientIpv4         string     `json:"clientIpv4" dc:"前端上报 client_ipv4"`
-	ClientIpv6         string     `json:"clientIpv6" dc:"前端上报 client_ipv6"`
-	ClientIpsReported  bool       `json:"clientIpsReported" dc:"是否已上报客户端 IP"`
-	AdInfo             string     `json:"adInfo" dc:"前端上报广告信息"`
-	CreatedAt          *time.Time `json:"createdAt"`
-	UpdatedAt      *time.Time `json:"updatedAt"`
+	Type              string     `json:"type" dc:"pwa/h5/apk"`
+	Ch                string     `json:"ch" dc:"渠道编号"`
+	TjUserId          string     `json:"tjuserid" dc:"推广用户ID"`
+	AcceptLanguage    string     `json:"acceptLanguage" dc:"注册时X-Language/Accept-Language"`
+	AcceptReported    bool       `json:"acceptReported" dc:"CompleteRegistration 是否已上报 accept"`
+	ClientIpv4        string     `json:"clientIpv4" dc:"前端上报 client_ipv4"`
+	ClientIpv6        string     `json:"clientIpv6" dc:"前端上报 client_ipv6"`
+	ClientIpsReported bool       `json:"clientIpsReported" dc:"是否已上报客户端 IP"`
+	AdInfo            string     `json:"adInfo" dc:"前端上报广告信息"`
+	CreatedAt         *time.Time `json:"createdAt"`
+	UpdatedAt         *time.Time `json:"updatedAt"`
 }
 
 // UserCumulativeStatDetailItem 累计统计(user_cumulative_stats)
@@ -169,15 +170,15 @@ type UserWithdrawPayoutDetailItem struct {
 
 // GetUserDetailRes CMS用户详情
 type GetUserDetailRes struct {
-	Account        *UserAccountDetailItem        `json:"account"`
-	Profile        *UserProfileDetailItem        `json:"profile"`
-	Wallet         *UserWalletDetailItem         `json:"wallet"`
-	UserExt        *UserExtDetailItem            `json:"userExt"`
-	CumulativeStat   *UserCumulativeStatDetailItem   `json:"cumulativeStat"`
-	LoginDevice      *UserLoginDeviceDetailItem      `json:"loginDevice"`
-	ChannelPayProfile *UserChannelPayProfileDetailItem `json:"channelPayProfile"`
-	WithdrawPayout        *UserWithdrawPayoutDetailItem        `json:"withdrawPayout"`
-	PromotionAttribution         *UserPromotionAttributionDetailItem    `json:"promotionAttribution"`
-	RegisterUrlAttr              *UserRegisterUrlAttrDetailItem         `json:"registerUrlAttr"`
-	AppsFlyerAttributionReports  []UserAppsFlyerAttributionReportItem   `json:"appsFlyerAttributionReports"`
+	Account                     *UserAccountDetailItem               `json:"account"`
+	Profile                     *UserProfileDetailItem               `json:"profile"`
+	Wallet                      *UserWalletDetailItem                `json:"wallet"`
+	UserExt                     *UserExtDetailItem                   `json:"userExt"`
+	CumulativeStat              *UserCumulativeStatDetailItem        `json:"cumulativeStat"`
+	LoginDevice                 *UserLoginDeviceDetailItem           `json:"loginDevice"`
+	ChannelPayProfile           *UserChannelPayProfileDetailItem     `json:"channelPayProfile"`
+	WithdrawPayout              *UserWithdrawPayoutDetailItem        `json:"withdrawPayout"`
+	PromotionAttribution        *UserPromotionAttributionDetailItem  `json:"promotionAttribution"`
+	RegisterUrlAttr             *UserRegisterUrlAttrDetailItem       `json:"registerUrlAttr"`
+	AppsFlyerAttributionReports []UserAppsFlyerAttributionReportItem `json:"appsFlyerAttributionReports"`
 }

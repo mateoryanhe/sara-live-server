@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	DayPattern   = "0 0 0 * * *"
-	WeekPattern  = "0 0 0 * * 1"
-	MonthPattern = "0 0 0 1 * *"
+	DayPattern       = "0 0 0 * * *"
+	WeekPattern      = "0 0 0 * * 1"
+	WeekTue0Pattern = "0 0 0 * * 2"
+	MonthPattern     = "0 0 0 1 * *"
 )
 
 func initDay() {
@@ -47,6 +48,19 @@ func initWeek() {
 		g.Log().Infof(ctx, "执行每周一0点任务完毕")
 		newNext, _ := GetNextTime(WeekPattern)
 		g.Log().Infof(gctx.New(), "week执行下次任务时间:%v", newNext)
+	})
+}
+
+// initWeekTue0 每周二 0 点。与周一 0 点任务使用同一服务器时区。
+func initWeekTue0() {
+	next, _ := GetNextTime(WeekTue0Pattern)
+	g.Log().Infof(gctx.New(), "weekTue0执行下次任务时间:%v", next)
+	_, _ = AddSingleton(gctx.New(), WeekTue0Pattern, func(ctx context.Context) {
+		g.Log().Infof(ctx, "开始执行每周二0点任务")
+		event.Pub(gameevent.WeekTue0Event, gameevent.NewWeekTue0EventData())
+		g.Log().Infof(ctx, "执行每周二0点任务完毕")
+		newNext, _ := GetNextTime(WeekTue0Pattern)
+		g.Log().Infof(gctx.New(), "weekTue0执行下次任务时间:%v", newNext)
 	})
 }
 

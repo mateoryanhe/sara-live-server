@@ -6,12 +6,12 @@ import (
 
 	"xr-game-server/constants/country"
 	"xr-game-server/dao/accountdao"
-	"xr-game-server/dao/userattributionreportdao"
 	"xr-game-server/dao/apkpromotionchanneldao"
 	"xr-game-server/dao/channelpaydao"
-	"xr-game-server/dao/promotionchannelurldao"
 	"xr-game-server/dao/guilddao"
 	"xr-game-server/dao/liveroomdao"
+	"xr-game-server/dao/promotionchannelurldao"
+	"xr-game-server/dao/userattributionreportdao"
 	"xr-game-server/dao/userinfodao"
 	"xr-game-server/dao/userlogindevicedao"
 	"xr-game-server/dao/userloginlocationdao"
@@ -34,17 +34,17 @@ func QueryUserDetail(_ context.Context, req *accountdto.GetUserDetailReq) (*acco
 	userInfo := userinfodao.GetUserInfoFromDB(req.UserId)
 	userExt := userinfodao.GetUserExtFromDB(req.UserId)
 	return &accountdto.GetUserDetailRes{
-		Account:        toUserAccountDetailItem(account, userloginlocationdao.GetByUserId(req.UserId)),
-		Profile:        toUserProfileDetailItem(userInfo, req.UserId),
-		Wallet:         toUserWalletDetailItem(userInfo),
-		UserExt:        toUserExtDetailItem(userExt),
-		PromotionAttribution: toUserPromotionAttributionDetailItem(userExt),
+		Account:                     toUserAccountDetailItem(account, userloginlocationdao.GetByUserId(req.UserId)),
+		Profile:                     toUserProfileDetailItem(userInfo, req.UserId),
+		Wallet:                      toUserWalletDetailItem(userInfo),
+		UserExt:                     toUserExtDetailItem(userExt),
+		PromotionAttribution:        toUserPromotionAttributionDetailItem(userExt),
 		RegisterUrlAttr:             toUserRegisterUrlAttrDetailItem(userinfodao.FindUserRegisterUrlAttrByUserId(req.UserId)),
 		AppsFlyerAttributionReports: toUserAppsFlyerAttributionReportItems(userattributionreportdao.ListByUserId(req.UserId)),
-		CumulativeStat: toUserCumulativeStatDetailItem(userinfodao.GetUserCumulativeStatFromDB(req.UserId)),
-		LoginDevice:       toUserLoginDeviceDetailItem(userlogindevicedao.GetUserLoginDeviceFromDB(req.UserId)),
-		ChannelPayProfile: toUserChannelPayProfileDetailItem(channelpaydao.GetExisting(req.UserId)),
-		WithdrawPayout:    toUserWithdrawPayoutDetailItem(userwithdrawdao.GetUserPayoutInfo(req.UserId)),
+		CumulativeStat:              toUserCumulativeStatDetailItem(userinfodao.GetUserCumulativeStatFromDB(req.UserId)),
+		LoginDevice:                 toUserLoginDeviceDetailItem(userlogindevicedao.GetUserLoginDeviceFromDB(req.UserId)),
+		ChannelPayProfile:           toUserChannelPayProfileDetailItem(channelpaydao.GetExisting(req.UserId)),
+		WithdrawPayout:              toUserWithdrawPayoutDetailItem(userwithdrawdao.GetUserPayoutInfo(req.UserId)),
 	}, nil
 }
 
@@ -56,10 +56,10 @@ func toUserRegisterUrlAttrDetailItem(row *userentity.UserRegisterUrlAttr) *accou
 		return nil
 	}
 	item := &accountdto.UserRegisterUrlAttrDetailItem{
-		Type:           strings.TrimSpace(row.Type),
-		Ch:             strings.TrimSpace(row.Ch),
-		TjUserId:       strings.TrimSpace(row.TjUserId),
-		AcceptLanguage: strings.TrimSpace(row.AcceptLanguage),
+		Type:              strings.TrimSpace(row.Type),
+		Ch:                strings.TrimSpace(row.Ch),
+		TjUserId:          strings.TrimSpace(row.TjUserId),
+		AcceptLanguage:    strings.TrimSpace(row.AcceptLanguage),
 		AcceptReported:    row.AcceptReported,
 		ClientIpv4:        strings.TrimSpace(row.ClientIPv4),
 		ClientIpv6:        strings.TrimSpace(row.ClientIPv6),
@@ -219,6 +219,7 @@ func toUserExtDetailItem(ext *userentity.UserExt) *accountdto.UserExtDetailItem 
 		CancelCode:                ext.CancelCode,
 		CancelCodeExpireAt:        ext.CancelCodeExpireAt,
 		RechargeWhitelist:         ext.RechargeWhitelist,
+		AppWhitelist:              ext.AppWhitelist,
 		ShortVideoUnsettledIncome: ext.ShortVideoUnsettledIncome,
 		Email:                     ext.Email,
 		ApkPromotionChannel:       strings.TrimSpace(ext.ApkPromotionChannel),

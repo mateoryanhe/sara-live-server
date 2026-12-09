@@ -8,6 +8,7 @@ const (
 	openAPISchemaShortVideoDTO  = "xr-game-server.dto.shortvideodto."
 	openAPISchemaAnchorPhotoDTO = "xr-game-server.dto.anchorphotodto."
 	openAPISchemaAnchorVideoDTO = "xr-game-server.dto.anchorvideodto."
+	openAPISchemaCallDTO        = "xr-game-server.dto.calldto."
 )
 
 // MergeOpenApiRawHandlerRoutes 向 OpenAPI 文档补全裸 Handler 路由及对应 components.schemas.
@@ -23,6 +24,7 @@ func MergeOpenApiRawHandlerRoutes(doc map[string]any) error {
 	schemas := ensureOpenAPIComponentSchemas(doc)
 	mergeCreateLiveRoomOpenAPI(paths, schemas)
 	mergeUploadAvatarOpenAPI(paths, schemas)
+	mergeSaveCallScreenshotOpenAPI(paths, schemas)
 	mergeUploadOneToOneCoverOpenAPI(paths, schemas)
 	mergeUploadAnchorPhotoOpenAPI(paths, schemas)
 	mergeUploadAnchorVideoOpenAPI(paths, schemas)
@@ -102,6 +104,36 @@ func mergeUploadAvatarOpenAPI(paths, schemas map[string]any) {
 			"上传用户头像",
 			[]string{"用户基础信息"},
 			"服务端 MultipartReader 流式解析; form 字段名须为 file.",
+			reqName,
+			resName,
+		),
+	}
+}
+
+func mergeSaveCallScreenshotOpenAPI(paths, schemas map[string]any) {
+	reqName := openAPISchemaCallDTO + "SaveCallScreenshotReq"
+	resName := openAPISchemaCallDTO + "SaveCallScreenshotRes"
+	schemas[reqName] = map[string]any{
+		"type":     "object",
+		"required": []any{"orderId", "file"},
+		"properties": map[string]any{
+			"orderId": openAPIStringProp("通话订单ID"),
+			"file":    openAPIBinaryProp("截屏图片文件"),
+		},
+	}
+	schemas[resName] = map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"success":  map[string]any{"type": "boolean", "description": "校验通过并已交给协程池"},
+			"orderId":  openAPIStringProp("通话订单ID"),
+			"imageUrl": openAPIStringProp("即将写入的本周目录截屏地址"),
+		},
+	}
+	paths["/call/saveCallScreenshot"] = map[string]any{
+		"post": openAPIMultipartPostOp(
+			"存储1v1通话截屏",
+			[]string{"通话"},
+			"multipart 字段 orderId 与 file。校验通过后把写云桶和入库丢进协程池，接口立即返回。",
 			reqName,
 			resName,
 		),

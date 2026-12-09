@@ -49,6 +49,7 @@ type UserInfoDto struct {
 	AppVersion        string     `json:"appVersion"`
 	CanRank           bool       `json:"canRank"`
 	RechargeWhitelist bool       `json:"rechargeWhitelist"`
+	AppWhitelist      bool       `json:"appWhitelist"`
 }
 
 type SetAnchorReq struct {
@@ -123,6 +124,15 @@ type SetRechargeWhitelistReq struct {
 }
 
 type SetRechargeWhitelistRes struct {
+	Success bool `json:"success"`
+}
+
+type SetAppWhitelistReq struct {
+	g.Meta    `path:"/setAppWhitelist" method:"post" summary:"标记App白名单" tags:"账号"`
+	AccountId uint64 `json:"accountId" v:"required#用户ID不能为空" dc:"用户ID"`
+}
+
+type SetAppWhitelistRes struct {
 	Success bool `json:"success"`
 }
 

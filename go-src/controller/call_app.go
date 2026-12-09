@@ -12,6 +12,7 @@ const CallAppUrl = "/call"
 type CallAppController struct{}
 
 func initCallAppController() {
+	httpserver.RegAPIHandler(CallAppUrl, "/saveCallScreenshot", handleSaveCallScreenshot)
 	httpserver.RegAPI(CallAppUrl, &CallAppController{})
 }
 
@@ -68,4 +69,9 @@ func (c *CallAppController) EndCall(ctx context.Context, req *calldto.EndCallReq
 // RepushIncomingCall 重推进行中的来电(恢复通话流程)
 func (c *CallAppController) RepushIncomingCall(ctx context.Context, req *calldto.RepushIncomingCallReq) (*calldto.RepushIncomingCallRes, error) {
 	return call.RepushIncomingCall(ctx, req)
+}
+
+// GetCallScreenshotInterval 查询 1v1 截屏频率，只读内存。
+func (c *CallAppController) GetCallScreenshotInterval(ctx context.Context, req *calldto.GetCallScreenshotIntervalReq) (*calldto.GetCallScreenshotIntervalRes, error) {
+	return call.GetCallScreenshotInterval(ctx, req)
 }

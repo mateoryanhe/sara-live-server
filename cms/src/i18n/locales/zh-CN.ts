@@ -23,6 +23,7 @@ const menu = {
   AnchorListManagement: '主播列表',
   GuildAnchorListManagement: '主播列表（工会）',
   AnchorDetail: '主播详情',
+  AnchorCallScreenshot: '通话截屏',
   LiveRoomRecycleBinManagement: '主播间回收站',
   OneToOneRoomManagement: '1v1房间',
   BotAnchorManagement: '机器人主播',

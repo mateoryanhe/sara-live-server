@@ -562,7 +562,7 @@ func GetOneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomLi
 	return res, nil
 }
 
-// GetFollowedOneToOneRoomList App 分页查询当前用户关注主播的上架1v1房间。过滤、风控和排序与1v1列表相同。
+// GetFollowedOneToOneRoomList App 分页查询当前用户关注主播的上架1v1房间。过滤、风控和排序与1v1列表相同。风控开启时白名单只看高级主播，其余只看普通主播。
 func GetFollowedOneToOneRoomList(ctx context.Context, req *liveroomdto.GetFollowedOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
 	if req == nil {
 		req = &liveroomdto.GetFollowedOneToOneRoomListReq{}
@@ -589,9 +589,7 @@ func listOneToOneRooms(ctx context.Context, page, pageSize, statusFilter int, ke
 		filtered = filterRoomsByFollowing(filtered, userID)
 	}
 	filtered = filterRoomsBySeniorAnchor(filtered, userID)
-	if oneToOneRiskHidesSeniorAnchors(ctx, userID) {
-		filtered = filterOutSeniorAnchors(filtered)
-	}
+	filtered = applyOneToOneListRisk(ctx, filtered, userID)
 	filtered = filterRoomsByBlocked(filtered, userID)
 	filtered, onlineByRoomID := selectOneToOneRooms(filtered, statusFilter)
 	total := len(filtered)

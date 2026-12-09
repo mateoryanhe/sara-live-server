@@ -191,6 +191,8 @@ func Init() {
 		{Path: "/markInviteTimeout", Handler: jsonHandler((&controller.CallAppController{}).CallTimeout)},
 		{Path: "/keepAlive", Handler: jsonHandler((&controller.CallAppController{}).CallHeart)},
 		{Path: "/hangUp", Handler: jsonHandler((&controller.CallAppController{}).EndCall)},
+		{Path: "/saveDirectShot", Handler: controller.HandleSaveCallScreenshot},
+		{Path: "/fetchShotPace", Handler: jsonHandler((&controller.CallAppController{}).GetCallScreenshotInterval)},
 	})
 	httpserver.RegAppRouteGroup("/sofie/social", []httpserver.AppRoute{
 		{Path: "/addHost", Handler: jsonHandler((&controller.LiveFollowAppController{}).Follow)},
@@ -264,6 +266,7 @@ func Init() {
 		{Path: "/postPresent", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendGift)},
 		{Path: "/postPresentToHost", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendGiftToAnchor)},
 		{Path: "/postChat", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendChat)},
+		{Path: "/postPrivateChat", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendPrivateRoomChat)},
 		{Path: "/postPaidBullet", Handler: jsonHandler((&controller.LiveRoomAppController{}).SendPaidDanmaku)},
 		{Path: "/silenceViewer", Handler: jsonHandler((&controller.LiveRoomAppController{}).SetAudienceMute)},
 		{Path: "/unsilenceViewer", Handler: jsonHandler((&controller.LiveRoomAppController{}).CancelAudienceMute)},

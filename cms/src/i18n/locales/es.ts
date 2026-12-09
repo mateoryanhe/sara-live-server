@@ -24,6 +24,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   AnchorListManagement: 'Anfitriones',
   GuildAnchorListManagement: 'Anfitriones (alcance gremio)',
   AnchorDetail: 'Detalle de anfitrión',
+  AnchorCallScreenshot: 'Capturas de la llamada',
   LiveRoomRecycleBinManagement: 'Papelera de salas',
   BotAnchorManagement: 'Anfitriones bot',
   CoinMerchantManagement: 'Lista de distribuidores',

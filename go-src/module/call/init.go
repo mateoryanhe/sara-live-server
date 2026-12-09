@@ -5,4 +5,5 @@ func Init() {
 	initCallOrderWatch()
 	initLiveRoomCallJoinNotify()
 	initCallBillingLogFlush()
+	initCallScreenshotCleanup()
 }

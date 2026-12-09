@@ -4,4 +4,5 @@ package entity
 func Init() {
 	initCallOrder()
 	initCallUser()
+	initCallScreenshot()
 }

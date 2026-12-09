@@ -73,6 +73,7 @@ func SaveLiveCfg(_ context.Context, req *livecfgdto.SaveLiveCfgReq) (*livecfgdto
 		OneToOneLiveRoomEnabled:         oneToOneLiveRoomEnabled,
 		PersonalAnchorAlbumEnabled:      personalAnchorAlbumEnabled,
 		AudienceListRefreshSeconds:      NormalizeAudienceListRefreshSeconds(req.AudienceListRefreshSeconds),
+		CallScreenshotIntervalSeconds:   callScreenshotIntervalForSave(existing, req.CallScreenshotIntervalSeconds),
 		OneToOneDailyFreeSeconds:        NormalizeOneToOneDailyFreeSeconds(req.OneToOneDailyFreeSeconds),
 		LiveRoomCallMinTotalRechargeUsd: NormalizeLiveRoomCallMinTotalRechargeUsd(req.LiveRoomCallMinTotalRechargeUsd),
 		MaxAnchorPhotos:                 NormalizeMaxAnchorPhotos(req.MaxAnchorPhotos),
@@ -124,6 +125,7 @@ func liveCfgItemFromMemory(meta *entity.LiveCfg) *livecfgdto.LiveCfgItem {
 		PaidDanmakuPrice:                GetPaidDanmakuPrice(),
 		VideoCallTicketEnabled:          IsVideoCallTicketEnabled(),
 		AudienceListRefreshSeconds:      GetAudienceListRefreshSeconds(),
+		CallScreenshotIntervalSeconds:   GetCallScreenshotIntervalSeconds(),
 		OneToOneDailyFreeSeconds:        GetOneToOneDailyFreeSeconds(),
 		LiveRoomCallMinTotalRechargeUsd: GetLiveRoomCallMinTotalRechargeUSD(),
 		ShowcaseLiveRoomEnabled:         IsShowcaseLiveRoomEnabled(),
@@ -139,6 +141,16 @@ func liveCfgItemFromMemory(meta *entity.LiveCfg) *livecfgdto.LiveCfgItem {
 		CreatedAt:                       formatLiveCfgTime(meta.CreatedAt),
 		UpdatedAt:                       formatLiveCfgTime(meta.UpdatedAt),
 	}
+}
+
+func callScreenshotIntervalForSave(existing *entity.LiveCfg, requested uint32) uint32 {
+	if requested > 0 {
+		return requested
+	}
+	if existing != nil {
+		return NormalizeCallScreenshotIntervalSeconds(existing.CallScreenshotIntervalSeconds)
+	}
+	return DefaultCallScreenshotIntervalSeconds
 }
 
 func formatLiveCfgTime(t time.Time) string {

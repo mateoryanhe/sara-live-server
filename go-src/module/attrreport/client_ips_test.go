@@ -7,20 +7,13 @@ import (
 	userentity "xr-game-server/entity/user"
 )
 
-func TestIsGooglePlayInstallAdInfo(t *testing.T) {
-	play := `{"installReferrer":"utm_source=google-play\u0026utm_medium=organic","referrerClickTimestampSeconds":0,"installBeginTimestampSeconds":1796106706,"referrerClickTimestampServerSeconds":0,"installBeginTimestampServerSeconds":1796106706,"installVersion":"1.0.14","googlePlayInstantParam":false}`
-	if !IsGooglePlayInstallAdInfo(play) {
-		t.Fatal("organic play referrer should count")
+func TestAdInfoInstallReferrerIsTJUser(t *testing.T) {
+	tj := `{"installReferrer":"tjuserid=d1305178-d8c8-4ebd-8ea3-786f16b72fa3","referrerClickTimestampSeconds":1796146608,"installBeginTimestampSeconds":1796146615,"referrerClickTimestampServerSeconds":1796146608,"installBeginTimestampServerSeconds":1796146614,"installVersion":"1.0.14","googlePlayInstantParam":false}`
+	if !AdInfoInstallReferrerIsTJUser(tj) {
+		t.Fatal("tjuserid referrer should be recognized")
 	}
-	notSet := `{"installReferrer":"utm_source=(not set)&utm_medium=(not set)","referrerClickTimestampSeconds":1,"installBeginTimestampSeconds":2,"referrerClickTimestampServerSeconds":1,"installBeginTimestampServerSeconds":2,"installVersion":"1.0.13","googlePlayInstantParam":false}`
-	if !IsGooglePlayInstallAdInfo(notSet) {
-		t.Fatal("not set referrer with sdk fields should count")
-	}
-	if IsGooglePlayInstallAdInfo(`{"installReferrer":"utm_source=google-play"}`) {
-		t.Fatal("utm source alone should not count")
-	}
-	if IsGooglePlayInstallAdInfo("tjuserid=abc") || IsGooglePlayInstallAdInfo("") {
-		t.Fatal("plain string should not count")
+	if AdInfoInstallReferrerIsTJUser(`{"installReferrer":"utm_source=google-play"}`) || AdInfoInstallReferrerIsTJUser("") {
+		t.Fatal("non tj referrer should not match")
 	}
 }
 

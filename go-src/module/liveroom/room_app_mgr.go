@@ -236,8 +236,9 @@ func UpdateCover(ctx context.Context, req *liveroomdto.UpdateCoverReq) (*liveroo
 	if err != nil {
 		return nil, err
 	}
-	if room.Cover != req.Cover {
-		room.SetCover(req.Cover)
+	cover := upload.NormalizeStoredImageName(req.Cover)
+	if room.Cover != cover {
+		room.SetCover(cover)
 		liveroomdao.FlushRoomCache(room)
 	}
 	return &liveroomdto.UpdateCoverRes{Success: true}, nil

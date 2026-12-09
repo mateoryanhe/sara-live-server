@@ -2,7 +2,6 @@ package liveroom
 
 import (
 	"context"
-	"strings"
 
 	"xr-game-server/dao/liveroomdao"
 	"xr-game-server/dto/accountdto"
@@ -19,7 +18,7 @@ func SetLiveRoomCover(_ context.Context, req *accountdto.SetLiveRoomCoverReq) (*
 	if room == nil {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
-	cover := strings.TrimSpace(req.Cover)
+	cover := upload.NormalizeStoredImageName(req.Cover)
 	room.SetCover(cover)
 	liveroomdao.FlushRoomCache(room)
 	return &accountdto.SetLiveRoomCoverRes{

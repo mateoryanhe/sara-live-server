@@ -123,18 +123,19 @@ func GetCMSVideoCallLogList(ctx context.Context, req *calldto.CMSVideoCallLogLis
 	}
 	receiverIds := liveroomdao.ParseRevenueLogReceiverIds(req.ReceiverId, req.PlatformAnchorId, req.GuildAnchorId, req.ReceiverIds)
 	total, rows := calldao.CallOrderCMSList(&calldao.CallOrderCMSListFilter{
-		CallerId:     parseUint64Filter(req.CallerId),
-		ReceiverIds:  receiverIds,
-		Visibility:   liveroomdao.ScopeFromAnchorRoomVisibility(vis.Restrict, vis.GuildIds, vis.PlatformAnchorIds),
-		Keyword:       req.Keyword,
-		CostFilter:    req.CostFilter,
-		Source:        req.Source,
-		Status:        req.Status,
-		CallType:      entity.CallOrderTypeVideo,
-		StartTime:     req.StartTime,
-		EndTime:       req.EndTime,
-		PageIndex:     req.PageIndex,
-		PageSize:      req.PageSize,
+		CallerId:    parseUint64Filter(req.CallerId),
+		ReceiverIds: receiverIds,
+		Visibility:  liveroomdao.ScopeFromAnchorRoomVisibility(vis.Restrict, vis.GuildIds, vis.PlatformAnchorIds),
+		Keyword:     req.Keyword,
+		CostFilter:  req.CostFilter,
+		Source:      req.Source,
+		Status:      req.Status,
+		CallType:    entity.CallOrderTypeVideo,
+		PartyId:     parseUint64Filter(req.PartyId),
+		StartTime:   req.StartTime,
+		EndTime:     req.EndTime,
+		PageIndex:   req.PageIndex,
+		PageSize:    req.PageSize,
 	})
 	userIds := collectCallOrderUserIds(rows)
 	nicknameMap := userinfodao.GetNicknameMapByUserIds(userIds)

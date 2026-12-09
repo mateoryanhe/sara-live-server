@@ -8,5 +8,6 @@ func Init() {
 	})
 	initDay()
 	initWeek()
+	initWeekTue0()
 	initMonth()
 }

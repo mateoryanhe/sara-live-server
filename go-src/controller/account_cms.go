@@ -166,6 +166,10 @@ func (a *AccountController) SetRechargeWhitelist(ctx context.Context, req *accou
 	return userinfo.SetRechargeWhitelist(ctx, req)
 }
 
+func (a *AccountController) SetAppWhitelist(ctx context.Context, req *accountdto.SetAppWhitelistReq) (*accountdto.SetAppWhitelistRes, error) {
+	return userinfo.SetAppWhitelist(ctx, req)
+}
+
 // ExitGuild CMS主播退出工会(将工会ID置为0)
 func (a *AccountController) ExitGuild(ctx context.Context, req *accountdto.ExitGuildReq) (*accountdto.ExitGuildRes, error) {
 	return liveroom.ExitGuild(ctx, req)

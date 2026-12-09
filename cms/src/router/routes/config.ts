@@ -277,18 +277,6 @@ export const configRoutes: RouteRecordRaw = {
             meta: {title: 'App入口展示', hidden: true, parentPermission: 'AppPkgManagement'},
         },
         {
-            path: 'app-pkg-risk-countries',
-            name: 'AppPkgRiskCountries',
-            component: () => import('@/views/operation/app-pkg/app-pkg-risk-countries.vue'),
-            meta: {title: '解封国家', hidden: true, parentPermission: 'AppPkgManagement'},
-        },
-        {
-            path: 'app-pkg-risk-countries/:continent',
-            name: 'AppPkgRiskCountryContinent',
-            component: () => import('@/views/operation/app-pkg/app-pkg-risk-country-continent.vue'),
-            meta: {title: '解封国家', hidden: true, parentPermission: 'AppPkgManagement'},
-        },
-        {
             path: 'data-sync',
             name: 'DataSyncCfgManagement',
             component: () => import('@/views/config/data-sync.vue'),

@@ -287,6 +287,16 @@ type LiveRoomAnchorBanPushResp struct {
 	Data *liveroomdto.AnchorBanPushItem `json:"data"`
 }
 
+// LiveRoomPrivateChatPushReq cmd=29 私密房文字消息
+type LiveRoomPrivateChatPushReq struct {
+	g.Meta `path:"/liveRoomPrivateChat" method:"post" summary:"推送 cmd=29 私密房文字消息(推送给发送者与目标用户)" description:"私密房文字消息(推送给发送者与目标用户)" tags:"推送-私密房"`
+}
+
+type LiveRoomPrivateChatPushResp struct {
+	Cmd  int                                  `json:"cmd" dc:"命令字 29"`
+	Data *liveroomdto.PrivateRoomChatPushItem `json:"data"`
+}
+
 // LiveRoomChatPushReq cmd=9 直播间文字消息
 type LiveRoomChatPushReq struct {
 	g.Meta `path:"/liveRoomChat" method:"post" summary:"推送 cmd=9 直播间免费文字消息(房间内全体在线用户)" description:"直播间免费文字消息(房间内全体在线用户)" tags:"推送-直播间"`

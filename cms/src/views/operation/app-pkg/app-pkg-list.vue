@@ -58,7 +58,6 @@
                     <el-dropdown-item command="privacy">{{ t('pages.appPkgList.privacyPolicy') }}</el-dropdown-item>
                     <el-dropdown-item command="appEntry">{{ t('pages.liveConfig.tabStartLive') }}</el-dropdown-item>
                     <el-dropdown-item command="officialSite">{{ t('menu.OfficialSiteDeployManagement') }}</el-dropdown-item>
-                    <el-dropdown-item command="riskCountries">{{ t('pages.appPkgList.riskCountries') }}</el-dropdown-item>
                     <el-dropdown-item command="delete">{{ t('common.delete') }}</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -247,13 +246,6 @@ const handleRowCommand = (row: AppPkg, command: string) => {
   if (command === 'officialSite') {
     void router.push({
       path: '/config/app-pkg-official-site',
-      query: {packageName: row.packageName},
-    })
-    return
-  }
-  if (command === 'riskCountries') {
-    void router.push({
-      path: '/config/app-pkg-risk-countries',
       query: {packageName: row.packageName},
     })
     return

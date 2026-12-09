@@ -26,12 +26,12 @@ const defaultS3Region = "auto"
 const s3StreamUploadConcurrency = 1
 
 const (
-	StoreCatImages     = "images"
-	StoreCatShortVideo = "shortvideo"
-	StoreCatCMS        = "cms"
-	StoreCatExport     = "export"
-	StoreCatApkPromotionChannel     = "apk-promotion-channel"
-	StoreCatPromotionChannelUrlApk  = "promotion-channel-apk"
+	StoreCatImages                 = "images"
+	StoreCatShortVideo             = "shortvideo"
+	StoreCatCMS                    = "cms"
+	StoreCatExport                 = "export"
+	StoreCatApkPromotionChannel    = "apk-promotion-channel"
+	StoreCatPromotionChannelUrlApk = "promotion-channel-apk"
 )
 
 // S3ObjectInfo 云对象元信息(StoredName 为业务相对路径,不含环境 s3KeyPrefix)
@@ -412,4 +412,141 @@ func ListStoredObjectsByPrefix(storedPrefix string) ([]S3ObjectInfo, error) {
 		token = resp.NextContinuationToken
 	}
 	return out, nil
+}
+
+// CopyStoredObject 把已有资源复制到另一条业务相对路径。开云桶走同桶 CopyObject，否则复制本地文件。
+func CopyStoredObject(srcStored, dstStored string) error {
+	srcStored = sanitizeStoredRelativePath(srcStored)
+	dstStored = sanitizeStoredRelativePath(dstStored)
+	if srcStored == "" || dstStored == "" || srcStored == dstStored {
+		return errors.New("invalid stored name")
+	}
+	if IsS3Enabled() {
+		return copyObjectInS3(srcStored, dstStored)
+	}
+	return copyLocalStored(srcStored, dstStored)
+}
+
+func copyLocalStored(srcStored, dstStored string) error {
+	srcPath := localPathForStored(srcStored)
+	dstPath := localPathForStored(dstStored)
+	if srcPath == "" || dstPath == "" {
+		return errors.New("invalid stored name")
+	}
+	src, err := os.Open(srcPath)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	if err = os.MkdirAll(filepath.Dir(dstPath), 0755); err != nil {
+		return err
+	}
+	dst, err := os.Create(dstPath)
+	if err != nil {
+		return err
+	}
+	defer dst.Close()
+	_, err = io.Copy(dst, src)
+	return err
+}
+
+func copyObjectInS3(srcStored, dstStored string) error {
+	client, bucket, err := getS3Client()
+	if err != nil {
+		return err
+	}
+	srcKey := objectKeyFromStored(srcStored)
+	dstKey := objectKeyFromStored(dstStored)
+	if srcKey == "" || dstKey == "" {
+		return errors.New("empty s3 object key")
+	}
+	ctx := gctx.New()
+	_, err = client.CopyObject(ctx, &s3.CopyObjectInput{
+		Bucket:     aws.String(bucket),
+		Key:        aws.String(dstKey),
+		CopySource: aws.String(encodeCopySource(bucket, srcKey)),
+	})
+	if err != nil {
+		g.Log().Warningf(ctx, "s3 CopyObject failed src=%s dst=%s err=%v", srcKey, dstKey, err)
+	}
+	return err
+}
+
+func encodeCopySource(bucket, key string) string {
+	parts := strings.Split(key, "/")
+	for i, part := range parts {
+		parts[i] = url.PathEscape(part)
+	}
+	return url.PathEscape(bucket) + "/" + strings.Join(parts, "/")
+}
+
+// DeleteStoredPrefix 删除某一业务前缀下的对象。前缀至少两段，避免误删整桶或一级目录。
+func DeleteStoredPrefix(storedPrefix string) (int, error) {
+	storedPrefix = sanitizeStoredRelativePath(storedPrefix)
+	parts := strings.Split(storedPrefix, "/")
+	if len(parts) < 2 {
+		return 0, errors.New("refuse delete prefix")
+	}
+	var n int
+	var err error
+	if IsS3Enabled() {
+		n, err = deleteS3StoredPrefix(storedPrefix)
+		if err != nil {
+			return n, err
+		}
+	}
+	localN, localErr := removeLocalStoredPrefix(storedPrefix)
+	if !IsS3Enabled() {
+		n += localN
+	}
+	if err == nil {
+		err = localErr
+	}
+	return n, err
+}
+
+func deleteS3StoredPrefix(storedPrefix string) (int, error) {
+	objs, err := ListStoredObjectsByPrefix(storedPrefix)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, obj := range objs {
+		if obj.StoredName == "" {
+			continue
+		}
+		deleteObjectFromS3(obj.StoredName)
+		n++
+	}
+	return n, nil
+}
+
+func removeLocalStoredPrefix(storedPrefix string) (int, error) {
+	root := filepath.Clean(GetStoragePath())
+	if root == "" || root == "." {
+		return 0, nil
+	}
+	dir := filepath.Clean(filepath.Join(root, filepath.FromSlash(storedPrefix)))
+	rel, err := filepath.Rel(root, dir)
+	if err != nil || rel == "." || strings.HasPrefix(rel, "..") {
+		return 0, errors.New("refuse local prefix")
+	}
+	info, err := os.Stat(dir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return 0, nil
+		}
+		return 0, err
+	}
+	if !info.IsDir() {
+		return 0, errors.New("stored prefix is not a directory")
+	}
+	n := 0
+	_ = filepath.Walk(dir, func(_ string, walkInfo os.FileInfo, walkErr error) error {
+		if walkErr == nil && walkInfo != nil && !walkInfo.IsDir() {
+			n++
+		}
+		return nil
+	})
+	return n, os.RemoveAll(dir)
 }

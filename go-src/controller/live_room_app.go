@@ -284,6 +284,11 @@ func (c *LiveRoomAppController) SendChat(ctx context.Context, req *liveroomdto.S
 	return liveroom.SendChat(ctx, req)
 }
 
+// SendPrivateRoomChat 私密房文字消息
+func (c *LiveRoomAppController) SendPrivateRoomChat(ctx context.Context, req *liveroomdto.SendPrivateRoomChatReq) (res *liveroomdto.SendPrivateRoomChatRes, err error) {
+	return liveroom.SendPrivateRoomChat(ctx, req)
+}
+
 // SendPaidDanmaku 直播间付费弹幕
 func (c *LiveRoomAppController) SendPaidDanmaku(ctx context.Context, req *liveroomdto.SendPaidDanmakuReq) (res *liveroomdto.SendPaidDanmakuRes, err error) {
 	return liveroom.SendPaidDanmaku(ctx, req)

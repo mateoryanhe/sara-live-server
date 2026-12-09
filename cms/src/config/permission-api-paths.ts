@@ -91,6 +91,7 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'UserList:rankOn': '/account/setCanRank',
     'UserList:rechargeWhitelistOn': '/account/setRechargeWhitelist',
     'UserList:rechargeWhitelistOff': '/account/setRechargeWhitelist',
+    'UserList:appWhitelistOn': '/account/setAppWhitelist',
     'UserList:cancel': '/account/cancel',
     'UserList:setUserType': '/account/setUserType',
     'UserList:setCoinMerchantUserType': '/account/setUserType',
@@ -171,6 +172,9 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'AnchorDetail:settlementLog': '/anchorIncomeSettlementLog/cmsAnchorIncomeSettlementLogList',
     'AnchorDetail:exportSettlementLog': '/cmsExport/submitJob',
     'AnchorDetail:shortVideo': '/shortVideo/shortVideoList',
+    'AnchorDetail:oneToOneVideoCall': '/call/cmsVideoCallLogList',
+    'AnchorDetail:exportOneToOneVideoCall': '/cmsExport/submitJob',
+    'AnchorDetail:viewCallScreenshot': '/call/cmsCallScreenshotList',
 
     LiveRoomRecycleBinManagement: '/account/getOffShelfLiveRoomList',
     'LiveRoomRecycleBinManagement:view': '/account/getOffShelfLiveRoomList',
@@ -243,6 +247,9 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     AnchorLiveRecordDetail: '/liveRecord/getLiveRecordList',
     'AnchorLiveRecordDetail:view': '/liveRecord/getLiveRecordList',
     'AnchorLiveRecordDetail:search': '/liveRecord/getLiveRecordList',
+
+    AnchorCallScreenshot: '/call/cmsCallScreenshotList',
+    'AnchorCallScreenshot:view': '/call/cmsCallScreenshotList',
 
     RechargeOrderList: '/rechargeOrder/rechargeOrderList',
     'RechargeOrderList:view': '/rechargeOrder/rechargeOrderList',
@@ -428,8 +435,6 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'AppPkgManagement:attributionSave': '/appPkg/saveAppPkgAttribution',
     'AppPkgManagement:entryView': '/appPkg/getAppPkgEntry',
     'AppPkgManagement:entrySave': '/appPkg/saveAppPkgEntry',
-    'AppPkgManagement:riskCountryView': '/appPkg/getAppPkgRiskCountries',
-    'AppPkgManagement:riskCountrySave': '/appPkg/saveAppPkgRiskCountries',
 
     RandomNicknameManagement: '/randomNickname/getRandomNicknameCfg',
     'RandomNicknameManagement:view': '/randomNickname/getRandomNicknameCfg',

@@ -24,6 +24,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   AnchorListManagement: 'Apresentadores',
   GuildAnchorListManagement: 'Apresentadores (escopo guilda)',
   AnchorDetail: 'Detalhe do apresentador',
+  AnchorCallScreenshot: 'Capturas da chamada',
   LiveRoomRecycleBinManagement: 'Lixeira de salas',
   BotAnchorManagement: 'Apresentadores bot',
   CoinMerchantManagement: 'Lista de distribuidores',

@@ -10,6 +10,8 @@ import (
 
 const DefaultAudienceListRefreshSeconds uint32 = 300
 
+const DefaultCallScreenshotIntervalSeconds uint32 = 40
+
 const DefaultOneToOneDailyFreeSeconds uint32 = 30
 
 const DefaultMaxAnchorPhotos uint32 = 100
@@ -22,6 +24,7 @@ type liveCfgSnapshot struct {
 	PaidDanmakuPrice                float64
 	VideoCallTicketEnabled          bool
 	AudienceListRefreshSeconds      uint32
+	CallScreenshotIntervalSeconds   uint32
 	OneToOneDailyFreeSeconds        uint32
 	LiveRoomCallMinTotalRechargeUsd float64
 	ShowcaseLiveRoomEnabled         bool
@@ -41,6 +44,7 @@ var (
 	emptyLiveCfgSnapshot = &liveCfgSnapshot{
 		VideoCallTicketEnabled:          true,
 		AudienceListRefreshSeconds:      DefaultAudienceListRefreshSeconds,
+		CallScreenshotIntervalSeconds:   DefaultCallScreenshotIntervalSeconds,
 		OneToOneDailyFreeSeconds:        DefaultOneToOneDailyFreeSeconds,
 		LiveRoomCallMinTotalRechargeUsd: entity.LiveRoomCallMinTotalRechargeUSD,
 		MaxAnchorPhotos:                 DefaultMaxAnchorPhotos,
@@ -73,6 +77,13 @@ func NormalizeAudienceListRefreshSeconds(v uint32) uint32 {
 	return v
 }
 
+func NormalizeCallScreenshotIntervalSeconds(v uint32) uint32 {
+	if v == 0 {
+		return DefaultCallScreenshotIntervalSeconds
+	}
+	return v
+}
+
 func toLiveCfgSnapshot(row *entity.LiveCfg) *liveCfgSnapshot {
 	if row == nil {
 		return emptyLiveCfgSnapshot
@@ -81,6 +92,7 @@ func toLiveCfgSnapshot(row *entity.LiveCfg) *liveCfgSnapshot {
 		PaidDanmakuPrice:                row.PaidDanmakuPrice,
 		VideoCallTicketEnabled:          row.VideoCallTicketEnabled,
 		AudienceListRefreshSeconds:      NormalizeAudienceListRefreshSeconds(row.AudienceListRefreshSeconds),
+		CallScreenshotIntervalSeconds:   NormalizeCallScreenshotIntervalSeconds(row.CallScreenshotIntervalSeconds),
 		OneToOneDailyFreeSeconds:        NormalizeOneToOneDailyFreeSeconds(row.OneToOneDailyFreeSeconds),
 		LiveRoomCallMinTotalRechargeUsd: NormalizeLiveRoomCallMinTotalRechargeUsd(row.LiveRoomCallMinTotalRechargeUsd),
 		ShowcaseLiveRoomEnabled:         row.ShowcaseLiveRoomEnabled,
@@ -153,6 +165,11 @@ func AppLiveRoomCallTicketPrice(roomTicket float64) float64 {
 // GetAudienceListRefreshSeconds 在线观众列表刷新间隔(秒)，未配置时默认 300。
 func GetAudienceListRefreshSeconds() uint32 {
 	return getLiveCfgCache().AudienceListRefreshSeconds
+}
+
+// GetCallScreenshotIntervalSeconds 1v1 通话截屏间隔(秒)，未配置时默认 40。只读内存快照。
+func GetCallScreenshotIntervalSeconds() uint32 {
+	return getLiveCfgCache().CallScreenshotIntervalSeconds
 }
 
 // GetAudienceListRefreshDuration 在线观众列表刷新间隔。

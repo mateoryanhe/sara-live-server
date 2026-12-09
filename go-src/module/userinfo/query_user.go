@@ -59,6 +59,7 @@ func QueryUserInfo(ctx context.Context, req *accountdto.QueryUserInfoReq) (res *
 			val.PackageName = userExtCache.PackageName
 			val.AppVersion = userExtCache.AppVersion
 			val.RechargeWhitelist = userExtCache.RechargeWhitelist
+			val.AppWhitelist = userExtCache.AppWhitelist
 		}
 		val.Avatar = upload.ResolveAvatarUrlForUser(val.ID, val.Avatar)
 	}

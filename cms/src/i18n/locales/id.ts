@@ -24,6 +24,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   AnchorListManagement: 'Daftar Host',
   GuildAnchorListManagement: 'Daftar Host (cakupan guild)',
   AnchorDetail: 'Detail Host',
+  AnchorCallScreenshot: 'Tangkapan layar panggilan',
   LiveRoomRecycleBinManagement: 'Tempat Sampah Ruangan Live',
   BotAnchorManagement: 'Host Bot',
   CoinMerchantManagement: 'Daftar Dealer',

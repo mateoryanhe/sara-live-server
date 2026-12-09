@@ -58,9 +58,12 @@ func buildResourceUrl(name string) string {
 }
 
 func buildImageResourceUrl(fileName string) string {
-	fileName = strings.Trim(strings.ReplaceAll(fileName, "\\", "/"), "/")
+	fileName = NormalizeStoredImageName(fileName)
 	if fileName == "" {
 		return ""
+	}
+	if strings.HasPrefix(fileName, "http://") || strings.HasPrefix(fileName, "https://") {
+		return fileName
 	}
 	if IsS3Enabled() {
 		prefix := strings.Trim(GetS3KeyPrefix(), "/")
@@ -73,6 +76,34 @@ func buildImageResourceUrl(fileName string) string {
 		return ""
 	}
 	return joinResourceURL(base, pathPrefix, fileName)
+}
+
+// NormalizeStoredImageName 封面等资源名。前端再次上报时可能带上完整 https 地址，甚至已经拼过一次域名。
+// 落库和再次拼 URL 前都收成相对路径，例如 images/a.png。
+func NormalizeStoredImageName(name string) string {
+	name = strings.TrimSpace(strings.ReplaceAll(name, "\\", "/"))
+	if name == "" {
+		return ""
+	}
+	if i := strings.LastIndex(name, "https://"); i >= 0 {
+		name = name[i:]
+	} else if i := strings.LastIndex(name, "http://"); i >= 0 {
+		name = name[i:]
+	} else {
+		return strings.Trim(name, "/")
+	}
+	base, pathPrefix := parseResourceDomainBase(GetFileAccessDomain())
+	if base != "" && strings.HasPrefix(name, base+"/") {
+		rel := strings.Trim(strings.TrimPrefix(name, base+"/"), "/")
+		if pathPrefix != "" && (rel == pathPrefix || strings.HasPrefix(rel, pathPrefix+"/")) {
+			rel = strings.Trim(strings.TrimPrefix(rel, pathPrefix), "/")
+		}
+		return rel
+	}
+	if u, err := url.Parse(name); err == nil && u.Host != "" {
+		return strings.Trim(u.Path, "/")
+	}
+	return strings.Trim(name, "/")
 }
 
 // parseResourceDomainBase 拆分资源域名为 host 根 URL 与可选路径前缀(如 /images)

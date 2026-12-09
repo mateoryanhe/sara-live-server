@@ -2,54 +2,55 @@ package apppkg
 
 import (
 	"context"
-	"strings"
 
-	"github.com/gogf/gf/v2/frame/g"
 	"xr-game-server/core/httpserver"
 	"xr-game-server/dao/userinfodao"
-	"xr-game-server/module/ipgeo"
+	"xr-game-server/module/attrreport"
 )
 
-// ViewerTriggeredRisk 当前登录用户这次请求是否触发风控。
-// 包风控关闭则否。开启后 Google Play 安装为是；非 Google Play 只有当前国家在解封国家里才为否。
-func ViewerTriggeredRisk(ctx context.Context, userId uint64) bool {
+// ViewerTriggeredRisk 扩展接口 riskTriggered。只读 user_exts.app_whitelist。
+// 白名单为 false，不是白名单为 true。
+func ViewerTriggeredRisk(_ context.Context, userId uint64) bool {
+	if userId == 0 {
+		return false
+	}
+	ext := userinfodao.GetUserExtByUserId(userId)
+	if ext == nil {
+		return false
+	}
+	return !ext.AppWhitelist
+}
+
+// OneToOneListRisk 1v1 列表风控。包未开风控时不过滤。
+// 开了风控时，App 白名单只看高级主播，其余用户只看普通主播。
+func OneToOneListRisk(ctx context.Context, userId uint64) (riskEnabled bool, appWhitelist bool) {
 	packageName := httpserver.GetPackageNameFromContext(ctx)
 	row := GetAppPkgFromMemoryByPackageName(packageName)
 	if row == nil || !row.RiskCheckEnabled {
-		return false
+		return false, false
 	}
-	googlePlay := false
-	if userId > 0 {
-		if ext := userinfodao.GetUserExtByUserId(userId); ext != nil {
-			googlePlay = ext.GooglePlayInstalled
-		}
-	}
-	return viewerTriggeredRisk(true, googlePlay, requestCountryCode(ctx), RiskCountryCodesFromMemory(packageName))
+	return true, appWhitelistUser(userId)
 }
 
-func viewerTriggeredRisk(riskEnabled, googlePlayInstalled bool, country string, unlockCountries []string) bool {
-	if !riskEnabled {
+func appWhitelistUser(userId uint64) bool {
+	if userId == 0 {
 		return false
 	}
-	if googlePlayInstalled {
+	ext := userinfodao.GetUserExtByUserId(userId)
+	if ext != nil && ext.AppWhitelist {
 		return true
 	}
-	country = strings.ToUpper(strings.TrimSpace(country))
-	if country == "" {
-		return true
+	attr := userinfodao.GetUserRegisterUrlAttrRow(userId)
+	if attr == nil || !attrreport.AdInfoInstallReferrerIsTJUser(attr.AdInfo) {
+		return false
 	}
-	for _, code := range unlockCountries {
-		if strings.EqualFold(strings.TrimSpace(code), country) {
-			return false
-		}
+	if ext != nil && !ext.AppWhitelist {
+		ext.SetAppWhitelist(true)
+		userinfodao.PublishUserExt(ext)
 	}
 	return true
 }
 
-func requestCountryCode(ctx context.Context) string {
-	r := g.RequestFromCtx(ctx)
-	if r == nil {
-		return ""
-	}
-	return ipgeo.ResolveCountryCode(strings.TrimSpace(r.GetClientIp()), r.Header.Get("CF-IPCountry"))
+func viewerTriggeredRisk(appWhitelist bool) bool {
+	return !appWhitelist
 }

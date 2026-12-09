@@ -440,6 +440,30 @@ type SendChatRes struct {
 	Success bool `json:"success"`
 }
 
+// SendPrivateRoomChatReq App端私密房文字消息
+type SendPrivateRoomChatReq struct {
+	g.Meta   `path:"/sendPrivateRoomChat" method:"post" summary:"私密房文字消息" tags:"直播间"`
+	TargetId uint64 `json:"targetId,string" v:"required|min:1#目标用户ID不能为空|目标用户ID无效" dc:"目标用户ID"`
+	Content  string `json:"content"  dc:"文字内容"`
+}
+
+// SendPrivateRoomChatRes App端私密房文字消息响应
+type SendPrivateRoomChatRes struct {
+	Success bool `json:"success"`
+}
+
+// PrivateRoomChatPushItem 私密房文字消息推送载荷(仅发送者与目标用户可见)
+type PrivateRoomChatPushItem struct {
+	RoomId       string `json:"roomId"       dc:"私密房直播间ID(主播ID)"`
+	TargetId     string `json:"targetId"     dc:"目标用户ID"`
+	SenderId     string `json:"senderId"     dc:"发送用户ID"`
+	SenderName   string `json:"senderName"   dc:"发送用户昵称"`
+	SenderAvatar string `json:"senderAvatar" dc:"发送用户头像"`
+	VipLevel     uint32 `json:"vipLevel"     dc:"VIP等级"`
+	Content      string `json:"content"      dc:"文字内容"`
+	SentAt       int64  `json:"sentAt"       dc:"发送时间(秒)"`
+}
+
 // SendPaidDanmakuReq App端发送付费弹幕
 type SendPaidDanmakuReq struct {
 	g.Meta  `path:"/sendPaidDanmaku" method:"post" summary:"直播间付费弹幕" tags:"直播间"`

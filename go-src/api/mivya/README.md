@@ -89,6 +89,7 @@
 | `venue` | 直播间送礼 | 需要登录 | `POST /liveRoom/sendGift` | `POST /mivya/venue/deliverPresent` |
 | `venue` | 给指定主播送礼 | 需要登录 | `POST /liveRoom/sendGiftToAnchor` | `POST /mivya/venue/deliverPresentToHost` |
 | `venue` | 直播间文字消息 | 需要登录 | `POST /liveRoom/sendChat` | `POST /mivya/venue/deliverChat` |
+| `venue` | 私密房文字消息 | 需要登录 | `POST /liveRoom/sendPrivateRoomChat` | `POST /mivya/venue/deliverPrivateChat` |
 | `venue` | 付费弹幕 | 需要登录 | `POST /liveRoom/sendPaidDanmaku` | `POST /mivya/venue/deliverPaidBullet` |
 | `venue` | 禁言观众 | 需要登录 | `POST /liveRoom/setAudienceMute` | `POST /mivya/venue/muteViewer` |
 | `venue` | 取消禁言 | 需要登录 | `POST /liveRoom/cancelAudienceMute` | `POST /mivya/venue/unmuteViewer` |
@@ -111,6 +112,8 @@
 | `ring` | 呼叫超时 | 需要登录 | `POST /call/callTimeout` | `POST /mivya/ring/ackInviteTimeout` |
 | `ring` | 通话心跳 | 需要登录 | `POST /call/callHeart` | `POST /mivya/ring/pulse` |
 | `ring` | 结束通话 | 需要登录 | `POST /call/endCall` | `POST /mivya/ring/dropLine` |
+| `ring` | 存储1v1通话截屏 | 需要登录 | `POST /call/saveCallScreenshot` | `POST /mivya/ring/storeDirectShot` |
+| `ring` | 查询1v1截屏频率 | 需要登录 | `POST /call/getCallScreenshotInterval` | `POST /mivya/ring/pullShotPace` |
 | `courier` | 发送私信 | 需要登录 | `POST /message/sendPrivateMessage` | `POST /mivya/courier/deliverDirectNote` |
 | `courier` | 私信未读列表 | 需要登录 | `POST /message/privateMessageUnreadList` | `POST /mivya/courier/scanUnreadNotes` |
 | `courier` | 按发送者查私信 | 需要登录 | `POST /message/privateMessageBySender` | `POST /mivya/courier/scanNotesByPeer` |

@@ -10,36 +10,27 @@ import (
 	userentity "xr-game-server/entity/user"
 )
 
-// playInstallReferrerKeys Play Install Referrer SDK 成功结果必须同时带上的字段。
-var playInstallReferrerKeys = []string{
-	"installReferrer",
-	"referrerClickTimestampSeconds",
-	"installBeginTimestampSeconds",
-	"referrerClickTimestampServerSeconds",
-	"installBeginTimestampServerSeconds",
-	"installVersion",
-	"googlePlayInstantParam",
-}
-
 const maxReportedAdInfoRunes = 8000
 
-// IsGooglePlayInstallAdInfo 判断本次上报的 adInfo 是不是 Play Install Referrer SDK 的成功结果。
-// 只看这组字段是否都在，不看 utm_source。旁加载或没调到 SDK 时没有这组字段。
-func IsGooglePlayInstallAdInfo(raw string) bool {
+// AdInfoInstallReferrerIsTJUser installReferrer 去掉空白后以 tjuserid= 开头。
+func AdInfoInstallReferrerIsTJUser(raw string) bool {
 	s := strings.TrimSpace(raw)
 	if s == "" || s[0] != '{' {
-		return false
+		return strings.HasPrefix(s, "tjuserid=")
 	}
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(s), &fields); err != nil {
 		return false
 	}
-	for _, key := range playInstallReferrerKeys {
-		if _, ok := fields[key]; !ok {
-			return false
-		}
+	rawRef, ok := fields["installReferrer"]
+	if !ok {
+		return false
 	}
-	return true
+	var referrer string
+	if err := json.Unmarshal(rawRef, &referrer); err != nil {
+		return false
+	}
+	return strings.HasPrefix(strings.TrimSpace(referrer), "tjuserid=")
 }
 
 // NormalizeReportedAdInfo 清洗广告信息文本; 超长截断.

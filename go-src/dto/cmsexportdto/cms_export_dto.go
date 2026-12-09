@@ -116,6 +116,7 @@ type CMSExportVideoCallLogPayload struct {
 	PlatformAnchorId string   `json:"platformAnchorId"`
 	GuildAnchorId    string   `json:"guildAnchorId"`
 	ReceiverIds      []string `json:"receiverIds"`
+	PartyId          string   `json:"partyId"`
 	Source           uint8    `json:"source"`
 	Status           uint8    `json:"status"`
 	StartTime        int64    `json:"startTime"`

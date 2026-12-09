@@ -3,9 +3,10 @@ package gameevent
 import "xr-game-server/core/event"
 
 const (
-	DayEvent   event.Type = "DayEvent"
-	WeekEvent  event.Type = "WeekEvent"
-	MonthEvent event.Type = "MonthEvent"
+	DayEvent       event.Type = "DayEvent"
+	WeekEvent      event.Type = "WeekEvent"
+	WeekTue0Event event.Type = "WeekTue0Event"
+	MonthEvent     event.Type = "MonthEvent"
 )
 
 type DayEventData struct {
@@ -20,6 +21,13 @@ type WeekEventData struct {
 
 func NewWeekEventData() *WeekEventData {
 	return &WeekEventData{}
+}
+
+type WeekTue0EventData struct {
+}
+
+func NewWeekTue0EventData() *WeekTue0EventData {
+	return &WeekTue0EventData{}
 }
 
 type MonthEventData struct {

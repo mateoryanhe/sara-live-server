@@ -95,6 +95,9 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
+          <el-table-column :label="t('pages.userList.downloadSource')" min-width="120">
+            <template #default="scope">{{ formatDownloadSource(scope.row.packageName) }}</template>
+          </el-table-column>
           <el-table-column :label="t('common.createdAt')" prop="createdAt" width="200">
             <template #default="scope">
               {{ formatDate(scope.row.createdAt) }}
@@ -191,6 +194,12 @@
               <el-tag v-else type="info">{{ t('common.no') }}</el-tag>
             </template>
           </el-table-column>
+          <el-table-column :label="t('pages.userList.appWhitelist')" prop="appWhitelist" width="110">
+            <template #default="scope">
+              <el-tag v-if="scope.row.appWhitelist" type="success">{{ t('common.yes') }}</el-tag>
+              <el-tag v-else type="info">{{ t('common.no') }}</el-tag>
+            </template>
+          </el-table-column>
           
           <el-table-column :label="t('pages.userList.banTime')" prop="banApplyTime" width="200">
             <template #default="scope">
@@ -233,6 +242,7 @@
                     <el-dropdown-item v-if="can('rankOn') && scope.row.canRank === false" command="rank-on">{{ t('pages.userList.rankOn') }}</el-dropdown-item>
                     <el-dropdown-item v-if="can('rechargeWhitelistOn') && !scope.row.rechargeWhitelist" command="recharge-whitelist-on">{{ t('pages.userList.rechargeWhitelistOn') }}</el-dropdown-item>
                     <el-dropdown-item v-if="can('rechargeWhitelistOff') && scope.row.rechargeWhitelist" command="recharge-whitelist-off">{{ t('pages.userList.rechargeWhitelistOff') }}</el-dropdown-item>
+                    <el-dropdown-item v-if="can('appWhitelistOn') && !scope.row.appWhitelist" command="app-whitelist-on">{{ t('pages.userList.appWhitelistOn') }}</el-dropdown-item>
                     <el-dropdown-item v-if="can('cancel')" divided command="cancel">
                       {{ scope.row.cancel ? t('pages.userList.uncancel') : t('pages.userList.cancelAccount') }}
                     </el-dropdown-item>
@@ -567,6 +577,7 @@ const ROW_ACTION_KEYS = [
   'rankOn',
   'rechargeWhitelistOn',
   'rechargeWhitelistOff',
+  'appWhitelistOn',
   'cancel',
   'setUserType',
   'setCoinMerchantUserType',
@@ -978,6 +989,20 @@ const openDetail = (row: UserInfo) => {
   openUserDetailById(row.id)
 }
 
+const OFFICIAL_APK_PACKAGE = 'com.sara.live'
+const H5_INSTALL_PACKAGE = 'h5-live.saralive.net'
+
+const formatDownloadSource = (packageName?: string) => {
+  const name = (packageName || '').trim()
+  if (name === OFFICIAL_APK_PACKAGE) {
+    return t('pages.userList.downloadSourceOfficialApk')
+  }
+  if (name === H5_INSTALL_PACKAGE) {
+    return t('pages.userList.downloadSourceH5')
+  }
+  return t('pages.userList.downloadSourceGooglePlay')
+}
+
 const hasInviterId = (inviterId: string | number | null | undefined) => {
   if (inviterId == null || inviterId === '') {
     return false
@@ -1153,6 +1178,9 @@ const handleRowCommand = (row: UserInfo, command: string) => {
       break
     case 'recharge-whitelist-off':
       handleRechargeWhitelistAction(row, false)
+      break
+    case 'app-whitelist-on':
+      handleAppWhitelistAction(row)
       break
     case 'cancel':
       toggleCancelStatus(row)
@@ -1532,6 +1560,31 @@ const handleCanRankAction = async (row: UserInfo, canRank: boolean) => {
   } catch (error) {
     if (error !== 'cancel') {
       console.error('canRank action failed:', error)
+    }
+  }
+}
+
+const handleAppWhitelistAction = async (row: UserInfo) => {
+  try {
+    await ElMessageBox.confirm(
+        t('pages.userList.appWhitelistConfirm', {id: row.id}),
+        t('pages.userList.appWhitelistOn'),
+        {
+          confirmButtonText: t('common.confirm'),
+          cancelButtonText: t('common.cancel'),
+          type: 'warning'
+        }
+    )
+    const response = await accountApi.setAppWhitelist({accountId: row.id})
+    if (response) {
+      ElMessage.success(t('pages.userList.appWhitelistOn'))
+      await fetchUserList()
+    } else {
+      ElMessage.error(t('pages.userList.rankFailed', {action: t('pages.userList.appWhitelistOn')}))
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('appWhitelist action failed:', error)
     }
   }
 }

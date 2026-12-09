@@ -511,6 +511,33 @@
       }
     },
     {
+      "cmd": 29,
+      "name": "LiveRoomPrivateChat",
+      "description": "私密房文字消息",
+      "target": "发送者与目标用户",
+      "dataType": "PrivateRoomChatPushItem",
+      "data": {
+        "roomId": { "type": "string", "json": "roomId", "description": "私密房直播间ID(主播ID)" },
+        "targetId": { "type": "string", "json": "targetId", "description": "目标用户ID" },
+        "senderId": { "type": "string", "json": "senderId", "description": "发送用户ID" },
+        "senderName": { "type": "string", "json": "senderName", "description": "发送用户昵称" },
+        "senderAvatar": { "type": "string", "json": "senderAvatar", "description": "发送用户头像URL" },
+        "vipLevel": { "type": "uint32", "json": "vipLevel", "description": "VIP等级" },
+        "content": { "type": "string", "json": "content", "description": "文字内容" },
+        "sentAt": { "type": "int64", "json": "sentAt", "description": "发送时间(秒)" }
+      },
+      "example": {
+        "roomId": "",
+        "targetId": "20002",
+        "senderId": "20003",
+        "senderName": "用户B",
+        "senderAvatar": "https://cdn.example.com/b.jpg",
+        "vipLevel": 0,
+        "content": "你好",
+        "sentAt": 1717603200
+      }
+    },
+    {
       "cmd": 30,
       "name": "LiveRoomDirectGift",
       "description": "指定主播送礼",

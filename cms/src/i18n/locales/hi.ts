@@ -24,6 +24,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   AnchorListManagement: 'एंकर सूची',
   GuildAnchorListManagement: 'एंकर सूची (गिल्ड)',
   AnchorDetail: 'एंकर विवरण',
+  AnchorCallScreenshot: 'कॉल स्क्रीनशॉट',
   LiveRoomRecycleBinManagement: 'लाइव रूम रीसायकल बिन',
   BotAnchorManagement: 'बॉट एंकर',
   CoinMerchantManagement: 'डीलर सूची',

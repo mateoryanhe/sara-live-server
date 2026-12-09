@@ -51,6 +51,18 @@
               <span class="form-tip">{{ t('pages.liveConfig.audienceListRefreshTip') }}</span>
             </el-form-item>
 
+            <el-form-item :label="t('pages.liveConfig.callScreenshotIntervalSeconds')" prop="callScreenshotIntervalSeconds">
+              <el-input-number
+                  v-model="formData.callScreenshotIntervalSeconds"
+                  :min="1"
+                  :precision="0"
+                  :step="1"
+                  controls-position="right"
+                  style="width: 220px"
+              />
+              <span class="form-tip">{{ t('pages.liveConfig.callScreenshotIntervalTip') }}</span>
+            </el-form-item>
+
             <el-form-item :label="t('pages.liveConfig.oneToOneDailyFreeSeconds')">
               <el-input-number
                   v-model="formData.oneToOneDailyFreeSeconds"
@@ -174,6 +186,7 @@ const formData = reactive({
 	oneToOneLiveRoomEnabled: false,
 	personalAnchorAlbumEnabled: false,
 	audienceListRefreshSeconds: 300,
+	callScreenshotIntervalSeconds: 40,
 	oneToOneDailyFreeSeconds: 30,
   liveRoomCallMinTotalRechargeUsd: 10,
   maxAnchorPhotos: 100,
@@ -196,6 +209,10 @@ const formRules = computed(() => ({
   audienceListRefreshSeconds: [
     {required: true, message: t('pages.liveConfig.audienceListRefreshRequired'), trigger: 'blur'},
     {type: 'number', min: 1, message: t('pages.liveConfig.audienceListRefreshMin'), trigger: 'blur'},
+  ],
+  callScreenshotIntervalSeconds: [
+    {required: true, message: t('pages.liveConfig.callScreenshotIntervalRequired'), trigger: 'blur'},
+    {type: 'number', min: 1, message: t('pages.liveConfig.callScreenshotIntervalMin'), trigger: 'blur'},
   ],
   liveRoomCallMinTotalRechargeUsd: [
     {required: true, message: t('pages.liveConfig.liveRoomCallMinTotalRechargeUsdRequired'), trigger: 'blur'},
@@ -228,6 +245,7 @@ const applyCfg = (cfg: LiveCfg | null | undefined) => {
 	formData.audienceGameListHidden = false
 	formData.anchorGameListHidden = false
 	formData.audienceListRefreshSeconds = 300
+	formData.callScreenshotIntervalSeconds = 40
 	formData.oneToOneDailyFreeSeconds = 30
   formData.liveRoomCallMinTotalRechargeUsd = 10
   formData.maxAnchorPhotos = 100
@@ -248,6 +266,7 @@ const applyCfg = (cfg: LiveCfg | null | undefined) => {
 	formData.audienceGameListHidden = cfg.audienceGameListHidden ?? false
 	formData.anchorGameListHidden = cfg.anchorGameListHidden ?? false
 	formData.audienceListRefreshSeconds = cfg.audienceListRefreshSeconds || 300
+	formData.callScreenshotIntervalSeconds = cfg.callScreenshotIntervalSeconds || 40
 	formData.oneToOneDailyFreeSeconds = cfg.oneToOneDailyFreeSeconds ?? 30
   formData.liveRoomCallMinTotalRechargeUsd = truncateNumber(cfg.liveRoomCallMinTotalRechargeUsd ?? 10)
   formData.maxAnchorPhotos = cfg.maxAnchorPhotos || 100
@@ -286,6 +305,7 @@ const handleSave = async () => {
 	  audienceGameListHidden: formData.audienceGameListHidden,
 	  anchorGameListHidden: formData.anchorGameListHidden,
 	  audienceListRefreshSeconds: formData.audienceListRefreshSeconds,
+	  callScreenshotIntervalSeconds: formData.callScreenshotIntervalSeconds,
 	  oneToOneDailyFreeSeconds: formData.oneToOneDailyFreeSeconds,
       liveRoomCallMinTotalRechargeUsd: formData.liveRoomCallMinTotalRechargeUsd,
       maxAnchorPhotos: formData.maxAnchorPhotos,

@@ -533,20 +533,20 @@ App/CMS 建单 API  ──►  recharge 业务（写订单、白名单）
 
 ## Google Play 安装标记（2026-12-03）
 
-- `user_exts.google_play_installed` 默认否。`reportRegisterClientIps` 的 `adInfo` 带齐 Play Install Referrer SDK 字段才置真，之后不再改回
-- 不看 `utm_source` 是否等于 `google-play`
+- `user_exts.google_play_installed` 已废弃，不再写入。列保留，历史值不回写、不清理
+- `user_exts.app_whitelist` 默认否，置真后不再改回。`installReferrer` 以 `tjuserid=` 开头时自动标记；用户列表「标记为App白名单」也可手动标记。白名单用户不触发 Google Play 风控
 
 ## App 包风险检查开关（2026-12-03）
 
 - `app_pkgs.risk_check_enabled`，CMS App 包列表可启用/关闭；默认关闭。列表列名是风控状态。开关从关到开会先弹确认，取消则保持关闭
 - 启动和 CMS 保存后整表进 `apppkg` 内存（`GetAppPkgFromMemoryByPackageName`），不要再查库
-- 解封国家存在同一行 `risk_country_codes`（逗号分隔）。CMS 文案叫解封国家。保存时整列覆盖，再 `reloadAppPkgMemory`。读取用 `RiskCountryCodesFromMemory`
-- `POST /liveRoom/oneToOneRoomList`（Sofie `browseDirectBooths`）按请求头 `X-App-Package` 读内存：风控关则不限。风控开时，Google Play 安装只看普通主播；非 Google Play 且当前国家（`CF-IPCountry`，否则 IP）在解封国家里才看得到高级主播
+- 2026-12-08 解封国家已下线：CMS 页 `/config/app-pkg-risk-countries`、接口 `getAppPkgRiskCountries` / `saveAppPkgRiskCountries` 已删除。`app_pkgs.risk_country_codes` 列未 DROP
+- `POST /liveRoom/oneToOneRoomList`（Sofie `browseDirectBooths`）按请求头 `X-App-Package` 读内存：风控关则不限。风控开时，App 白名单只返回高级主播，其余用户只返回普通主播。关注列表同样过滤
 - `POST /liveRoom/followedOneToOneRoomList`（Sofie `browseFollowedDirectBooths`）只返回当前用户已关注、且 1v1 在架的主播；过滤、风控、在线优先排序与 1v1 列表相同
-- CMS `POST /guild/cmsMyGuildAnchorVideoCallRevenueLogList`：当前登录用户担任会长的工会，名下主播未结算视频通话收入。读 `live_room_income_unsettleds`（周结算清零），直查库，`incomeUnsettledCache` 有该主播则回填。走 CMS token；有「我的工会」权限即可调
-- CMS `POST /guild/cmsMyGuildAnchorVideoCallTotalList`：同上，名下主播未结算视频通话累计。同样读 `live_room_income_unsettleds`，周结算清零，缓存回填规则相同
+- CMS `POST /guild/cmsMyGuildAnchorVideoCallRevenueLogList`：当前登录用户担任会长的工会，名下**全部**主播未结算收入（视频通话等可为0；含 `totalSocialIncome`）。以 `live_rooms` 为准，金额读 `live_room_income_unsettleds`（周结算清零），缓存有则回填。独立 ListRes DTO，OpenAPI/Apifox 可导入
+- CMS `POST /guild/cmsMyGuildAnchorVideoCallTotalList`：当前登录用户担任会长的工会列表，每项只回 `guildName`、`totalSocialIncome`（未结算社交流水，读 `guild_income_unsettleds`，缓存优先）。有独立 Res DTO，OpenAPI/Apifox 可导入
 - 2026-12-07 正式服 `system_total_stats.total_gold/total_diamond` 已按当时 `SUM(user_infos.gold/diamond)` 写成 313533.3 / 159346。展示仍走原事件累加列，重启后进程从这行加载。旧进程在重启前若再刷 syndb，可能把内存旧值写回。
-- `POST /userInfo/getUserExt`（Sofie `fetchExtra`）增加 `riskTriggered`，按当前登录用户当场计算，不入库。查别人的扩展信息时这个字段仍是登录用户自己
+- `POST /userInfo/getUserExt`（Sofie `fetchExtra`）的 `riskTriggered` 只读当前登录用户 `user_exts.app_whitelist`：白名单为 false，不是白名单为 true。不入库，与被查询 userId 无关
 
 ## 分人群搭讪话术（2026-12-02 已下线）
 

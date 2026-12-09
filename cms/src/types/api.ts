@@ -303,6 +303,7 @@ export interface UserInfo {
     appVersion?: string
     canRank?: boolean
     rechargeWhitelist?: boolean
+    appWhitelist?: boolean
 }
 
 export interface SetAnchorReq {
@@ -407,6 +408,10 @@ export interface SetCanRankReq {
 export interface SetRechargeWhitelistReq {
     accountId: string
     rechargeWhitelist: boolean
+}
+
+export interface SetAppWhitelistReq {
+    accountId: string
 }
 
 export interface QueryAnchorListReq extends PageQuery {
@@ -758,6 +763,7 @@ export interface UserExtDetailItem {
     cancelCode?: string
     cancelCodeExpireAt?: string | null
     rechargeWhitelist?: boolean
+    appWhitelist?: boolean
     shortVideoUnsettledIncome?: number
     email?: string
     apkPromotionChannel?: string
@@ -2310,6 +2316,7 @@ export interface LiveCfg {
     paidDanmakuPrice: number
 	videoCallTicketEnabled: boolean
 	audienceListRefreshSeconds: number
+	callScreenshotIntervalSeconds: number
 	oneToOneDailyFreeSeconds: number
     liveRoomCallMinTotalRechargeUsd: number
     showcaseLiveRoomEnabled: boolean
@@ -2335,6 +2342,7 @@ export interface SaveLiveCfgReq {
     paidDanmakuPrice: number
 	videoCallTicketEnabled: boolean
 	audienceListRefreshSeconds: number
+	callScreenshotIntervalSeconds: number
 	oneToOneDailyFreeSeconds: number
     liveRoomCallMinTotalRechargeUsd: number
     showcaseLiveRoomEnabled: boolean
@@ -3561,6 +3569,7 @@ export interface VideoCallLogQuery extends PageQuery {
     receiverIds?: string[]
     source?: number
     status?: number
+    partyId?: string
     startTime?: number
     endTime?: number
 }
@@ -3590,6 +3599,15 @@ export interface VideoCallLogItem {
     totalCost: number
     billingDuration: number
     chargeTime?: string | null
+    createdAt?: string | null
+}
+
+export interface CallScreenshotItem {
+    id: string
+    orderId: string
+    anchorId: string
+    reporterId: string
+    imageUrl: string
     createdAt?: string | null
 }
 

@@ -285,77 +285,35 @@
                 </div>
               </el-tab-pane>
 
-              <el-tab-pane :label="t('pages.userList.basicSubTabAppsFlyerAttribution')" name="appsFlyerAttribution">
+              <el-tab-pane :label="t('pages.userList.basicSubTabClientIps')" name="clientIps">
                 <el-empty
-                    v-if="!hasAppsFlyerAttributionReports"
-                    :description="t('pages.userList.appsFlyerAttributionEmpty')"
+                    v-if="!hasClientIpReport"
+                    :description="t('pages.userList.clientIpsEmpty')"
                 />
-                <el-table
-                    v-else
-                    :data="detail.appsFlyerAttributionReports"
-                    border
-                    stripe
-                    style="width: 100%"
-                >
-                  <el-table-column :label="t('common.createdAt')" min-width="168">
-                    <template #default="{ row }">{{ formatDate(row.createdAt) }}</template>
-                  </el-table-column>
-                  <el-table-column
-                      :label="t('pages.userList.packageName')"
-                      min-width="140"
-                      prop="packageName"
-                      show-overflow-tooltip
-                  />
-                  <el-table-column :label="t('pages.userList.appsFlyerAttributionEnabled')" width="100">
-                    <template #default="{ row }">
-                      <el-tag :type="row.attributionEnabled ? 'success' : 'info'" size="small">
-                        {{ row.attributionEnabled ? t('common.yes') : t('common.no') }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column
-                      :label="t('pages.userList.appsFlyerAttributionSource')"
-                      min-width="88"
-                      prop="source"
-                      show-overflow-tooltip
-                  />
-                  <el-table-column
-                      :label="t('pages.userList.appsFlyerAttributionMediaSource')"
-                      min-width="140"
-                      prop="mediaSource"
-                      show-overflow-tooltip
-                  />
-                  <el-table-column
-                      :label="t('pages.userList.appsFlyerAttributionCampaign')"
-                      min-width="140"
-                      prop="campaign"
-                      show-overflow-tooltip
-                  />
-                  <el-table-column
-                      :label="t('pages.userList.appsFlyerAttributionCreativeId')"
-                      min-width="120"
-                      prop="creativeId"
-                      show-overflow-tooltip
-                  />
-                  <el-table-column
-                      :label="t('pages.userList.appsFlyerAttributionDevKey')"
-                      min-width="160"
-                      prop="appsFlyerDevKey"
-                      show-overflow-tooltip
-                  />
-                  <el-table-column
-                      :label="t('pages.userList.appsFlyerAttributionWebViewUserAgent')"
-                      min-width="200"
-                      prop="webViewUserAgent"
-                      show-overflow-tooltip
-                  />
-                  <el-table-column
-                      :label="t('pages.userList.appsFlyerAttributionAdvertisingId')"
-                      min-width="160"
-                      prop="advertisingId"
-                      show-overflow-tooltip
-                  />
-                </el-table>
+                <el-descriptions v-else :column="1" border>
+                  <el-descriptions-item :label="t('pages.userList.clientIpv4')">
+                    {{ detail.registerUrlAttr?.clientIpv4 || '-' }}
+                  </el-descriptions-item>
+                  <el-descriptions-item :label="t('pages.userList.clientIpv6')">
+                    {{ detail.registerUrlAttr?.clientIpv6 || '-' }}
+                  </el-descriptions-item>
+                  <el-descriptions-item :label="t('pages.userList.clientIpsReported')">
+                    <el-tag :type="detail.registerUrlAttr?.clientIpsReported ? 'success' : 'info'" size="small">
+                      {{
+                        detail.registerUrlAttr?.clientIpsReported
+                            ? t('pages.userList.registerUrlAttrAcceptReportedYes')
+                            : t('pages.userList.registerUrlAttrAcceptReportedNo')
+                      }}
+                    </el-tag>
+                  </el-descriptions-item>
+                  <el-descriptions-item :label="t('pages.userList.clientIpAdInfo')">
+                    <pre v-if="detail.registerUrlAttr?.adInfo" class="client-ip-ad-info">{{ detail.registerUrlAttr.adInfo }}</pre>
+                    <span v-else>-</span>
+                  </el-descriptions-item>
+                  <el-descriptions-item :label="t('common.updatedAt')">
+                    {{ formatDate(detail.registerUrlAttr?.updatedAt) }}
+                  </el-descriptions-item>
+                </el-descriptions>
               </el-tab-pane>
             </el-tabs>
           </el-tab-pane>
@@ -389,6 +347,11 @@
               <el-descriptions-item :label="t('pages.userList.rechargeWhitelist')">
                 <el-tag :type="detail.userExt.rechargeWhitelist ? 'success' : 'info'">
                   {{ detail.userExt.rechargeWhitelist ? t('common.yes') : t('common.no') }}
+                </el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item :label="t('pages.userList.appWhitelist')">
+                <el-tag :type="detail.userExt.appWhitelist ? 'success' : 'info'">
+                  {{ detail.userExt.appWhitelist ? t('common.yes') : t('common.no') }}
                 </el-tag>
               </el-descriptions-item>
               <el-descriptions-item :label="t('pages.userList.shortVideoUnsettledIncome')">
@@ -632,9 +595,16 @@ const hasRegisterUrlAttr = computed(() => {
   )
 })
 
-const hasAppsFlyerAttributionReports = computed(
-  () => (detail.value?.appsFlyerAttributionReports?.length ?? 0) > 0,
-)
+const hasClientIpReport = computed(() => {
+  const row = detail.value?.registerUrlAttr
+  if (!row) return false
+  return Boolean(
+    row.clientIpsReported
+    || (row.clientIpv4 ?? '').trim()
+    || (row.clientIpv6 ?? '').trim()
+    || (row.adInfo ?? '').trim(),
+  )
+})
 
 const hasPromotionAttribution = computed(() => {
   const row = detail.value?.promotionAttribution
@@ -837,6 +807,13 @@ onActivated(() => {
   margin-bottom: 12px;
   font-weight: 600;
   color: var(--el-text-color-primary);
+}
+
+.client-ip-ad-info {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: inherit;
 }
 
 .wallet-panel {

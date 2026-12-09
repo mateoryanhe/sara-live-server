@@ -241,6 +241,10 @@
             <DailyLivePanel :active="activeTab === 'dailyEffectiveLive'" :anchor-id="anchorId"/>
           </el-tab-pane>
 
+          <el-tab-pane :label="t('pages.anchorList.tabOneToOneVideoCall')" lazy name="oneToOneVideoCall">
+            <OneToOneCallPanel :active="activeTab === 'oneToOneVideoCall'" :anchor-id="anchorId"/>
+          </el-tab-pane>
+
           <el-tab-pane :label="t('pages.anchorList.tabLiveRecord')" lazy name="liveRecord">
             <LiveRecordPanel :active="activeTab === 'liveRecord'" :anchor-id="anchorId"/>
           </el-tab-pane>
@@ -299,6 +303,7 @@ import {accountApi} from '@/api'
 import IncomePanel from './anchor-detail-income-panel.vue'
 import DailyLivePanel from './anchor-detail-daily-live-panel.vue'
 import LiveRecordPanel from './anchor-detail-live-record-panel.vue'
+import OneToOneCallPanel from './anchor-detail-one-to-one-call-panel.vue'
 import SettlementLogPanel from './anchor-detail-settlement-log-panel.vue'
 import ShortVideoPanel from './anchor-detail-short-video-panel.vue'
 import OneToOnePanel from './anchor-detail-one-to-one-panel.vue'
@@ -335,6 +340,7 @@ const ANCHOR_DETAIL_TAB_NAMES = new Set([
   'incomeSettled',
   'incomeTotal',
   'dailyEffectiveLive',
+  'oneToOneVideoCall',
   'liveRecord',
   'settlementLog',
   'shortVideo',

@@ -89,6 +89,7 @@
 | `studio` | 直播间送礼 | 需要登录 | `POST /liveRoom/sendGift` | `POST /sofie/studio/postPresent` |
 | `studio` | 给指定主播送礼 | 需要登录 | `POST /liveRoom/sendGiftToAnchor` | `POST /sofie/studio/postPresentToHost` |
 | `studio` | 直播间文字消息 | 需要登录 | `POST /liveRoom/sendChat` | `POST /sofie/studio/postChat` |
+| `studio` | 私密房文字消息 | 需要登录 | `POST /liveRoom/sendPrivateRoomChat` | `POST /sofie/studio/postPrivateChat` |
 | `studio` | 付费弹幕 | 需要登录 | `POST /liveRoom/sendPaidDanmaku` | `POST /sofie/studio/postPaidBullet` |
 | `studio` | 禁言观众 | 需要登录 | `POST /liveRoom/setAudienceMute` | `POST /sofie/studio/silenceViewer` |
 | `studio` | 取消禁言 | 需要登录 | `POST /liveRoom/cancelAudienceMute` | `POST /sofie/studio/unsilenceViewer` |
@@ -111,6 +112,8 @@
 | `session` | 呼叫超时 | 需要登录 | `POST /call/callTimeout` | `POST /sofie/session/markInviteTimeout` |
 | `session` | 通话心跳 | 需要登录 | `POST /call/callHeart` | `POST /sofie/session/keepAlive` |
 | `session` | 结束通话 | 需要登录 | `POST /call/endCall` | `POST /sofie/session/hangUp` |
+| `session` | 存储1v1通话截屏 | 需要登录 | `POST /call/saveCallScreenshot` | `POST /sofie/session/saveDirectShot` |
+| `session` | 查询1v1截屏频率 | 需要登录 | `POST /call/getCallScreenshotInterval` | `POST /sofie/session/fetchShotPace` |
 | `inbox` | 发送私信 | 需要登录 | `POST /message/sendPrivateMessage` | `POST /sofie/inbox/postDirectNote` |
 | `inbox` | 私信未读列表 | 需要登录 | `POST /message/privateMessageUnreadList` | `POST /sofie/inbox/browseUnreadNotes` |
 | `inbox` | 按发送者查私信 | 需要登录 | `POST /message/privateMessageBySender` | `POST /sofie/inbox/browseNotesByPeer` |

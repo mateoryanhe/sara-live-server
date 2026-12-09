@@ -6,26 +6,27 @@ import (
 
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gctx"
-	"xr-game-server/entity/call"
 	"xr-game-server/dao/liveroomdao"
+	"xr-game-server/entity/call"
 	userentity "xr-game-server/entity/user"
 )
 
 // CallOrderCMSListFilter CMS通话订单查询条件
 type CallOrderCMSListFilter struct {
-	CallerId      uint64
-	ReceiverId    uint64
-	ReceiverIds   []uint64
-	Visibility liveroomdao.CMSAnchorRoomVisibilityScope
-	Keyword    string
-	CostFilter uint8 // 0=全部 1=总费用>0 2=总费用=0
-	Source     uint8
-	Status     uint8
-	CallType   uint8
-	StartTime  int64
-	EndTime    int64
-	PageIndex  int
-	PageSize   int
+	CallerId    uint64
+	ReceiverId  uint64
+	ReceiverIds []uint64
+	Visibility  liveroomdao.CMSAnchorRoomVisibilityScope
+	Keyword     string
+	CostFilter  uint8 // 0=全部 1=总费用>0 2=总费用=0
+	Source      uint8
+	Status      uint8
+	CallType    uint8
+	StartTime   int64
+	EndTime     int64
+	PartyId     uint64
+	PageIndex   int
+	PageSize    int
 }
 
 // CallOrderCMSList CMS分页查询通话订单(按ID倒序)
@@ -61,6 +62,9 @@ func CallOrderCMSList(f *CallOrderCMSListFilter) (int, []*entity.CallOrder) {
 	}
 	if f.CallerId > 0 {
 		m = m.Where(colPrefix+string(entity.CallOrderCallerId)+" = ?", f.CallerId)
+	}
+	if f.PartyId > 0 {
+		m = m.Where("("+colPrefix+string(entity.CallOrderCallerId)+" = ? OR "+colPrefix+string(entity.CallOrderReceiverId)+" = ?)", f.PartyId, f.PartyId)
 	}
 	if len(f.ReceiverIds) > 0 {
 		m = m.Where(colPrefix+string(entity.CallOrderReceiverId)+" IN (?)", f.ReceiverIds)

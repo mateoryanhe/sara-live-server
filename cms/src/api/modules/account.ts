@@ -33,6 +33,7 @@ import type {
     OffShelfLiveRoomWithAutoOnShelfRes,
     SetLiveRoomStatusRes,
     SetRechargeWhitelistReq,
+    SetAppWhitelistReq,
     SetSeniorAnchorReq,
     SetPlatformAnchorTypeReq,
     SetPlatformAnchorTypeRes,
@@ -169,6 +170,10 @@ const accountApi = {
 
     setRechargeWhitelist: (data: SetRechargeWhitelistReq) => {
         return request.post<boolean>('/account/setRechargeWhitelist', data)
+    },
+
+    setAppWhitelist: (data: SetAppWhitelistReq) => {
+        return request.post<boolean>('/account/setAppWhitelist', data)
     },
 
     // 上架/下架主播直播间

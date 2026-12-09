@@ -51,6 +51,8 @@ const (
 	LiveRoomCallAccepted = 27
 	//视频通话结束推送(推送给对方)
 	LiveRoomCallEnded = 28
+	//私密房文字消息推送(推送给发送者与目标用户)
+	LiveRoomPrivateChat = 29
 	//给指定主播送礼推送(推送给发送者与主播)
 	LiveRoomDirectGift = 30
 	//视频通话开始推送(推送给呼叫者与接听者)

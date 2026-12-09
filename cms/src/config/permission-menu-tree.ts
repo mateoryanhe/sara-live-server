@@ -58,7 +58,7 @@ const USER_LIST_BUTTON_GROUPS: readonly PermissionButtonGroupDef[] = [
     {
         id: 'account',
         titleKey: 'pages.moduleList.groupAccount',
-        buttonKeys: ['ban', 'rankOff', 'rankOn', 'rechargeWhitelistOn', 'rechargeWhitelistOff', 'cancel', 'setUserType', 'setCoinMerchantUserType', 'uploadAvatar'],
+        buttonKeys: ['ban', 'rankOff', 'rankOn', 'rechargeWhitelistOn', 'rechargeWhitelistOff', 'appWhitelistOn', 'cancel', 'setUserType', 'setCoinMerchantUserType', 'uploadAvatar'],
     },
 ]
 
@@ -195,7 +195,7 @@ export const PERMISSION_MENU_TREE: PermissionMenuNode[] = [
                 ],
             }),
             page('GuildAnchorListManagement', {
-                subPages: [{pageName: 'AnchorDetail'}, {pageName: 'AnchorLiveRecordDetail'}],
+                subPages: [{pageName: 'AnchorDetail'}, {pageName: 'AnchorLiveRecordDetail'}, {pageName: 'AnchorCallScreenshot'}],
             }),
             page('PlatformAnchorList'),
             page('OneToOneRoomManagement'),
@@ -354,7 +354,7 @@ export const PERMISSION_MENU_TREE: PermissionMenuNode[] = [
         children: [
             group('frontend-config', 'menu.FrontendConfigGroup', [
                 page('AnchorListManagement', {
-                    subPages: [{pageName: 'AnchorDetail'}, {pageName: 'AnchorLiveRecordDetail'}],
+                    subPages: [{pageName: 'AnchorDetail'}, {pageName: 'AnchorLiveRecordDetail'}, {pageName: 'AnchorCallScreenshot'}],
                 }),
                 page('BotAnchorManagement'),
                 page('StaticCacheCfgManagement'),
