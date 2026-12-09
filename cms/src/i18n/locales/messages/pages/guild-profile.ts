@@ -9,6 +9,7 @@ const zh = {
   description: '简介',
   lastUpdated: '最近更新',
   unsettledTotalIncome: '未结算总流水',
+  totalSocialIncome: '社交流水累计',
   viewAnchors: '查询名下主播',
 } as const
 
@@ -23,6 +24,7 @@ export const guildProfileMessages = definePageMessages(
     description: 'Description',
     lastUpdated: 'Last Updated',
     unsettledTotalIncome: 'Unsettled Total Income',
+    totalSocialIncome: 'Social Income Total',
     viewAnchors: 'View Anchors',
   },
   {
@@ -34,6 +36,7 @@ export const guildProfileMessages = definePageMessages(
     description: 'Descripción',
     lastUpdated: 'Última actualización',
     unsettledTotalIncome: 'Ingresos totales no liquidados',
+    totalSocialIncome: 'Ingresos sociales acumulados',
     viewAnchors: 'Ver anclas',
   },
   {
@@ -45,6 +48,7 @@ export const guildProfileMessages = definePageMessages(
     description: 'Descrição',
     lastUpdated: 'Última atualização',
     unsettledTotalIncome: 'Receita total não liquidada',
+    totalSocialIncome: 'Receita social acumulada',
     viewAnchors: 'Ver âncoras',
   },
   {
@@ -56,6 +60,7 @@ export const guildProfileMessages = definePageMessages(
     description: 'विवरण',
     lastUpdated: 'अंतिम अपडेट',
     unsettledTotalIncome: 'अनिपटारा कुल आय',
+    totalSocialIncome: 'सोशल आय संचित',
     viewAnchors: 'एंकर देखें',
   },
   {
@@ -67,6 +72,7 @@ export const guildProfileMessages = definePageMessages(
     description: 'Deskripsi',
     lastUpdated: 'Terakhir diperbarui',
     unsettledTotalIncome: 'Total pendapatan belum diselesaikan',
+    totalSocialIncome: 'Total pendapatan sosial',
     viewAnchors: 'Lihat anchor',
   },
 )

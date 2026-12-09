@@ -1582,6 +1582,7 @@ export interface MyGuildProfile {
     name: string
     description: string
     unsettledTotalIncome?: number
+    totalSocialIncome?: number
     updatedAt?: string
 }
 

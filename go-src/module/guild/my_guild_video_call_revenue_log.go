@@ -3,18 +3,18 @@ package guild
 import (
 	"context"
 
-	"xr-game-server/core/httpserver"
 	"xr-game-server/dao/guilddao"
 	"xr-game-server/dao/liveroomdao"
 	"xr-game-server/dao/userinfodao"
 	"xr-game-server/dto/guilddto"
 	liveentity "xr-game-server/entity/live"
 	"xr-game-server/errercode"
+	"xr-game-server/module/upload"
 )
 
-// GetMyGuildAnchorVideoCallRevenueLogList 分页查询当前 CMS 用户工会名下主播的未结算视频通话收入。
-// 数据在 live_room_income_unsettleds，周结算会清零。直查库，缓存有该主播则回填。
-func GetMyGuildAnchorVideoCallRevenueLogList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallRevenueLogListReq) (*httpserver.CMSQueryResp, error) {
+// GetMyGuildAnchorVideoCallRevenueLogList 分页查询当前 CMS 用户工会名下全部主播的未结算收入(视频通话等可为0)。
+// 以 live_rooms 为准；金额读 live_room_income_unsettleds（周结算清零），缓存有则回填。
+func GetMyGuildAnchorVideoCallRevenueLogList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallRevenueLogListReq) (*guilddto.CMSMyGuildAnchorVideoCallRevenueLogListRes, error) {
 	if req == nil {
 		req = &guilddto.CMSMyGuildAnchorVideoCallRevenueLogListReq{}
 	}
@@ -30,28 +30,31 @@ func GetMyGuildAnchorVideoCallRevenueLogList(ctx context.Context, req *guilddto.
 		guildIds = []uint64{filterGuildId}
 	}
 	total, rows := liveroomdao.GuildAnchorUnsettledVideoCallList(guildIds, parseGuildIdFilter(req.RoomId), req.PageIndex, req.PageSize)
-	return httpserver.NewCMSQueryResp(total, toVideoCallUnsettledItems(rows)), nil
+	return &guilddto.CMSMyGuildAnchorVideoCallRevenueLogListRes{
+		Total: total,
+		Data:  toVideoCallUnsettledItems(rows),
+	}, nil
 }
 
-// GetMyGuildAnchorVideoCallTotalList 分页查询当前 CMS 用户工会名下主播的未结算视频通话累计。
-// 数据在 live_room_income_unsettleds，周结算清零。直查库，缓存有该主播则回填。
-func GetMyGuildAnchorVideoCallTotalList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallTotalListReq) (*httpserver.CMSQueryResp, error) {
-	if req == nil {
-		req = &guilddto.CMSMyGuildAnchorVideoCallTotalListReq{}
-	}
+// GetMyGuildAnchorVideoCallTotalList 查询当前 CMS 用户担任会长的工会名称与未结算社交流水累计。
+func GetMyGuildAnchorVideoCallTotalList(ctx context.Context, _ *guilddto.CMSMyGuildAnchorVideoCallTotalListReq) (*guilddto.CMSMyGuildAnchorVideoCallTotalListRes, error) {
 	cmsUserId, err := getCMSUserId(ctx)
 	if err != nil {
 		return nil, err
 	}
-	guildIds := collectOwnedGuildIds(guilddao.ListGuildsByLeaderId(cmsUserId))
-	if filterGuildId := parseGuildIdFilter(req.GuildId); filterGuildId > 0 {
-		if !containsGuildId(guildIds, filterGuildId) {
-			return nil, errercode.CreateCode(errercode.NoPermission)
+	rows := guilddao.ListGuildsByLeaderId(cmsUserId)
+	list := make([]*guilddto.MyGuildSocialIncomeItem, 0, len(rows))
+	for _, row := range rows {
+		if row == nil || row.ID == 0 {
+			continue
 		}
-		guildIds = []uint64{filterGuildId}
+		item := &guilddto.MyGuildSocialIncomeItem{GuildName: row.Name}
+		if income := liveroomdao.GetGuildIncomeUnsettledForCMS(row.ID); income != nil {
+			item.TotalSocialIncome = income.TotalSocialIncome
+		}
+		list = append(list, item)
 	}
-	total, rows := liveroomdao.GuildAnchorUnsettledVideoCallList(guildIds, parseGuildIdFilter(req.RoomId), req.PageIndex, req.PageSize)
-	return httpserver.NewCMSQueryResp(total, toVideoCallTotalItems(rows)), nil
+	return &guilddto.CMSMyGuildAnchorVideoCallTotalListRes{List: list}, nil
 }
 
 func toVideoCallUnsettledItems(rows []*liveentity.LiveRoomIncomeUnsettled) []*guilddto.MyGuildAnchorVideoCallUnsettledItem {
@@ -71,6 +74,7 @@ func toVideoCallUnsettledItems(rows []*liveentity.LiveRoomIncomeUnsettled) []*gu
 		item := &guilddto.MyGuildAnchorVideoCallUnsettledItem{
 			RoomId:                      row.ID,
 			GuildId:                     guildIdMap[row.ID],
+			TotalSocialIncome:           row.TotalSocialIncome,
 			TotalVideoCallIncome:        row.TotalVideoCallIncome,
 			TotalVideoCallTicketIncome:  row.TotalVideoCallTicketIncome,
 			TotalVideoCallBillingIncome: row.TotalVideoCallBillingIncome,
@@ -81,41 +85,7 @@ func toVideoCallUnsettledItems(rows []*liveentity.LiveRoomIncomeUnsettled) []*gu
 		}
 		if profile := profiles[row.ID]; profile != nil {
 			item.Nickname = profile.Nickname
-			item.Avatar = profile.Avatar
-		}
-		list = append(list, item)
-	}
-	return list
-}
-
-func toVideoCallTotalItems(rows []*liveentity.LiveRoomIncomeUnsettled) []*guilddto.MyGuildAnchorVideoCallTotalItem {
-	ids := make([]uint64, 0, len(rows))
-	for _, row := range rows {
-		if row != nil && row.ID > 0 {
-			ids = append(ids, row.ID)
-		}
-	}
-	profiles := userinfodao.GetUserProfileMapByUserIds(ids)
-	guildIdMap := liveroomdao.GetGuildIdMapByRoomIds(ids)
-	list := make([]*guilddto.MyGuildAnchorVideoCallTotalItem, 0, len(rows))
-	for _, row := range rows {
-		if row == nil || row.ID == 0 {
-			continue
-		}
-		item := &guilddto.MyGuildAnchorVideoCallTotalItem{
-			RoomId:                      row.ID,
-			GuildId:                     guildIdMap[row.ID],
-			TotalVideoCallIncome:        row.TotalVideoCallIncome,
-			TotalVideoCallTicketIncome:  row.TotalVideoCallTicketIncome,
-			TotalVideoCallBillingIncome: row.TotalVideoCallBillingIncome,
-		}
-		if !row.UpdatedAt.IsZero() {
-			updatedAt := row.UpdatedAt
-			item.UpdatedAt = &updatedAt
-		}
-		if profile := profiles[row.ID]; profile != nil {
-			item.Nickname = profile.Nickname
-			item.Avatar = profile.Avatar
+			item.Avatar = upload.ResolveAvatarUrlForUser(row.ID, profile.Avatar)
 		}
 		list = append(list, item)
 	}

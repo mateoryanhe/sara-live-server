@@ -84,25 +84,20 @@ func toMyGuildProfileItem(guild *entity.LiveGuild) *guilddto.MyGuildProfileItem 
 	if !guild.UpdatedAt.IsZero() {
 		updatedAt = guild.UpdatedAt.Format("2006-01-02 15:04:05")
 	}
-	return &guilddto.MyGuildProfileItem{
-		ID:                   strconv.FormatUint(guild.ID, 10),
-		Name:                 guild.Name,
-		Description:          guild.Description,
-		UnsettledTotalIncome: resolveGuildUnsettledTotalIncome(guild),
-		UpdatedAt:            updatedAt,
-	}
-}
-
-func resolveGuildUnsettledTotalIncome(guild *entity.LiveGuild) float64 {
-	if guild == nil || guild.ID == 0 {
-		return 0
+	item := &guilddto.MyGuildProfileItem{
+		ID:          strconv.FormatUint(guild.ID, 10),
+		Name:        guild.Name,
+		Description: guild.Description,
+		UpdatedAt:   updatedAt,
 	}
 	row := liveroomdao.GetGuildIncomeUnsettledForCMS(guild.ID)
-	if row == nil {
-		return 0
+	if row != nil {
+		item.TotalSocialIncome = row.TotalSocialIncome
+		if guild.GuildType == entity.LiveGuildTypeCoinMerchant {
+			item.UnsettledTotalIncome = row.TotalGiftIncome
+		} else {
+			item.UnsettledTotalIncome = row.TotalIncome
+		}
 	}
-	if guild.GuildType == entity.LiveGuildTypeCoinMerchant {
-		return row.TotalGiftIncome
-	}
-	return row.TotalIncome
+	return item
 }

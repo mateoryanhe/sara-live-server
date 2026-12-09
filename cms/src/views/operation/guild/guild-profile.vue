@@ -27,6 +27,11 @@
               <span class="money-amount">{{ formatWalletBalance(row.unsettledTotalIncome) }}</span>
             </template>
           </el-table-column>
+          <el-table-column :label="t('pages.guildProfile.totalSocialIncome')" align="right" min-width="140">
+            <template #default="{ row }">
+              <span class="money-amount">{{ formatWalletBalance(row.totalSocialIncome) }}</span>
+            </template>
+          </el-table-column>
           <el-table-column :label="t('pages.guildProfile.description')" min-width="180" prop="description" show-overflow-tooltip/>
           
           <el-table-column :label="t('pages.guildProfile.lastUpdated')" prop="updatedAt" width="170"/>

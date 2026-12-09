@@ -94,12 +94,12 @@ func (c *GuildController) CMSMyGuildAnchorIncomeSettlementLogList(ctx context.Co
 }
 
 // CMSMyGuildAnchorVideoCallRevenueLogList 分页查询当前用户工会名下主播未结算视频通话收入流水
-func (c *GuildController) CMSMyGuildAnchorVideoCallRevenueLogList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallRevenueLogListReq) (*httpserver.CMSQueryResp, error) {
+func (c *GuildController) CMSMyGuildAnchorVideoCallRevenueLogList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallRevenueLogListReq) (*guilddto.CMSMyGuildAnchorVideoCallRevenueLogListRes, error) {
 	return guild.GetMyGuildAnchorVideoCallRevenueLogList(ctx, req)
 }
 
-// CMSMyGuildAnchorVideoCallTotalList 分页查询当前用户工会名下主播未结算视频通话累计
-func (c *GuildController) CMSMyGuildAnchorVideoCallTotalList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallTotalListReq) (*httpserver.CMSQueryResp, error) {
+// CMSMyGuildAnchorVideoCallTotalList 查询当前用户工会名称与社交流水累计
+func (c *GuildController) CMSMyGuildAnchorVideoCallTotalList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallTotalListReq) (*guilddto.CMSMyGuildAnchorVideoCallTotalListRes, error) {
 	return guild.GetMyGuildAnchorVideoCallTotalList(ctx, req)
 }
 

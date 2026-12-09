@@ -13,6 +13,7 @@ type MyGuildProfileItem struct {
 	Name                 string  `json:"name"`
 	Description          string  `json:"description"`
 	UnsettledTotalIncome float64 `json:"unsettledTotalIncome" dc:"未结算总流水"`
+	TotalSocialIncome    float64 `json:"totalSocialIncome" dc:"社交流水累计(未结算,礼物/付费弹幕/视频通话等)"`
 	UpdatedAt            string  `json:"updatedAt"`
 }
 
