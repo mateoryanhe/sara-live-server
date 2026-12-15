@@ -1,6 +1,8 @@
 package cfgdao
 
 import (
+	"strings"
+
 	"github.com/gogf/gf/v2/frame/g"
 	"xr-game-server/entity"
 )
@@ -21,7 +23,7 @@ func DeleteAppPkg(id uint64) error {
 
 func GetAllAppPkgPrivacyPolicy() []*entity.AppPkgPrivacyPolicyCfg {
 	var rows []*entity.AppPkgPrivacyPolicyCfg
-	_ = g.DB().Model(string(entity.TbAppPkgPrivacyPolicy)).Order("id asc").Scan(&rows)
+	_ = g.DB().Model(string(entity.TbAppPkgPrivacyPolicy)).Order("package_name asc").Scan(&rows)
 	return rows
 }
 
@@ -48,6 +50,27 @@ func SaveAppPkgEntry(row *entity.AppPkgEntryCfg) error {
 
 func DeleteAppPkgEntryByPackageName(packageName string) error {
 	_, err := g.DB().Model(string(entity.TbAppPkgEntry)).Where("package_name", packageName).Delete()
+	return err
+}
+
+func GetAppPkgOfficialSiteDeployCfg(packageName string) *entity.AppPkgOfficialSiteDeployCfg {
+	var row entity.AppPkgOfficialSiteDeployCfg
+	if err := g.DB().Model(string(entity.TbAppPkgOfficialSiteDeployCfg)).Where("package_name", packageName).Scan(&row); err != nil || row.PackageName == "" {
+		return nil
+	}
+	return &row
+}
+
+func SaveAppPkgOfficialSiteDeployCfg(row *entity.AppPkgOfficialSiteDeployCfg) error {
+	if row == nil || strings.TrimSpace(row.PackageName) == "" {
+		return nil
+	}
+	_, err := g.DB().Model(string(entity.TbAppPkgOfficialSiteDeployCfg)).Save(row)
+	return err
+}
+
+func DeleteAppPkgOfficialSiteDeployCfgByPackageName(packageName string) error {
+	_, err := g.DB().Model(string(entity.TbAppPkgOfficialSiteDeployCfg)).Where("package_name", packageName).Delete()
 	return err
 }
 

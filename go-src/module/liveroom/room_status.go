@@ -231,7 +231,6 @@ func QueryOffShelfLiveRoomList(_ context.Context, req *accountdto.QueryOffShelfL
 			item.TotalGiftIncome = income.TotalGiftIncome
 			item.TotalPaidDanmakuIncome = income.TotalPaidDanmakuIncome
 			item.TotalVideoCallIncome = income.TotalVideoCallIncome
-			item.TotalVideoCallTicketIncome = income.TotalVideoCallTicketIncome
 			item.TotalVideoCallBillingIncome = income.TotalVideoCallBillingIncome
 		}
 		list = append(list, item)

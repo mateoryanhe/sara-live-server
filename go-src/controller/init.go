@@ -100,6 +100,7 @@ func Init() {
 	initAnchorGameShareCfgCMSController()            // 游戏流水档位分佣配置(CMS)
 	initLiveRevenueShareCfgCMSController()           // 流水分佣配置(CMS)
 	initPreloadCfgCMSController()                    // 预热配置(CMS)
+	initCdnCachePurgeCMSController()                 // Cloudflare CDN 缓存清除配置(CMS)
 	initStaticCacheCfgCMSController()                // 静态网页缓存配置(CMS)
 	initDomainSiteRegistryCMSController()            // 域名静态目录注册表热刷新(CMS)
 	initGiftController()                             // 礼物配置(CMS)

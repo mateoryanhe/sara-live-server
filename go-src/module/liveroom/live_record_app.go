@@ -26,7 +26,6 @@ func ToAppItem(v *entity.LiveRecord) *liverecorddto.AppLiveRecordItem {
 		TotalGiftIncome:             v.TotalGiftIncome,
 		TotalPaidDanmakuIncome:      v.TotalPaidDanmakuIncome,
 		TotalVideoCallIncome:        v.TotalVideoCallIncome,
-		TotalVideoCallTicketIncome:  v.TotalVideoCallTicketIncome,
 		TotalVideoCallBillingIncome: v.TotalVideoCallBillingIncome,
 		TotalGameBet:                v.TotalGameBet,
 		TotalGiftSender:             v.TotalGiftSender,

@@ -34,7 +34,6 @@ type CMSLiveRecordItem struct {
 	TotalGiftIncome             float64    `json:"totalGiftIncome"`
 	TotalPaidDanmakuIncome      float64    `json:"totalPaidDanmakuIncome"`
 	TotalVideoCallIncome        float64    `json:"totalVideoCallIncome"`
-	TotalVideoCallTicketIncome  float64    `json:"totalVideoCallTicketIncome"`
 	TotalVideoCallBillingIncome float64    `json:"totalVideoCallBillingIncome"`
 	TotalGameBet                float64    `json:"totalGameBet"`
 	TotalGiftSender             uint64     `json:"totalGiftSender"`

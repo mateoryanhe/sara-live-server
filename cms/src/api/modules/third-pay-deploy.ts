@@ -16,6 +16,8 @@ export interface DeployThirdPayZipRes {
     dirCount: number
     deployPath: string
     urlPrefix: string
+    cdnPurgeStatus?: 'ok' | 'skipped' | 'failed'
+    cdnPurgeMessage?: string
 }
 
 export interface GetThirdPayDeployInfoRes {

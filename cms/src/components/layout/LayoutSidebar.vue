@@ -381,7 +381,7 @@ const hasMenuPermission = (moduleName: string) => {
             </el-menu-item>
         </el-sub-menu>
         <el-sub-menu
-            v-if="hasMenuPermission('GiftManagement') || hasMenuPermission('LuckyGiftPoolCfgManagement') || hasMenuPermission('LuckyGiftPoolPendingBalanceList') || hasMenuPermission('AgoraCfgManagement') || hasMenuPermission('PrivateRoomBillingManagement') || hasMenuPermission('LiveCfgManagement') || hasMenuPermission('LiveRoomTagManagement') || hasMenuPermission('VoiceChatMicSeatTierManagement') || hasMenuPermission('AnchorVideoPriceTierManagement')"
+            v-if="hasMenuPermission('GiftManagement') || hasMenuPermission('LuckyGiftPoolCfgManagement') || hasMenuPermission('LuckyGiftPoolPendingBalanceList') || hasMenuPermission('AgoraCfgManagement') || hasMenuPermission('PrivateRoomBillingManagement') || hasMenuPermission('LiveCfgManagement') || hasMenuPermission('LiveOneToOneCfgManagement') || hasMenuPermission('LiveRoomTagManagement') || hasMenuPermission('VoiceChatMicSeatTierManagement') || hasMenuPermission('AnchorVideoPriceTierManagement')"
             index="/live">
           <template #title>
             <el-icon>
@@ -424,6 +424,12 @@ const hasMenuPermission = (moduleName: string) => {
               <VideoCamera/>
             </el-icon>
             <span>{{ t('menu.LiveCfgManagement') }}</span>
+          </el-menu-item>
+          <el-menu-item v-if="hasMenuPermission('LiveOneToOneCfgManagement')" index="/live/live-config/one-to-one-config">
+            <el-icon>
+              <VideoCamera/>
+            </el-icon>
+            <span>{{ t('menu.LiveOneToOneCfgManagement') }}</span>
           </el-menu-item>
           <el-menu-item v-if="hasMenuPermission('LiveRoomTagManagement')" index="/live/live-room-tag/live-room-tag-list">
             <el-icon>
@@ -950,7 +956,7 @@ const hasMenuPermission = (moduleName: string) => {
           </el-menu-item>
         </el-sub-menu>
         <el-sub-menu
-            v-if="hasMenuPermission('RandomNicknameManagement') || hasMenuPermission('AppTokenConfig') || hasMenuPermission('AccountCfgManagement') || hasMenuPermission('AttributionReportCfgManagement') || hasMenuPermission('SimulatorCpuKeywordManagement') || hasMenuPermission('DeviceRegisterRiskCfgManagement') || hasMenuPermission('ServerRuntimeCfgManagement') || hasMenuPermission('PreloadCfgManagement') || hasMenuPermission('TextModerationCfgManagement') || hasMenuPermission('GooglePlayCfgManagement') || hasMenuPermission('MetaPixelCfgManagement') || hasMenuPermission('HaiPayCfgManagement') || hasMenuPermission('UploadResourceCfgManagement') || hasMenuPermission('CMSDomainMappingManagement') || hasMenuPermission('ExtraDomainMappingManagement') || hasMenuPermission('HostTlsMappingManagement') || hasMenuPermission('CountryFlagDeployManagement') || hasMenuPermission('DataSyncCfgManagement') || hasMenuPermission('DbBackupCfgManagement') || hasMenuPermission('ResourceMonitor') || hasMenuPermission('ProcessDownLogListManagement') || hasMenuPermission('ServerLogExplorer') || hasMenuPermission('CfEmailCfgManagement')"
+            v-if="hasMenuPermission('RandomNicknameManagement') || hasMenuPermission('AppTokenConfig') || hasMenuPermission('AccountCfgManagement') || hasMenuPermission('AttributionReportCfgManagement') || hasMenuPermission('SimulatorCpuKeywordManagement') || hasMenuPermission('DeviceRegisterRiskCfgManagement') || hasMenuPermission('ServerRuntimeCfgManagement') || hasMenuPermission('PreloadCfgManagement') || hasMenuPermission('TextModerationCfgManagement') || hasMenuPermission('GooglePlayCfgManagement') || hasMenuPermission('MetaPixelCfgManagement') || hasMenuPermission('HaiPayCfgManagement') || hasMenuPermission('UploadResourceCfgManagement') || hasMenuPermission('CMSDomainMappingManagement') || hasMenuPermission('ExtraDomainMappingManagement') || hasMenuPermission('HostTlsMappingManagement') || hasMenuPermission('CountryFlagDeployManagement') || hasMenuPermission('DataSyncCfgManagement') || hasMenuPermission('DbBackupCfgManagement') || hasMenuPermission('ResourceMonitor') || hasMenuPermission('ProcessDownLogListManagement') || hasMenuPermission('ServerLogExplorer') || hasMenuPermission('CfEmailCfgManagement') || hasMenuPermission('CdnCachePurgeCfgManagement')"
             index="/config">
           <template #title>
             <el-icon>
@@ -1027,7 +1033,7 @@ const hasMenuPermission = (moduleName: string) => {
             </el-menu-item>
           </el-sub-menu>
           <el-sub-menu
-              v-if="hasMenuPermission('GooglePlayCfgManagement') || hasMenuPermission('MetaPixelCfgManagement') || hasMenuPermission('HaiPayCfgManagement') || hasMenuPermission('UploadResourceCfgManagement') || hasMenuPermission('CMSDomainMappingManagement') || hasMenuPermission('ExtraDomainMappingManagement') || hasMenuPermission('HostTlsMappingManagement') || hasMenuPermission('CountryFlagDeployManagement') || hasMenuPermission('DataSyncCfgManagement') || hasMenuPermission('DbBackupCfgManagement') || hasMenuPermission('CfEmailCfgManagement')"
+              v-if="hasMenuPermission('GooglePlayCfgManagement') || hasMenuPermission('MetaPixelCfgManagement') || hasMenuPermission('HaiPayCfgManagement') || hasMenuPermission('UploadResourceCfgManagement') || hasMenuPermission('CMSDomainMappingManagement') || hasMenuPermission('ExtraDomainMappingManagement') || hasMenuPermission('HostTlsMappingManagement') || hasMenuPermission('CountryFlagDeployManagement') || hasMenuPermission('DataSyncCfgManagement') || hasMenuPermission('DbBackupCfgManagement') || hasMenuPermission('CfEmailCfgManagement') || hasMenuPermission('CdnCachePurgeCfgManagement')"
               index="/config/group/platform">
             <template #title>
               <el-icon>
@@ -1058,6 +1064,12 @@ const hasMenuPermission = (moduleName: string) => {
                 <Document/>
               </el-icon>
               <span>{{ t('menu.CfEmailCfgManagement') }}</span>
+            </el-menu-item>
+            <el-menu-item v-if="hasMenuPermission('CdnCachePurgeCfgManagement')" index="/config/cdn-cache-purge">
+              <el-icon>
+                <Refresh/>
+              </el-icon>
+              <span>{{ t('menu.CdnCachePurgeCfgManagement') }}</span>
             </el-menu-item>
             <el-menu-item v-if="hasMenuPermission('UploadResourceCfgManagement')" index="/config/upload-resource">
               <el-icon>

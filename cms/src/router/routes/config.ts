@@ -147,6 +147,12 @@ export const configRoutes: RouteRecordRaw = {
             meta: {title: 'Amazon SES邮件'},
         },
         {
+            path: 'cdn-cache-purge',
+            name: 'CdnCachePurgeCfgManagement',
+            component: () => import('@/views/config/cdn-cache-purge.vue'),
+            meta: {title: 'CDN缓存清除'},
+        },
+        {
             path: 'db-backup',
             name: 'DbBackupCfgManagement',
             component: () => import('@/views/config/db-backup.vue'),

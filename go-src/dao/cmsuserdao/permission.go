@@ -213,6 +213,14 @@ func cmsApiPermissionAliasPaths(apiPath string) []string {
 		return []string{"/rechargeOrder/createChannelRechargeOrderTest"}
 	case "/officialSiteDeploy/initFileUpload", "/officialSiteDeploy/uploadFileChunk", "/officialSiteDeploy/completeFileUpload", "/officialSiteDeploy/abortFileUpload":
 		return []string{"/officialSiteDeploy/deployZip"}
+	case "/appPkg/getAppPkgOfficialSiteDeployInfo":
+		return []string{"/officialSiteDeploy/getOfficialSiteDeployInfo", "/appPkg/appPkgList"}
+	case "/appPkg/saveAppPkgOfficialSiteDeployCfg":
+		return []string{"/officialSiteDeploy/saveOfficialSiteDeployCfg"}
+	case "/appPkg/deployAppPkgOfficialSiteZip":
+		return []string{"/officialSiteDeploy/deployZip"}
+	case "/appPkg/initAppPkgOfficialSiteFileUpload", "/appPkg/uploadAppPkgOfficialSiteFileChunk", "/appPkg/completeAppPkgOfficialSiteFileUpload", "/appPkg/abortAppPkgOfficialSiteFileUpload":
+		return []string{"/appPkg/deployAppPkgOfficialSiteZip", "/officialSiteDeploy/deployZip"}
 	case "/thirdPayOfficialSiteDeploy/initFileUpload", "/thirdPayOfficialSiteDeploy/uploadFileChunk", "/thirdPayOfficialSiteDeploy/completeFileUpload", "/thirdPayOfficialSiteDeploy/abortFileUpload":
 		return []string{"/thirdPayOfficialSiteDeploy/deployZip"}
 	case "/sofieOfficialSiteDeploy/initFileUpload", "/sofieOfficialSiteDeploy/uploadFileChunk", "/sofieOfficialSiteDeploy/completeFileUpload", "/sofieOfficialSiteDeploy/abortFileUpload":

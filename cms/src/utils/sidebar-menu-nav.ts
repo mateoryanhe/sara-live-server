@@ -136,6 +136,7 @@ export function resolveSidebarSubmenusToOpen(path: string): string[] {
             || path === '/config/meta-pixel'
             || path === '/config/haipay'
             || path === '/config/cf-email'
+            || path === '/config/cdn-cache-purge'
             || path === '/config/upload-resource'
             || path === '/config/cms-domain-mapping'
             || path === '/config/extra-domain-mapping'

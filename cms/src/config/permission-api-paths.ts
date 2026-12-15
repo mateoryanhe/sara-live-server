@@ -435,6 +435,9 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'AppPkgManagement:attributionSave': '/appPkg/saveAppPkgAttribution',
     'AppPkgManagement:entryView': '/appPkg/getAppPkgEntry',
     'AppPkgManagement:entrySave': '/appPkg/saveAppPkgEntry',
+    'AppPkgManagement:officialSiteView': '/appPkg/getAppPkgOfficialSiteDeployInfo',
+    'AppPkgManagement:officialSiteSave': '/appPkg/saveAppPkgOfficialSiteDeployCfg',
+    'AppPkgManagement:officialSiteDeploy': '/appPkg/deployAppPkgOfficialSiteZip',
 
     RandomNicknameManagement: '/randomNickname/getRandomNicknameCfg',
     'RandomNicknameManagement:view': '/randomNickname/getRandomNicknameCfg',
@@ -497,6 +500,9 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     LiveCfgManagement: '/liveCfg/getLiveCfg',
     'LiveCfgManagement:view': '/liveCfg/getLiveCfg',
     'LiveCfgManagement:save': '/liveCfg/saveLiveCfg',
+    LiveOneToOneCfgManagement: '/liveCfg/getLiveCfg',
+    'LiveOneToOneCfgManagement:view': '/liveCfg/getLiveCfg',
+    'LiveOneToOneCfgManagement:save': '/liveCfg/saveLiveCfg',
 
     LiveRoomTagManagement: '/liveRoomTag/liveRoomTagList',
     'LiveRoomTagManagement:view': '/liveRoomTag/liveRoomTagList',
@@ -826,6 +832,11 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'CfEmailCfgManagement:save': '/cfEmail/saveCfEmailCfg',
     'CfEmailCfgManagement:sendTest': '/cfEmail/sendCfEmailTest',
     'CfEmailCfgManagement:sync': '/dataSync/syncCfEmailCfg',
+
+    CdnCachePurgeCfgManagement: '/cdnCachePurge/getCdnCachePurgeCfg',
+    'CdnCachePurgeCfgManagement:view': '/cdnCachePurge/getCdnCachePurgeCfg',
+    'CdnCachePurgeCfgManagement:save': '/cdnCachePurge/saveCdnCachePurgeCfg',
+    'CdnCachePurgeCfgManagement:verifyToken': '/cdnCachePurge/verifyCdnCachePurgeToken',
 
     DbBackupCfgManagement: '/dbBackup/getDbBackupCfg',
     'DbBackupCfgManagement:view': '/dbBackup/getDbBackupCfg',

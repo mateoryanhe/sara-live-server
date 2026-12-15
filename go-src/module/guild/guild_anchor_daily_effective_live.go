@@ -64,8 +64,10 @@ func ToGuildAnchorDailyEffectiveLiveItem(row *liveentity.DailyAnchorEffectiveLiv
 		ID:                        row.ID,
 		RoomId:                    row.RoomId,
 		LiveDate:                  row.LiveDate,
-		LiveDuration:              row.LiveDuration,
-		Settled:                   row.Settled,
+		LiveDuration:               row.LiveDuration,
+		TotalVideoCallConnectCount: row.TotalVideoCallConnectCount,
+		TotalWsOnlineDuration:      row.TotalWsOnlineDuration,
+		Settled:                    row.Settled,
 		LiveRoomIncomeAmountsItem: toIncomeAmountsItem(&row.LiveRoomIncomeAmounts),
 	}
 	if profileMap != nil {

@@ -117,6 +117,7 @@ APIS = [
     ("/call/endCall", "yes", "(&controller.CallAppController{}).EndCall", "结束通话", "session", "hangUp"),
     ("/call/saveCallScreenshot", "yes", "RAW:controller.HandleSaveCallScreenshot", "存储1v1通话截屏", "session", "saveDirectShot"),
     ("/call/getCallScreenshotInterval", "yes", "(&controller.CallAppController{}).GetCallScreenshotInterval", "查询1v1截屏频率", "session", "fetchShotPace"),
+    ("/call/anchorCallRecordList", "yes", "(&controller.CallAppController{}).AnchorCallRecordList", "App主播视频通话记录", "session", "browseCallLog"),
     ("/message/sendPrivateMessage", "yes", "(&controller.MessageAppController{}).SendPrivateMessage", "发送私信", "inbox", "postDirectNote"),
     ("/message/privateMessageUnreadList", "yes", "(&controller.MessageAppController{}).PrivateMessageUnreadList", "私信未读列表", "inbox", "browseUnreadNotes"),
     ("/message/privateMessageBySender", "yes", "(&controller.MessageAppController{}).PrivateMessageBySender", "按发送者查私信", "inbox", "browseNotesByPeer"),

@@ -47,6 +47,8 @@ type uploadSessionMeta struct {
 	ApkPromotionChannelCode string `json:"apkPromotionChannelCode,omitempty"`
 	// PromotionChannelURLCode 非空时 APK 写入推广渠道 URL(H5 ch 整数编码)
 	PromotionChannelURLCode int `json:"promotionChannelUrlCode,omitempty"`
+	// AppPkgPackageName 非空时表示 App 包独立官网部署(与 global official-site 分离)
+	AppPkgPackageName string `json:"appPkgPackageName,omitempty"`
 }
 
 func InitOfficialSiteFileUpload(_ context.Context, req *officialsitedeploydto.InitOfficialSiteFileUploadReq) (*officialsitedeploydto.InitOfficialSiteFileUploadRes, error) {
@@ -217,7 +219,45 @@ func CompleteSofieOfficialSiteFileUpload(ctx context.Context, req *officialsited
 	return completeSiteFileUpload(ctx, req.UploadId, sofieOfficialSiteTarget)
 }
 
+func initAppPkgSiteFileUpload(packageName, rawFileName string, fileSize int64) (*officialsitedeploydto.InitOfficialSiteFileUploadRes, error) {
+	target := appPkgOfficialSiteTarget(packageName)
+	res, err := initSiteFileUpload(rawFileName, fileSize, target)
+	if err != nil || res == nil {
+		return res, err
+	}
+	root, err := uploadSessionRoot()
+	if err != nil {
+		return nil, err
+	}
+	meta, err := readUploadSessionMeta(root, res.UploadId)
+	if err != nil {
+		return nil, err
+	}
+	meta.AppPkgPackageName = strings.TrimSpace(packageName)
+	if err := writeUploadSessionMeta(uploadSessionDir(root, res.UploadId), meta); err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
+func completeAppPkgSiteFileUpload(ctx context.Context, uploadId, packageName string) (*officialsitedeploydto.CompleteOfficialSiteFileUploadRes, error) {
+	target := appPkgOfficialSiteTarget(packageName)
+	deployDir, err := getAppPkgDeployDir(packageName)
+	if err != nil {
+		return nil, err
+	}
+	return completeSiteFileUploadToDir(ctx, uploadId, target, deployDir)
+}
+
 func completeSiteFileUpload(ctx context.Context, uploadId string, target deployTarget) (*officialsitedeploydto.CompleteOfficialSiteFileUploadRes, error) {
+	deployDir, err := getDeployDir(target)
+	if err != nil {
+		return nil, err
+	}
+	return completeSiteFileUploadToDir(ctx, uploadId, target, deployDir)
+}
+
+func completeSiteFileUploadToDir(ctx context.Context, uploadId string, target deployTarget, deployDir string) (*officialsitedeploydto.CompleteOfficialSiteFileUploadRes, error) {
 	root, meta, err := loadUploadSession(uploadId, target)
 	if err != nil {
 		return nil, err
@@ -229,9 +269,12 @@ func completeSiteFileUpload(ctx context.Context, uploadId string, target deployT
 	}
 	defer unlock()
 
-	deployDir, err := getDeployDir(target)
-	if err != nil {
-		return nil, err
+	if deployDir == "" {
+		var dirErr error
+		deployDir, dirErr = getDeployDir(target)
+		if dirErr != nil {
+			return nil, dirErr
+		}
 	}
 	assembled, err := os.CreateTemp(deployDir, ".official-site-upload-*.tmp")
 	if err != nil {
@@ -294,6 +337,10 @@ func completeSiteFileUpload(ctx context.Context, uploadId string, target deployT
 		if _, err := domainsite.RecordDeploySuccess(ctx, target.siteKey); err != nil {
 			return nil, fmt.Errorf("files deployed but record upload time failed: %w", err)
 		}
+		applyCdnPurgeAfterZipDeploy(ctx, target.prefix, func(status, message string) {
+			res.CdnPurgeStatus = status
+			res.CdnPurgeMessage = message
+		})
 	} else {
 		apkDir := filepath.Join(deployDir, target.apkSubDir)
 		if err := os.MkdirAll(apkDir, 0755); err != nil {
@@ -388,19 +435,41 @@ func uploadSessionRoot() (string, error) {
 
 func saveUploadSession(root string, meta *uploadSessionMeta) error {
 	sessionDir := uploadSessionDir(root, meta.UploadId)
-	if err := os.Mkdir(sessionDir, 0700); err != nil {
+	if err := os.Mkdir(sessionDir, 0700); err != nil && !errors.Is(err, os.ErrExist) {
 		return err
 	}
-	data, err := json.Marshal(meta)
-	if err != nil {
-		_ = os.RemoveAll(sessionDir)
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(sessionDir, "metadata.json"), data, 0600); err != nil {
+	if err := writeUploadSessionMeta(sessionDir, meta); err != nil {
 		_ = os.RemoveAll(sessionDir)
 		return err
 	}
 	return nil
+}
+
+func writeUploadSessionMeta(sessionDir string, meta *uploadSessionMeta) error {
+	data, err := json.Marshal(meta)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(sessionDir, "metadata.json"), data, 0600)
+}
+
+func readUploadSessionMeta(root, uploadId string) (*uploadSessionMeta, error) {
+	uploadId = strings.TrimSpace(uploadId)
+	if !validUploadId(uploadId) {
+		return nil, errors.New("invalid upload id")
+	}
+	data, err := os.ReadFile(filepath.Join(uploadSessionDir(root, uploadId), "metadata.json"))
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, errors.New("upload session does not exist")
+		}
+		return nil, err
+	}
+	meta := &uploadSessionMeta{}
+	if err := json.Unmarshal(data, meta); err != nil {
+		return nil, errors.New("invalid upload session")
+	}
+	return meta, nil
 }
 
 func loadUploadSession(uploadId string, target deployTarget) (root string, meta *uploadSessionMeta, err error) {

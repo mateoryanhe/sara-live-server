@@ -48,7 +48,6 @@
                 <el-descriptions-item :label="settlementText('totalGiftIncome')">{{ amount(item.totalGiftIncome) }}</el-descriptions-item>
                 <el-descriptions-item :label="settlementText('totalPaidDanmakuIncome')">{{ amount(item.totalPaidDanmakuIncome) }}</el-descriptions-item>
                 <el-descriptions-item :label="settlementText('totalVideoCallIncome')">{{ amount(item.totalVideoCallIncome) }}</el-descriptions-item>
-                <el-descriptions-item :label="settlementText('totalVideoCallTicketIncome')">{{ amount(item.totalVideoCallTicketIncome) }}</el-descriptions-item>
                 <el-descriptions-item :label="settlementText('totalVideoCallBillingIncome')">{{ amount(item.totalVideoCallBillingIncome) }}</el-descriptions-item>
                 <el-descriptions-item :label="settlementText('totalShortVideoIncome')">{{ amount(item.totalShortVideoIncome) }}</el-descriptions-item>
                 <el-descriptions-item :label="settlementText('totalAnchorVideoIncome')">{{ amount(item.totalAnchorVideoIncome) }}</el-descriptions-item>

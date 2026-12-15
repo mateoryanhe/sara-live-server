@@ -22,11 +22,9 @@ const DefaultMaxAnchorVideoFileSizeMB uint32 = 100
 
 type liveCfgSnapshot struct {
 	PaidDanmakuPrice                float64
-	VideoCallTicketEnabled          bool
 	AudienceListRefreshSeconds      uint32
 	CallScreenshotIntervalSeconds   uint32
 	OneToOneDailyFreeSeconds        uint32
-	LiveRoomCallMinTotalRechargeUsd float64
 	ShowcaseLiveRoomEnabled         bool
 	AudienceGameListHidden          bool
 	AnchorGameListHidden            bool
@@ -42,12 +40,10 @@ type liveCfgSnapshot struct {
 var (
 	liveCfgCache         atomic.Value // *liveCfgSnapshot
 	emptyLiveCfgSnapshot = &liveCfgSnapshot{
-		VideoCallTicketEnabled:          true,
-		AudienceListRefreshSeconds:      DefaultAudienceListRefreshSeconds,
-		CallScreenshotIntervalSeconds:   DefaultCallScreenshotIntervalSeconds,
-		OneToOneDailyFreeSeconds:        DefaultOneToOneDailyFreeSeconds,
-		LiveRoomCallMinTotalRechargeUsd: entity.LiveRoomCallMinTotalRechargeUSD,
-		MaxAnchorPhotos:                 DefaultMaxAnchorPhotos,
+		AudienceListRefreshSeconds:    DefaultAudienceListRefreshSeconds,
+		CallScreenshotIntervalSeconds: DefaultCallScreenshotIntervalSeconds,
+		OneToOneDailyFreeSeconds:      DefaultOneToOneDailyFreeSeconds,
+		MaxAnchorPhotos:               DefaultMaxAnchorPhotos,
 		MaxAnchorVideos:                 DefaultMaxAnchorVideos,
 		MaxAnchorVideoFileSizeMB:        DefaultMaxAnchorVideoFileSizeMB,
 	}
@@ -90,12 +86,10 @@ func toLiveCfgSnapshot(row *entity.LiveCfg) *liveCfgSnapshot {
 	}
 	return &liveCfgSnapshot{
 		PaidDanmakuPrice:                row.PaidDanmakuPrice,
-		VideoCallTicketEnabled:          row.VideoCallTicketEnabled,
 		AudienceListRefreshSeconds:      NormalizeAudienceListRefreshSeconds(row.AudienceListRefreshSeconds),
 		CallScreenshotIntervalSeconds:   NormalizeCallScreenshotIntervalSeconds(row.CallScreenshotIntervalSeconds),
-		OneToOneDailyFreeSeconds:        NormalizeOneToOneDailyFreeSeconds(row.OneToOneDailyFreeSeconds),
-		LiveRoomCallMinTotalRechargeUsd: NormalizeLiveRoomCallMinTotalRechargeUsd(row.LiveRoomCallMinTotalRechargeUsd),
-		ShowcaseLiveRoomEnabled:         row.ShowcaseLiveRoomEnabled,
+		OneToOneDailyFreeSeconds:  NormalizeOneToOneDailyFreeSeconds(row.OneToOneDailyFreeSeconds),
+		ShowcaseLiveRoomEnabled:   row.ShowcaseLiveRoomEnabled,
 		AudienceGameListHidden:          row.AudienceGameListHidden,
 		AnchorGameListHidden:            row.AnchorGameListHidden,
 		GameLiveRoomEnabled:             row.GameLiveRoomEnabled,
@@ -129,13 +123,6 @@ func NormalizeMaxAnchorVideoFileSizeMB(v uint32) uint32 {
 	return v
 }
 
-func NormalizeLiveRoomCallMinTotalRechargeUsd(v float64) float64 {
-	if v < 0 {
-		return entity.LiveRoomCallMinTotalRechargeUSD
-	}
-	return v
-}
-
 func NormalizeOneToOneDailyFreeSeconds(v uint32) uint32 {
 	return v
 }
@@ -143,23 +130,6 @@ func NormalizeOneToOneDailyFreeSeconds(v uint32) uint32 {
 // GetPaidDanmakuPrice 获取付费弹幕价格(钻石)
 func GetPaidDanmakuPrice() float64 {
 	return getLiveCfgCache().PaidDanmakuPrice
-}
-
-// IsVideoCallTicketEnabled 返回直播间来源视频通话接通时是否扣门票。
-// 未配置直播参数时默认开启，保持历史扣费行为。
-func IsVideoCallTicketEnabled() bool {
-	return getLiveCfgCache().VideoCallTicketEnabled
-}
-
-// AppLiveRoomCallTicketPrice 下发给 App 的直播间视频通话门票价；全局关闭门票时返回 0。
-func AppLiveRoomCallTicketPrice(roomTicket float64) float64 {
-	if !IsVideoCallTicketEnabled() {
-		return 0
-	}
-	if roomTicket < 0 {
-		return 0
-	}
-	return roomTicket
 }
 
 // GetAudienceListRefreshSeconds 在线观众列表刷新间隔(秒)，未配置时默认 300。
@@ -180,11 +150,6 @@ func GetAudienceListRefreshDuration() time.Duration {
 // GetOneToOneDailyFreeSeconds 1v1 观众对单主播每日免费通话秒数，0 表示关闭。
 func GetOneToOneDailyFreeSeconds() uint32 {
 	return getLiveCfgCache().OneToOneDailyFreeSeconds
-}
-
-// GetLiveRoomCallMinTotalRechargeUSD CMS 保留字段：历史为 allowCallIcon 充值门槛，当前未用于通话按钮展示。
-func GetLiveRoomCallMinTotalRechargeUSD() float64 {
-	return getLiveCfgCache().LiveRoomCallMinTotalRechargeUsd
 }
 
 // IsShowcaseLiveRoomEnabled App 是否展示秀场直播间入口；未配置时默认关闭。

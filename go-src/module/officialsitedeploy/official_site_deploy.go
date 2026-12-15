@@ -198,12 +198,19 @@ func DeploySofieOfficialSiteZipFromRequest(r *ghttp.Request) (*officialsitedeplo
 }
 
 func deployZipFromRequest(r *ghttp.Request, target deployTarget) (*officialsitedeploydto.DeploySiteZipRes, error) {
+	return deployZipFromMultipartReader(r, target, "")
+}
+
+func deployZipFromMultipartReader(r *ghttp.Request, target deployTarget, deployDir string) (*officialsitedeploydto.DeploySiteZipRes, error) {
 	if r == nil || r.Request == nil {
 		return nil, errors.New("upload file is empty")
 	}
-	deployDir, err := getDeployDir(target)
-	if err != nil {
-		return nil, err
+	if deployDir == "" {
+		var err error
+		deployDir, err = getDeployDir(target)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	reader, err := r.Request.MultipartReader()
@@ -263,12 +270,17 @@ func deployZipFromRequest(r *ghttp.Request, target deployTarget) (*officialsited
 	if target.siteKey == officialsitedeploydto.OfficialSiteSiteKey {
 		shareappdownload.RefreshOfficialApkDownloadUrl()
 	}
-	return &officialsitedeploydto.DeploySiteZipRes{
+	res := &officialsitedeploydto.DeploySiteZipRes{
 		FileCount:  fileCount,
 		DirCount:   dirCount,
 		DeployPath: deployDir,
 		UrlPrefix:  target.prefix,
-	}, nil
+	}
+	applyCdnPurgeAfterZipDeploy(r.Context(), target.prefix, func(status, message string) {
+		res.CdnPurgeStatus = status
+		res.CdnPurgeMessage = message
+	})
+	return res, nil
 }
 
 func getDeployDir(target deployTarget) (string, error) {

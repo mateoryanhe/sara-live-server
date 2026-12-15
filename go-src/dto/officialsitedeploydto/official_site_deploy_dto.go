@@ -60,10 +60,12 @@ type SaveThirdPayOfficialSiteDeployCfgRes struct {
 }
 
 type DeploySiteZipRes struct {
-	FileCount  int    `json:"fileCount" dc:"解压写入的文件数"`
-	DirCount   int    `json:"dirCount" dc:"创建的目录数"`
-	DeployPath string `json:"deployPath" dc:"解压目标物理目录"`
-	UrlPrefix  string `json:"urlPrefix" dc:"静态访问前缀"`
+	FileCount       int    `json:"fileCount" dc:"解压写入的文件数"`
+	DirCount        int    `json:"dirCount" dc:"创建的目录数"`
+	DeployPath      string `json:"deployPath" dc:"解压目标物理目录"`
+	UrlPrefix       string `json:"urlPrefix" dc:"静态访问前缀"`
+	CdnPurgeStatus  string `json:"cdnPurgeStatus,omitempty" dc:"CDN清除结果: ok|skipped|failed"`
+	CdnPurgeMessage string `json:"cdnPurgeMessage,omitempty" dc:"CDN清除说明或失败原因"`
 }
 
 type DeployOfficialSiteZipReq struct {
@@ -103,8 +105,10 @@ type CompleteOfficialSiteFileUploadRes struct {
 	FileCount   int    `json:"fileCount" dc:"ZIP解压写入的文件数"`
 	DirCount    int    `json:"dirCount" dc:"ZIP创建的目录数"`
 	DeployPath  string `json:"deployPath" dc:"部署目录或APK文件路径"`
-	UrlPrefix   string `json:"urlPrefix" dc:"静态访问前缀"`
-	DownloadUrl string `json:"downloadUrl" dc:"APK下载地址"`
+	UrlPrefix       string `json:"urlPrefix" dc:"静态访问前缀"`
+	DownloadUrl     string `json:"downloadUrl" dc:"APK下载地址"`
+	CdnPurgeStatus  string `json:"cdnPurgeStatus,omitempty" dc:"CDN清除结果: ok|skipped|failed"`
+	CdnPurgeMessage string `json:"cdnPurgeMessage,omitempty" dc:"CDN清除说明或失败原因"`
 }
 
 type AbortOfficialSiteFileUploadReq struct {

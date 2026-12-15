@@ -52,7 +52,7 @@ func formatSettledText(settled bool, yesText, noText string) string {
 // incomeAmountOnlyCSVCellsLiveDailyList 日志-每日流水列表导出(不含当天直播收益 totalIncome)
 func incomeAmountOnlyCSVCellsLiveDailyList(amounts *liveentity.LiveRoomIncomeAmounts) []string {
 	if amounts == nil {
-		return []string{"", "", "", "", "", "", "", "", ""}
+		return []string{"", "", "", "", "", "", "", ""}
 	}
 	return []string{
 		formatCSVFloat(amounts.TotalGameIncome),
@@ -60,7 +60,6 @@ func incomeAmountOnlyCSVCellsLiveDailyList(amounts *liveentity.LiveRoomIncomeAmo
 		formatCSVFloat(amounts.TotalGiftIncome),
 		formatCSVFloat(amounts.TotalPaidDanmakuIncome),
 		formatCSVFloat(amounts.TotalVideoCallIncome),
-		formatCSVFloat(amounts.TotalVideoCallTicketIncome),
 		formatCSVFloat(amounts.TotalVideoCallBillingIncome),
 		formatCSVFloat(amounts.TotalShortVideoIncome),
 		formatCSVFloat(amounts.TotalAnchorVideoIncome),
@@ -70,7 +69,7 @@ func incomeAmountOnlyCSVCellsLiveDailyList(amounts *liveentity.LiveRoomIncomeAmo
 // incomeAmountOnlyCSVCells 仅收益金额列(不含时长),与 CMS 主播/工会每日流水导出表头一致
 func incomeAmountOnlyCSVCells(amounts *liveentity.LiveRoomIncomeAmounts) []string {
 	if amounts == nil {
-		return []string{"", "", "", "", "", "", "", "", "", ""}
+		return []string{"", "", "", "", "", "", "", "", ""}
 	}
 	return []string{
 		formatCSVFloat(amounts.TotalIncome),
@@ -79,7 +78,6 @@ func incomeAmountOnlyCSVCells(amounts *liveentity.LiveRoomIncomeAmounts) []strin
 		formatCSVFloat(amounts.TotalGiftIncome),
 		formatCSVFloat(amounts.TotalPaidDanmakuIncome),
 		formatCSVFloat(amounts.TotalVideoCallIncome),
-		formatCSVFloat(amounts.TotalVideoCallTicketIncome),
 		formatCSVFloat(amounts.TotalVideoCallBillingIncome),
 		formatCSVFloat(amounts.TotalShortVideoIncome),
 		formatCSVFloat(amounts.TotalAnchorVideoIncome),
@@ -102,7 +100,6 @@ func incomeAmountItemCSVCells(item accountdto.LiveRoomIncomeAmountsItem) []strin
 		formatCSVFloat(item.TotalGiftIncome),
 		formatCSVFloat(item.TotalPaidDanmakuIncome),
 		formatCSVFloat(item.TotalVideoCallIncome),
-		formatCSVFloat(item.TotalVideoCallTicketIncome),
 		formatCSVFloat(item.TotalVideoCallBillingIncome),
 		formatCSVFloat(item.TotalShortVideoIncome),
 		formatCSVFloat(item.TotalAnchorVideoIncome),

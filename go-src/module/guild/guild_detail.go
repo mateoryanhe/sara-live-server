@@ -42,7 +42,6 @@ func toIncomeAmountsItem(a *liveentity.LiveRoomIncomeAmounts) accountdto.LiveRoo
 		TotalGiftIncome:             a.TotalGiftIncome,
 		TotalPaidDanmakuIncome:      a.TotalPaidDanmakuIncome,
 		TotalVideoCallIncome:        a.TotalVideoCallIncome,
-		TotalVideoCallTicketIncome:  a.TotalVideoCallTicketIncome,
 		TotalVideoCallBillingIncome: a.TotalVideoCallBillingIncome,
 		TotalShortVideoIncome:       a.TotalShortVideoIncome,
 		TotalAnchorVideoIncome:      a.TotalAnchorVideoIncome,

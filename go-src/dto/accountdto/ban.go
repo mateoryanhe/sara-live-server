@@ -134,7 +134,6 @@ type OffShelfLiveRoomItem struct {
 	TotalGiftIncome             float64    `json:"totalGiftIncome"`
 	TotalPaidDanmakuIncome      float64    `json:"totalPaidDanmakuIncome"`
 	TotalVideoCallIncome        float64    `json:"totalVideoCallIncome"`
-	TotalVideoCallTicketIncome  float64    `json:"totalVideoCallTicketIncome"`
 	TotalVideoCallBillingIncome float64    `json:"totalVideoCallBillingIncome"`
 	UpdatedAt                   *time.Time `json:"updatedAt"`
 	CreatedAt                   *time.Time `json:"createdAt"`

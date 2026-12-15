@@ -26,4 +26,5 @@ func Init() {
 	initSysResourceMetricAgg()
 	initProcessDownLog()
 	initAuditCodeCfg()
+	initCloudflareCachePurgeCfg()
 }

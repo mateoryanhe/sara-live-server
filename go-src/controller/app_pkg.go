@@ -3,9 +3,11 @@ package controller
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/net/ghttp"
 	"xr-game-server/core/httpserver"
 	"xr-game-server/dto/apppkgdto"
 	"xr-game-server/module/apppkg"
+	"xr-game-server/module/officialsitedeploy"
 )
 
 const AppPkgUrl = "/appPkg"
@@ -13,7 +15,27 @@ const AppPkgUrl = "/appPkg"
 type AppPkgController struct{}
 
 func initAppPkgController() {
+	httpserver.RegCMSHandler(AppPkgUrl, "/deployAppPkgOfficialSiteZip", handleAppPkgOfficialSiteDeployZip)
+	httpserver.RegCMSHandler(AppPkgUrl, "/uploadAppPkgOfficialSiteFileChunk", handleAppPkgOfficialSiteUploadFileChunk)
 	httpserver.RegCMS(AppPkgUrl, &AppPkgController{})
+}
+
+func handleAppPkgOfficialSiteDeployZip(r *ghttp.Request) {
+	res, err := officialsitedeploy.DeployAppPkgOfficialSiteZipFromRequest(r)
+	if err != nil {
+		r.SetError(err)
+		return
+	}
+	httpserver.SetHandlerResponseData(r, res)
+}
+
+func handleAppPkgOfficialSiteUploadFileChunk(r *ghttp.Request) {
+	res, err := officialsitedeploy.UploadAppPkgOfficialSiteFileChunkFromRequest(r)
+	if err != nil {
+		r.SetError(err)
+		return
+	}
+	httpserver.SetHandlerResponseData(r, res)
 }
 
 func (c *AppPkgController) AppPkgList(ctx context.Context, req *apppkgdto.AppPkgListReq) (*httpserver.CMSQueryResp, error) {
@@ -54,4 +76,31 @@ func (c *AppPkgController) GetAppPkgPrivacyPolicy(ctx context.Context, req *appp
 
 func (c *AppPkgController) SaveAppPkgPrivacyPolicy(ctx context.Context, req *apppkgdto.SaveAppPkgPrivacyPolicyReq) (*apppkgdto.SaveAppPkgPrivacyPolicyRes, error) {
 	return apppkg.SaveAppPkgPrivacyPolicy(ctx, req)
+}
+
+func (c *AppPkgController) GetAppPkgOfficialSiteDeployInfo(ctx context.Context, req *apppkgdto.GetAppPkgOfficialSiteDeployInfoReq) (*apppkgdto.GetAppPkgOfficialSiteDeployInfoRes, error) {
+	info, err := officialsitedeploy.GetAppPkgOfficialSiteDeployInfo(ctx, req.PackageName)
+	if err != nil {
+		return nil, err
+	}
+	return &apppkgdto.GetAppPkgOfficialSiteDeployInfoRes{Info: info}, nil
+}
+
+func (c *AppPkgController) SaveAppPkgOfficialSiteDeployCfg(ctx context.Context, req *apppkgdto.SaveAppPkgOfficialSiteDeployCfgReq) (*apppkgdto.SaveAppPkgOfficialSiteDeployCfgRes, error) {
+	if err := officialsitedeploy.SaveAppPkgOfficialSiteDeployCfg(ctx, req.PackageName, req.Domain, req.DeployPath); err != nil {
+		return nil, err
+	}
+	return &apppkgdto.SaveAppPkgOfficialSiteDeployCfgRes{Success: true}, nil
+}
+
+func (c *AppPkgController) InitAppPkgOfficialSiteFileUpload(ctx context.Context, req *apppkgdto.InitAppPkgOfficialSiteFileUploadReq) (*apppkgdto.InitAppPkgOfficialSiteFileUploadRes, error) {
+	return officialsitedeploy.InitAppPkgOfficialSiteFileUpload(ctx, req)
+}
+
+func (c *AppPkgController) CompleteAppPkgOfficialSiteFileUpload(ctx context.Context, req *apppkgdto.CompleteAppPkgOfficialSiteFileUploadReq) (*apppkgdto.CompleteAppPkgOfficialSiteFileUploadRes, error) {
+	return officialsitedeploy.CompleteAppPkgOfficialSiteFileUpload(ctx, req)
+}
+
+func (c *AppPkgController) AbortAppPkgOfficialSiteFileUpload(ctx context.Context, req *apppkgdto.AbortAppPkgOfficialSiteFileUploadReq) (*apppkgdto.AbortAppPkgOfficialSiteFileUploadRes, error) {
+	return officialsitedeploy.AbortAppPkgOfficialSiteFileUpload(ctx, req)
 }

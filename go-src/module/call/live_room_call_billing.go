@@ -11,7 +11,6 @@ import (
 	"xr-game-server/dao/liveroomdao"
 	callentity "xr-game-server/entity/call"
 	liveentity "xr-game-server/entity/live"
-	"xr-game-server/module/livecfg"
 	"xr-game-server/module/liveroom"
 	"xr-game-server/module/wallet"
 )
@@ -83,12 +82,7 @@ func callDiamondBillingUserId(order *callentity.CallOrder) (uint64, bool) {
 	return payerId, billable
 }
 
-func liveRoomCallTicketPrice(_ *callentity.CallOrder, _ bool) float64 {
-	// source=1 与 source=3 一致：直播间视频通话不扣门票(仅按分钟计费 + 每日免费秒数)。
-	return 0
-}
-
-// checkLiveRoomCallDiamondOnAccept 接通时按来源校验付费用户是否可支付门票与首分钟费用。
+// checkLiveRoomCallDiamondOnAccept 接通时按来源校验付费用户是否可支付首分钟费用。
 func checkLiveRoomCallDiamondOnAccept(order *callentity.CallOrder) error {
 	if canSkipOneToOneDiamondPrecheckForOrder(order) {
 		return nil
@@ -99,7 +93,6 @@ func checkLiveRoomCallDiamondOnAccept(order *callentity.CallOrder) error {
 	}
 
 	requiredDiamond := order.PricePerMinute
-	requiredDiamond = math.AddFloat64(requiredDiamond, liveRoomCallTicketPrice(order, livecfg.IsVideoCallTicketEnabled()))
 	if requiredDiamond <= 0 {
 		return nil
 	}
@@ -107,7 +100,7 @@ func checkLiveRoomCallDiamondOnAccept(order *callentity.CallOrder) error {
 }
 
 // chargeLiveRoomCallOnAccept 双方确认接通后扣费。
-// source=1/3：每日免费秒数(配置)内不扣费；否则扣首分钟；不扣门票。
+// source=1/3：每日免费秒数(配置)内不扣费；否则扣首分钟。
 func chargeLiveRoomCallOnAccept(order *callentity.CallOrder, now time.Time) error {
 	if order == nil {
 		return nil
@@ -123,17 +116,6 @@ func chargeLiveRoomCallOnAccept(order *callentity.CallOrder, now time.Time) erro
 		return nil
 	}
 	var totalCost float64
-	ticketPrice := liveRoomCallTicketPrice(order, livecfg.IsVideoCallTicketEnabled())
-
-	if ticketPrice > 0 {
-		if _, err := wallet.DiamondSubWithGoldExchangeWithoutFlow(payerId, ticketPrice, currency.ReasonLiveRoomVideoCallTicket); err != nil {
-			return err
-		}
-		totalCost = math.AddFloat64(totalCost, ticketPrice)
-		rememberCallBillingCharge(order.ID, anchorId, payerId, liveRecordId, ticketPrice, 0, true)
-		recordLiveRoomCallRevenue(anchorId, liveRecordId, ticketPrice, liverevenue.LiveRoomVideoCallTicket)
-	}
-
 	if order.PricePerMinute > 0 {
 		if _, err := wallet.DiamondSubWithGoldExchangeWithoutFlow(payerId, order.PricePerMinute, currency.ReasonLiveRoomVideoCallBilling); err != nil {
 			return err

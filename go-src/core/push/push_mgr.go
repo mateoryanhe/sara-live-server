@@ -215,6 +215,19 @@ func OnlineUserIds() []uint64 {
 	return userIds
 }
 
+// OnlineSince 返回当前 WebSocket 连接的上线时间(本地时区)
+func OnlineSince(clientId uint64) (time.Time, bool) {
+	if clientId == 0 || clientMap == nil {
+		return time.Time{}, false
+	}
+	data := clientMap.Get(clientId)
+	client, ok := data.(*httpserver.WebSocketClient)
+	if !ok || client == nil || client.OnlineAt <= 0 {
+		return time.Time{}, false
+	}
+	return time.UnixMilli(client.OnlineAt), true
+}
+
 // IsOnline 根据当前 WebSocket 连接判断用户是否在线。
 func IsOnline(clientId uint64) bool {
 	if clientId == 0 || clientMap == nil {

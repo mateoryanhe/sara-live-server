@@ -27,8 +27,10 @@ type GuildAnchorDailyEffectiveLiveItem struct {
 	RoomAvatar           string  `json:"roomAvatar"`
 	UnsettledTotalIncome float64 `json:"unsettledTotalIncome"`
 	LiveDate             string  `json:"liveDate"`
-	LiveDuration float64 `json:"liveDuration"`
-	Settled      bool    `json:"settled"`
+	LiveDuration               float64 `json:"liveDuration"`
+	TotalVideoCallConnectCount uint64  `json:"totalVideoCallConnectCount"`
+	TotalWsOnlineDuration      float64 `json:"totalWsOnlineDuration"`
+	Settled                    bool    `json:"settled"`
 	accountdto.LiveRoomIncomeAmountsItem
 	CreatedAt *time.Time `json:"createdAt"`
 	UpdatedAt *time.Time `json:"updatedAt"`

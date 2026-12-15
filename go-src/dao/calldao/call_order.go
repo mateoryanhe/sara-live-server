@@ -15,6 +15,7 @@ var orderCacheMgr *cache.RowCache[*entity.CallOrder]
 func Init() {
 	orderCacheMgr = cache.NewRowCache[*entity.CallOrder]()
 	userCacheMgr = cache.NewRowCache[*entity.CallUser]()
+	initAppAnchorCallRecordListCache()
 }
 
 // GetOrderById 按主键查询通话订单(走缓存)
@@ -44,6 +45,15 @@ func AddOrderToCache(o *entity.CallOrder) {
 // FlushOrderCache 通话订单变更后刷新缓存
 func FlushOrderCache(o *entity.CallOrder) {
 	AddOrderToCache(o)
+	UpsertCallOrderInAnchorAppListCache(o)
+}
+
+// OnNewCallOrderForAnchorAppList 新建订单后刷新主播端通话记录列表缓存
+func OnNewCallOrderForAnchorAppList(o *entity.CallOrder) {
+	if o == nil {
+		return
+	}
+	PrependCallOrderToAnchorAppListCache(o.ReceiverId, o)
 }
 
 // GetOrderFromCache 仅从内存缓存读取通话订单,未命中不访问数据库

@@ -16,6 +16,8 @@ export interface DeployStaticSiteZipRes {
     dirCount: number
     deployPath: string
     urlPrefix: string
+    cdnPurgeStatus?: 'ok' | 'skipped' | 'failed'
+    cdnPurgeMessage?: string
 }
 
 export interface GetStaticSiteDeployInfoRes {
@@ -46,6 +48,8 @@ export interface CompleteStaticSiteFileUploadRes {
     deployPath: string
     urlPrefix: string
     downloadUrl: string
+    cdnPurgeStatus?: 'ok' | 'skipped' | 'failed'
+    cdnPurgeMessage?: string
 }
 
 export interface StaticSiteDeployApi {

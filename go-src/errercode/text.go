@@ -3,8 +3,8 @@ package errercode
 import "xr-game-server/constants/lang"
 
 // codeTextMap 错误码的多语言文案表
-// 语言: zh-CN / en / es / pt / hi / id(见 text_id.go) / zh-TW; es/pt/hi 初值由 text_lang_init 自 en 复制
-// 新增/调整错误码时: 至少维护 en + zh-CN(+ zh-TW); id 在 text_id.go; es/pt/hi 需重跑服务或同步 en 副本
+// 语言: zh-CN / en / es / pt / hi(见 text_hi.go) / id(见 text_id.go) / zh-TW; es/pt 初值由 text_lang_init 自 en 复制
+// 新增/调整错误码时: 至少维护 en + zh-CN(+ zh-TW); hi/id 在各自文件; es/pt 需重跑服务或同步 en 副本
 var codeTextMap = map[lang.Lang]map[XRCode]string{
 	lang.LangEN: {
 		Success:                            "OK",
@@ -464,6 +464,7 @@ var firebaseEmailRequiredText = map[lang.Lang]string{
 	lang.LangZHCN: "Firebase登录/绑定失败：ID Token 必须包含邮箱，请使用带邮箱的登录方式",
 	lang.LangZHTW: "Firebase登入/綁定失敗：ID Token 須包含郵箱，請使用帶郵箱的登入方式",
 	lang.LangID:   "Masuk/tautkan Firebase memerlukan email di ID Token",
+	lang.LangHI:   "Firebase साइन-इन/बाइंडिंग के लिए ID टोकन में ईमेल आवश्यक है, कृपया ईमेल वाला लॉगिन तरीका उपयोग करें",
 }
 
 // GetMsg 返回错误码在指定语言下的提示文字; 按 langFallbackChain 逐级回落

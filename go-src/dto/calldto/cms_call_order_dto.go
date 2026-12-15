@@ -47,7 +47,6 @@ type CMSVideoCallLogItem struct {
 	ReceiverHeartTime *time.Time `json:"receiverHeartTime"`
 	OrderEndTime      *time.Time `json:"orderEndTime"`
 	CallDuration      uint32     `json:"callDuration"`
-	TicketPrice       float64    `json:"ticketPrice"`
 	PricePerMinute    float64    `json:"pricePerMinute"`
 	TotalCost         float64    `json:"totalCost"`
 	BillingDuration   uint32     `json:"billingDuration"`

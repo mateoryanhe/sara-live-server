@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	// Call1v1ConnectSuccessTrackingEvent 双方 confirmCall 完成且首次扣费成功(进入通话中),每次 +1
+	// Call1v1ConnectSuccessTrackingEvent 双方 confirmCall 完成(不要求扣费成功),每次 +1
 	Call1v1ConnectSuccessTrackingEvent event.Type = "Call1v1ConnectSuccessTrackingEvent"
 )
 

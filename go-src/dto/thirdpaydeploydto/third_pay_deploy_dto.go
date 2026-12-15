@@ -47,8 +47,10 @@ type DeployThirdPayZipReq struct {
 }
 
 type DeployThirdPayZipRes struct {
-	FileCount  int    `json:"fileCount" dc:"解压写入的文件数"`
-	DirCount   int    `json:"dirCount" dc:"创建的目录数"`
-	DeployPath string `json:"deployPath" dc:"解压目标物理目录"`
-	UrlPrefix  string `json:"urlPrefix" dc:"静态访问前缀"`
+	FileCount       int    `json:"fileCount" dc:"解压写入的文件数"`
+	DirCount        int    `json:"dirCount" dc:"创建的目录数"`
+	DeployPath      string `json:"deployPath" dc:"解压目标物理目录"`
+	UrlPrefix       string `json:"urlPrefix" dc:"静态访问前缀"`
+	CdnPurgeStatus  string `json:"cdnPurgeStatus,omitempty" dc:"CDN清除结果: ok|skipped|failed"`
+	CdnPurgeMessage string `json:"cdnPurgeMessage,omitempty" dc:"CDN清除说明或失败原因"`
 }

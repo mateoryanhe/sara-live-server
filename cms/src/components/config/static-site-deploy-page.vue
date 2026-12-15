@@ -161,6 +161,12 @@
             <div>{{ t('pages.officialSiteDeploy.resultPath', {path: deployResult.deployPath}) }}</div>
             <div>{{ t('pages.officialSiteDeploy.resultFiles', {count: deployResult.fileCount}) }}</div>
             <div>{{ t('pages.officialSiteDeploy.resultDirs', {count: deployResult.dirCount}) }}</div>
+            <div v-if="deployResult.cdnPurgeStatus === 'ok'">
+              {{ t('pages.officialSiteDeploy.cdnPurgeOk', {prefix: deployResult.cdnPurgeMessage || ''}) }}
+            </div>
+            <div v-else-if="deployResult.cdnPurgeStatus === 'failed'">
+              {{ t('pages.officialSiteDeploy.cdnPurgeFailed', {reason: deployResult.cdnPurgeMessage || ''}) }}
+            </div>
           </template>
         </el-alert>
 
@@ -544,6 +550,8 @@ const handleDeploy = async () => {
         dirCount: response.dirCount,
         deployPath: response.deployPath,
         urlPrefix: response.urlPrefix,
+        cdnPurgeStatus: response.cdnPurgeStatus,
+        cdnPurgeMessage: response.cdnPurgeMessage,
       }
     } else {
       deployResult.value = await props.deployApi.deployZip(selectedFile.value, (percent) => {
@@ -552,6 +560,15 @@ const handleDeploy = async () => {
     }
     uploadStatus.value = 'success'
     ElMessage.success(t('pages.officialSiteDeploy.deploySuccess'))
+    if (deployResult.value?.cdnPurgeStatus === 'ok') {
+      ElMessage.success(t('pages.officialSiteDeploy.cdnPurgeOk', {
+        prefix: deployResult.value.cdnPurgeMessage || '',
+      }))
+    } else if (deployResult.value?.cdnPurgeStatus === 'failed') {
+      ElMessage.warning(t('pages.officialSiteDeploy.cdnPurgeFailed', {
+        reason: deployResult.value.cdnPurgeMessage || '',
+      }))
+    }
     await fetchDeployInfo()
   } catch {
     uploadStatus.value = 'exception'

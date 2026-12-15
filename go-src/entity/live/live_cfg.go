@@ -13,11 +13,11 @@ const (
 type LiveCfg struct {
 	migrate.OneModel
 	PaidDanmakuPrice                float64 `gorm:"type:decimal(10,4);default:0;comment:付费弹幕价格(钻石)" json:"paidDanmakuPrice"`
-	VideoCallTicketEnabled          bool    `gorm:"default:1;comment:直播间视频通话接通是否扣门票" json:"videoCallTicketEnabled"`
+	VideoCallTicketEnabled          bool    `gorm:"default:1;comment:已废弃:直播间视频通话门票" json:"-"`
 	AudienceListRefreshSeconds      uint32  `gorm:"default:300;comment:在线观众列表刷新间隔(秒)" json:"audienceListRefreshSeconds"`
 	CallScreenshotIntervalSeconds   uint32  `gorm:"default:40;comment:1v1通话截屏间隔(秒)" json:"callScreenshotIntervalSeconds"`
 	OneToOneDailyFreeSeconds        uint32  `gorm:"default:30;comment:1v1观众对单主播每日免费通话秒数(0=关闭)" json:"oneToOneDailyFreeSeconds"`
-	LiveRoomCallMinTotalRechargeUsd float64 `gorm:"type:decimal(16,2);default:10;comment:直播间视频通话按钮显示最低累计充值(USD)" json:"liveRoomCallMinTotalRechargeUsd"`
+	LiveRoomCallMinTotalRechargeUsd float64 `gorm:"type:decimal(16,2);default:10;comment:已废弃:视频通话充值门槛" json:"-"`
 	LuckyGiftRtp                    float64 `gorm:"type:decimal(10,4);default:0;comment:幸运礼物中奖概率RTP(%,0-100,历史字段)" json:"luckyGiftRtp"`
 	ShowcaseLiveRoomEnabled         bool    `gorm:"default:0;comment:App是否展示秀场直播间入口(category=1)" json:"showcaseLiveRoomEnabled"`
 	AudienceGameListHidden          bool    `gorm:"default:0;comment:开启后非主播用户查询游戏列表为空" json:"audienceGameListHidden"`

@@ -76,7 +76,6 @@ func toVideoCallUnsettledItems(rows []*liveentity.LiveRoomIncomeUnsettled) []*gu
 			GuildId:                     guildIdMap[row.ID],
 			TotalSocialIncome:           row.TotalSocialIncome,
 			TotalVideoCallIncome:        row.TotalVideoCallIncome,
-			TotalVideoCallTicketIncome:  row.TotalVideoCallTicketIncome,
 			TotalVideoCallBillingIncome: row.TotalVideoCallBillingIncome,
 		}
 		if !row.UpdatedAt.IsZero() {

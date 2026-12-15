@@ -71,6 +71,7 @@ func Update(_ context.Context, req *apppkgdto.UpdateAppPkgReq) (*apppkgdto.Updat
 	if oldPackageName != packageName {
 		renameAppPkgPrivacyPolicy(oldPackageName, packageName)
 		renameAppPkgEntry(oldPackageName, packageName)
+		renameAppPkgOfficialSiteDeploy(oldPackageName, packageName)
 	}
 	reloadAppPkgMemory()
 	return &apppkgdto.UpdateAppPkgRes{Success: true}, nil
@@ -114,6 +115,7 @@ func Delete(_ context.Context, req *apppkgdto.DeleteAppPkgReq) (*apppkgdto.Delet
 	}
 	_ = cfgdao.DeleteAppPkgPrivacyPolicyByPackageName(row.PackageName)
 	_ = cfgdao.DeleteAppPkgEntryByPackageName(row.PackageName)
+	_ = cfgdao.DeleteAppPkgOfficialSiteDeployCfgByPackageName(row.PackageName)
 	reloadAppPkgMemory()
 	reloadPkgPrivacyMemory()
 	reloadPkgEntryMemory()

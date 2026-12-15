@@ -5,13 +5,15 @@
       <el-button @click="goBack">{{ t('pages.appPkgList.backToList') }}</el-button>
     </div>
     <StaticSiteDeployPage
-        :deploy-api="officialSiteDeployApi"
-        default-deploy-path="/home/ec2-user/cdn/official-site"
-        domain-example="web.saralive.net"
+        v-if="packageName"
+        :deploy-api="deployApi"
+        :default-deploy-path="defaultDeployPath"
+        domain-example="web.mivya.live"
         enable-chunked-zip-upload
         page-name="OfficialSiteDeployManagement"
         title-key="menu.OfficialSiteDeployManagement"
     />
+    <el-empty v-else :description="t('pages.appPkgList.packageNameMissing')" />
   </div>
 </template>
 
@@ -20,12 +22,20 @@ import {computed} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import StaticSiteDeployPage from '@/components/config/static-site-deploy-page.vue'
-import {officialSiteDeployApi} from '@/api/modules/official-site-deploy'
+import {createAppPkgOfficialSiteDeployApi} from '@/api/modules/app-pkg-official-site-deploy'
 
 const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
 const packageName = computed(() => String(route.query.packageName || '').trim())
+
+const defaultDeployPath = computed(() =>
+    packageName.value
+        ? `/home/ec2-user/cdn/app-pkg-official-site/${packageName.value}`
+        : '/home/ec2-user/cdn/app-pkg-official-site',
+)
+
+const deployApi = computed(() => createAppPkgOfficialSiteDeployApi(packageName.value))
 
 const goBack = () => {
   void router.push('/config/app-pkg-list')

@@ -193,6 +193,7 @@ func Init() {
 		{Path: "/hangUp", Handler: jsonHandler((&controller.CallAppController{}).EndCall)},
 		{Path: "/saveDirectShot", Handler: controller.HandleSaveCallScreenshot},
 		{Path: "/fetchShotPace", Handler: jsonHandler((&controller.CallAppController{}).GetCallScreenshotInterval)},
+		{Path: "/browseCallLog", Handler: jsonHandler((&controller.CallAppController{}).AnchorCallRecordList)},
 	})
 	httpserver.RegAppRouteGroup("/sofie/social", []httpserver.AppRoute{
 		{Path: "/addHost", Handler: jsonHandler((&controller.LiveFollowAppController{}).Follow)},

@@ -116,6 +116,7 @@ const CONFIG_PAGES = new Set([
     'AttributionReportCfgManagement',
     'HaiPayCfgManagement',
     'CfEmailCfgManagement',
+    'CdnCachePurgeCfgManagement',
     'DbBackupCfgManagement',
     'UploadResourceCfgManagement',
     'CMSDomainMappingManagement',
@@ -124,6 +125,7 @@ const CONFIG_PAGES = new Set([
     'DataSyncCfgManagement',
     'AgoraCfgManagement',
     'LiveCfgManagement',
+    'LiveOneToOneCfgManagement',
     'RandomNicknameManagement',
     'CustomerServiceCfgManagement',
     'AudienceOnlineAnchorGreetManagement',
@@ -206,6 +208,11 @@ export const PAGE_BUTTON_OVERRIDES: Record<string, PageButtonDef[]> = {
         BTN.save,
         {key: 'sync', label: '同步数据'},
         {key: 'sendTest', label: '发送测试验证码'},
+    ],
+    CdnCachePurgeCfgManagement: [
+        BTN.view,
+        BTN.save,
+        {key: 'verifyToken', label: '校验 Token'},
     ],
     SofiePrivacyPolicyCfgManagement: [
         BTN.view,

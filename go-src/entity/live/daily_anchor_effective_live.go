@@ -18,8 +18,10 @@ const (
 const (
 	DailyAnchorEffectiveLiveRoomId       db.TbCol = "room_id"
 	DailyAnchorEffectiveLiveLiveDate     db.TbCol = "live_date"
-	DailyAnchorEffectiveLiveLiveDuration db.TbCol = "live_duration"
-	DailyAnchorEffectiveLiveSettled      db.TbCol = "settled"
+	DailyAnchorEffectiveLiveLiveDuration           db.TbCol = "live_duration"
+	DailyAnchorEffectiveLiveSettled                db.TbCol = "settled"
+	DailyAnchorEffectiveLiveTotalVideoCallConnectCount db.TbCol = "total_video_call_connect_count"
+	DailyAnchorEffectiveLiveTotalWsOnlineDuration      db.TbCol = "total_ws_online_duration"
 )
 
 // DailyAnchorEffectiveLive 主播每日直播时长与收益流水
@@ -28,8 +30,10 @@ type DailyAnchorEffectiveLive struct {
 	ID           string  `gorm:"primaryKey;size:64;comment:复合ID(date_roomId)" json:"id"`
 	RoomId       uint64  `gorm:"index;default:0;comment:直播间ID(==主播用户ID)" json:"roomId"`
 	LiveDate     string  `gorm:"size:10;index;default:'';comment:日期(YYYY-MM-DD)" json:"liveDate"`
-	LiveDuration float64 `gorm:"default:0;comment:当日累计有效直播时长(秒,门槛由配置决定)" json:"liveDuration"`
-	Settled      bool    `gorm:"default:0;comment:结算标记(0未结算,1已结算)" json:"settled"`
+	LiveDuration               float64 `gorm:"default:0;comment:当日累计有效直播时长(秒,门槛由配置决定)" json:"liveDuration"`
+	Settled                    bool    `gorm:"default:0;comment:结算标记(0未结算,1已结算)" json:"settled"`
+	TotalVideoCallConnectCount uint64  `gorm:"default:0;comment:当日累计视频通话成功接通次数(双方confirmCall完成,不要求扣费成功)" json:"totalVideoCallConnectCount"`
+	TotalWsOnlineDuration      float64 `gorm:"default:0;comment:当日WebSocket在线时长累计(秒)" json:"totalWsOnlineDuration"`
 	LiveRoomIncomeAmounts
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -180,6 +184,34 @@ func (r *DailyAnchorEffectiveLive) ApplyVideoCallIncomeDelta(amount float64, tic
 	ApplyVideoCallIncomeDeltaWithLockKey(TbDailyAnchorEffectiveLive, r.lockKey(), r.ID, &r.LiveRoomIncomeAmounts, &r.UpdatedAt, amount, ticket, billing)
 }
 
+// AddTotalWsOnlineDuration 累加当日 WebSocket 在线时长(秒, syndb 缓冲)
+func (r *DailyAnchorEffectiveLive) AddTotalWsOnlineDuration(sec float64) {
+	if r == nil || r.ID == "" || sec <= 0 {
+		return
+	}
+	gmlock.Lock(r.lockKey())
+	defer gmlock.Unlock(r.lockKey())
+	r.TotalWsOnlineDuration = math.AddFloat64(r.TotalWsOnlineDuration, sec)
+	syndb.AddData(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveTotalWsOnlineDuration, &syndb.ColData{
+		IdVal: r.ID, ColVal: r.TotalWsOnlineDuration,
+	})
+	touchIncomeUpdatedAt(TbDailyAnchorEffectiveLive, r.ID, &r.UpdatedAt)
+}
+
+// AddTotalVideoCallConnectCount 累加当日视频通话成功接通次数(双方 confirmCall 完成, syndb 缓冲)
+func (r *DailyAnchorEffectiveLive) AddTotalVideoCallConnectCount(n uint64) {
+	if r == nil || r.ID == "" || n == 0 {
+		return
+	}
+	gmlock.Lock(r.lockKey())
+	defer gmlock.Unlock(r.lockKey())
+	r.TotalVideoCallConnectCount = math.Add(r.TotalVideoCallConnectCount, n)
+	syndb.AddData(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveTotalVideoCallConnectCount, &syndb.ColData{
+		IdVal: r.ID, ColVal: r.TotalVideoCallConnectCount,
+	})
+	touchIncomeUpdatedAt(TbDailyAnchorEffectiveLive, r.ID, &r.UpdatedAt)
+}
+
 // AddTotalLiveDuration 累加心跳上报直播时长(秒,syndb 缓冲)
 func (r *DailyAnchorEffectiveLive) AddTotalLiveDuration(v float64) {
 	if r == nil || r.ID == "" || v <= 0 {
@@ -197,6 +229,8 @@ func initDailyAnchorEffectiveLive() {
 	syndb.RegQuick(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveRoomId)
 	syndb.RegQuick(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveLiveDate)
 	syndb.RegLazy(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveLiveDuration)
+	syndb.RegLazy(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveTotalVideoCallConnectCount)
+	syndb.RegLazy(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveTotalWsOnlineDuration)
 	syndb.RegQuick(TbDailyAnchorEffectiveLive, DailyAnchorEffectiveLiveSettled)
 	regLiveRoomIncomeCols(TbDailyAnchorEffectiveLive)
 	migrate.AutoMigrate(&DailyAnchorEffectiveLive{})

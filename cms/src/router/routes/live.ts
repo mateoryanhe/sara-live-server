@@ -49,6 +49,12 @@ export const liveRoutes: RouteRecordRaw = {
             meta: {title: '直播配置'},
         },
         {
+            path: 'live-config/one-to-one-config',
+            name: 'LiveOneToOneCfgManagement',
+            component: () => import('@/views/live/live-config/live-one-to-one-config.vue'),
+            meta: {title: '1v1配置'},
+        },
+        {
             path: 'live-room-tag/live-room-tag-list',
             name: 'LiveRoomTagManagement',
             component: () => import('@/views/live/live-room-tag/live-room-tag-list.vue'),

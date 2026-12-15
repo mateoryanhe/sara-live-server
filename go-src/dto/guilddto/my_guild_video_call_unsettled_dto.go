@@ -29,7 +29,6 @@ type MyGuildAnchorVideoCallUnsettledItem struct {
 	Avatar                      string     `json:"avatar" dc:"头像"`
 	TotalSocialIncome           float64    `json:"totalSocialIncome" dc:"未结算社交流水累计"`
 	TotalVideoCallIncome        float64    `json:"totalVideoCallIncome" dc:"未结算视频通话收入"`
-	TotalVideoCallTicketIncome  float64    `json:"totalVideoCallTicketIncome" dc:"未结算视频通话门票收入"`
 	TotalVideoCallBillingIncome float64    `json:"totalVideoCallBillingIncome" dc:"未结算视频通话计费收入"`
 	UpdatedAt                   *time.Time `json:"updatedAt" dc:"更新时间"`
 }

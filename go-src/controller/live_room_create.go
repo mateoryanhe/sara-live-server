@@ -147,9 +147,6 @@ func bindCreateRoomMultipartFields(fields map[string][]string) (*liveroomdto.Cre
 	if req.TagId, err = parseCreateRoomUint64(createRoomLastField(fields, "tagId")); err != nil {
 		return nil, err
 	}
-	if req.Ticket, err = parseCreateRoomFloat(createRoomLastField(fields, "ticket")); err != nil {
-		return nil, err
-	}
 	if req.Billing, err = parseCreateRoomFloat(createRoomLastField(fields, "billing")); err != nil {
 		return nil, err
 	}

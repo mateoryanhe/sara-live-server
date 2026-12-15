@@ -61,6 +61,7 @@ func OneToOneRoomCall(ctx context.Context, req *calldto.OneToOneRoomCallReq) (*c
 		callCtx.pricePerMinute,
 	)
 	calldao.AddOrderToCache(order)
+	calldao.OnNewCallOrderForAnchorAppList(order)
 	trackActiveCallOrder(order.ID)
 
 	channelName := buildCallChannelName(callerId, targetId)

@@ -121,6 +121,7 @@ var openAPIDocRoutes = []openAPIDocRoute{
 	{OldMethod: "post", OldPath: "/call/endCall", NewPath: "/mivya/ring/dropLine", Tag: "ring", Summary: "结束通话"},
 	{OldMethod: "post", OldPath: "/call/saveCallScreenshot", NewPath: "/mivya/ring/storeDirectShot", Tag: "ring", Summary: "存储1v1通话截屏"},
 	{OldMethod: "post", OldPath: "/call/getCallScreenshotInterval", NewPath: "/mivya/ring/pullShotPace", Tag: "ring", Summary: "查询1v1截屏频率"},
+	{OldMethod: "post", OldPath: "/call/anchorCallRecordList", NewPath: "/mivya/ring/scanCallLog", Tag: "ring", Summary: "App主播视频通话记录"},
 	{OldMethod: "post", OldPath: "/message/sendPrivateMessage", NewPath: "/mivya/courier/deliverDirectNote", Tag: "courier", Summary: "发送私信"},
 	{OldMethod: "post", OldPath: "/message/privateMessageUnreadList", NewPath: "/mivya/courier/scanUnreadNotes", Tag: "courier", Summary: "私信未读列表"},
 	{OldMethod: "post", OldPath: "/message/privateMessageBySender", NewPath: "/mivya/courier/scanNotesByPeer", Tag: "courier", Summary: "按发送者查私信"},

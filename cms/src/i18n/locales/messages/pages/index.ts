@@ -112,6 +112,7 @@ import {metaPixelMessages} from './meta-pixel'
 import {attrReportCfgMessages} from './attr-report-cfg'
 import {haipayMessages} from './haipay'
 import {cfEmailMessages} from './cf-email'
+import {cdnCachePurgeMessages} from './cdn-cache-purge'
 import {dbBackupMessages} from './db-backup'
 import {uploadResourceMessages} from './upload-resource'
 import {cmsDomainMappingMessages} from './cms-domain-mapping'
@@ -261,6 +262,7 @@ const pageMessageBuilders = [
   ['metaPixel', metaPixelMessages],
   ['attrReportCfg', attrReportCfgMessages],
   ['cfEmail', cfEmailMessages],
+  ['cdnCachePurge', cdnCachePurgeMessages],
   ['dbBackup', dbBackupMessages],
   ['uploadResource', uploadResourceMessages],
   ['cmsDomainMapping', cmsDomainMappingMessages],

@@ -17,7 +17,6 @@ type CreateLiveRoomReq struct {
 	VoiceChatMicSeatCount uint8         `json:"voiceChatMicSeatCount" dc:"语聊麦位总数(含主播位;category=5时有效,2~25,0或不传=默认25)"`
 	TagId             uint64            `json:"tagId,string"  dc:"直播间标签ID"`
 	GameCodes         []string          `json:"gameCodes" p:"gameCodes" dc:"推荐游戏编码列表(仅游戏直播间category=2时有效)"`
-	Ticket            float64           `json:"ticket" v:"min:0#视频通话门票价格不能小于0" dc:"直播间来源视频通话门票价格(钻石)"`
 	Billing           float64           `json:"billing" dc:"视频通话价格(每分钟钻石)"`
 	PrivateInviteType uint8             `json:"privateInviteType" v:"in:0,1,3#视频通话邀请类型不合法" dc:"视频通话邀请类型(1=接受所有人,3=拒绝所有人,0或不传时category=1默认3其他默认1)"`
 }
@@ -520,14 +519,12 @@ type GetLiveRoomRes struct {
 	VoiceChatMicSeatCount       uint8   `json:"voiceChatMicSeatCount" dc:"语聊麦位总数(含主播位;非语聊房为0)"`
 	TagId                       string  `json:"tagId" dc:"直播间标签ID"`
 	TagName                     string  `json:"tagName" dc:"直播间标签名称"`
-	Ticket                      float64 `json:"ticket" dc:"直播间来源视频通话门票价格(钻石;CMS关闭「视频通话扣门票」时下发的值为0)"`
 	Billing                     float64 `json:"billing" dc:"视频通话价格(每分钟钻石)"`
 	PrivateInviteType           uint8   `json:"privateInviteType" dc:"视频通话邀请类型(1=接受所有人,3=拒绝所有人)"`
 	AllowCallIcon               bool    `json:"allowCallIcon" dc:"1v1通话按钮;CMS oneToOneLiveRoomEnabled且主播one_to_one_rooms上架"`
 	CreateAt                    int64   `json:"createAt" dc:"创建时间(秒)"`
 	OnlineCount                 int     `json:"onlineCount" dc:"在线观众人数(不含主播)"`
 	TotalVideoCallIncome        float64 `json:"totalVideoCallIncome" dc:"累计视频通话收益(仅主播本人查询时返回)"`
-	TotalVideoCallTicketIncome  float64 `json:"totalVideoCallTicketIncome" dc:"累计视频通话门票收益(仅主播本人查询时返回)"`
 	TotalVideoCallBillingIncome float64 `json:"totalVideoCallBillingIncome" dc:"累计视频通话计费收益(仅主播本人查询时返回)"`
 	IsBotAnchor                 bool    `json:"isBotAnchor" dc:"是否机器人主播"`
 	IsTest                      bool    `json:"isTest" dc:"是否测试机器人主播"`

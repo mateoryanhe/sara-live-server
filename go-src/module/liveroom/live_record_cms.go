@@ -25,7 +25,6 @@ func liveRecordToCMSItem(v *entity.LiveRecord) *liverecorddto.CMSLiveRecordItem 
 		TotalGiftIncome:             v.TotalGiftIncome,
 		TotalPaidDanmakuIncome:      v.TotalPaidDanmakuIncome,
 		TotalVideoCallIncome:        v.TotalVideoCallIncome,
-		TotalVideoCallTicketIncome:  v.TotalVideoCallTicketIncome,
 		TotalVideoCallBillingIncome: v.TotalVideoCallBillingIncome,
 		TotalGameBet:                v.TotalGameBet,
 		TotalGiftSender:             v.TotalGiftSender,

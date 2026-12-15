@@ -75,3 +75,8 @@ func (c *CallAppController) RepushIncomingCall(ctx context.Context, req *calldto
 func (c *CallAppController) GetCallScreenshotInterval(ctx context.Context, req *calldto.GetCallScreenshotIntervalReq) (*calldto.GetCallScreenshotIntervalRes, error) {
 	return call.GetCallScreenshotInterval(ctx, req)
 }
+
+// AnchorCallRecordList App 主播分页查询视频通话记录
+func (c *CallAppController) AnchorCallRecordList(ctx context.Context, req *calldto.AnchorCallRecordListReq) (*calldto.AnchorCallRecordListRes, error) {
+	return call.GetAnchorCallRecordList(ctx, req)
+}

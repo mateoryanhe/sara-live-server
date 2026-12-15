@@ -168,6 +168,7 @@ func Init() {
 		{Path: "/dropLine", Handler: jsonHandler((&controller.CallAppController{}).EndCall)},
 		{Path: "/storeDirectShot", Handler: controller.HandleSaveCallScreenshot},
 		{Path: "/pullShotPace", Handler: jsonHandler((&controller.CallAppController{}).GetCallScreenshotInterval)},
+		{Path: "/scanCallLog", Handler: jsonHandler((&controller.CallAppController{}).AnchorCallRecordList)},
 	})
 	httpserver.RegAppRouteGroup("/mivya/snippet", []httpserver.AppRoute{
 		{Path: "/fileMedia", Handler: controller.HandleAppPublishShortVideo},

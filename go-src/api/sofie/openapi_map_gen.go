@@ -121,6 +121,7 @@ var openAPIDocRoutes = []openAPIDocRoute{
 	{OldMethod: "post", OldPath: "/call/endCall", NewPath: "/sofie/session/hangUp", Tag: "session", Summary: "结束通话"},
 	{OldMethod: "post", OldPath: "/call/saveCallScreenshot", NewPath: "/sofie/session/saveDirectShot", Tag: "session", Summary: "存储1v1通话截屏"},
 	{OldMethod: "post", OldPath: "/call/getCallScreenshotInterval", NewPath: "/sofie/session/fetchShotPace", Tag: "session", Summary: "查询1v1截屏频率"},
+	{OldMethod: "post", OldPath: "/call/anchorCallRecordList", NewPath: "/sofie/session/browseCallLog", Tag: "session", Summary: "App主播视频通话记录"},
 	{OldMethod: "post", OldPath: "/message/sendPrivateMessage", NewPath: "/sofie/inbox/postDirectNote", Tag: "inbox", Summary: "发送私信"},
 	{OldMethod: "post", OldPath: "/message/privateMessageUnreadList", NewPath: "/sofie/inbox/browseUnreadNotes", Tag: "inbox", Summary: "私信未读列表"},
 	{OldMethod: "post", OldPath: "/message/privateMessageBySender", NewPath: "/sofie/inbox/browseNotesByPeer", Tag: "inbox", Summary: "按发送者查私信"},

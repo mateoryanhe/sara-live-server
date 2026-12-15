@@ -12,6 +12,7 @@ import (
 	"xr-game-server/core/cfg"
 	"xr-game-server/core/uploadstaging"
 	"xr-game-server/dto/thirdpaydeploydto"
+	"xr-game-server/module/cdnpurge"
 	"xr-game-server/module/domainsite"
 	"xr-game-server/module/staticdeploy"
 )
@@ -79,12 +80,16 @@ func DeployZipFromRequest(r *ghttp.Request) (*thirdpaydeploydto.DeployThirdPayZi
 	if _, err = domainsite.RecordDeploySuccess(r.Context(), thirdpaydeploydto.ThirdPaySiteKey); err != nil {
 		return nil, fmt.Errorf("files deployed but record upload time failed: %w", err)
 	}
-	return &thirdpaydeploydto.DeployThirdPayZipRes{
+	res := &thirdpaydeploydto.DeployThirdPayZipRes{
 		FileCount:  fileCount,
 		DirCount:   dirCount,
 		DeployPath: deployDir,
 		UrlPrefix:  thirdpaydeploydto.ThirdPayStaticPrefix,
-	}, nil
+	}
+	purge := cdnpurge.TryPurgeStaticURLPrefix(r.Context(), thirdpaydeploydto.ThirdPayStaticPrefix)
+	res.CdnPurgeStatus = purge.Status
+	res.CdnPurgeMessage = purge.Message
+	return res, nil
 }
 
 func getDeployDir() (string, error) {

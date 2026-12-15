@@ -2,11 +2,11 @@ package errercode
 
 import "xr-game-server/constants/lang"
 
-// 西/葡/印地语错误码表:先自英文完整复制,后续可逐条改为人工译文(与 CMS 六语对齐).
+// 西/葡错误码表:先自英文完整复制,后续可逐条改为人工译文(与 CMS 六语对齐).
+// 印地语见 text_hi.go; 印尼语见 text_id.go.
 func init() {
 	cloneCodeTextMap(lang.LangES, lang.LangEN)
 	cloneCodeTextMap(lang.LangPT, lang.LangEN)
-	cloneCodeTextMap(lang.LangHI, lang.LangEN)
 }
 
 func cloneCodeTextMap(dst, src lang.Lang) {

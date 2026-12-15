@@ -117,6 +117,12 @@
             <div>{{ t('pages.thirdPayDeploy.resultPath', {path: deployResult.deployPath}) }}</div>
             <div>{{ t('pages.thirdPayDeploy.resultFiles', {count: deployResult.fileCount}) }}</div>
             <div>{{ t('pages.thirdPayDeploy.resultDirs', {count: deployResult.dirCount}) }}</div>
+            <div v-if="deployResult.cdnPurgeStatus === 'ok'">
+              {{ t('pages.thirdPayDeploy.cdnPurgeOk', {prefix: deployResult.cdnPurgeMessage || ''}) }}
+            </div>
+            <div v-else-if="deployResult.cdnPurgeStatus === 'failed'">
+              {{ t('pages.thirdPayDeploy.cdnPurgeFailed', {reason: deployResult.cdnPurgeMessage || ''}) }}
+            </div>
           </template>
         </el-alert>
       </div>
@@ -258,6 +264,11 @@ const handleDeploy = async () => {
     deployResult.value = response
     uploadStatus.value = 'success'
     ElMessage.success(t('pages.thirdPayDeploy.deploySuccess'))
+    if (response.cdnPurgeStatus === 'ok') {
+      ElMessage.success(t('pages.thirdPayDeploy.cdnPurgeOk', {prefix: response.cdnPurgeMessage || ''}))
+    } else if (response.cdnPurgeStatus === 'failed') {
+      ElMessage.warning(t('pages.thirdPayDeploy.cdnPurgeFailed', {reason: response.cdnPurgeMessage || ''}))
+    }
     await fetchDeployInfo()
   } catch {
     uploadStatus.value = 'exception'

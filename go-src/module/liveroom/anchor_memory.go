@@ -428,7 +428,6 @@ func fillAnchorRoomFields(item *accountdto.AnchorListItem, room *liveentity.Live
 		item.TotalGiftIncome = income.TotalGiftIncome
 		item.TotalPaidDanmakuIncome = income.TotalPaidDanmakuIncome
 		item.TotalVideoCallIncome = income.TotalVideoCallIncome
-		item.TotalVideoCallTicketIncome = income.TotalVideoCallTicketIncome
 		item.TotalVideoCallBillingIncome = income.TotalVideoCallBillingIncome
 	}
 	item.LiveStatus = roomLiveStatus(room)

@@ -20,7 +20,6 @@ func GetLiveCfg(_ context.Context, _ *livecfgdto.GetLiveCfgReq) (*livecfgdto.Get
 
 func SaveLiveCfg(_ context.Context, req *livecfgdto.SaveLiveCfgReq) (*livecfgdto.SaveLiveCfgRes, error) {
 	existing := cfgdao.LoadLiveCfg()
-	videoCallTicketEnabled := true
 	showcaseLiveRoomEnabled := false
 	audienceGameListHidden := false
 	anchorGameListHidden := false
@@ -29,7 +28,6 @@ func SaveLiveCfg(_ context.Context, req *livecfgdto.SaveLiveCfgReq) (*livecfgdto
 	oneToOneLiveRoomEnabled := false
 	personalAnchorAlbumEnabled := false
 	if existing != nil {
-		videoCallTicketEnabled = existing.VideoCallTicketEnabled
 		showcaseLiveRoomEnabled = existing.ShowcaseLiveRoomEnabled
 		audienceGameListHidden = existing.AudienceGameListHidden
 		anchorGameListHidden = existing.AnchorGameListHidden
@@ -37,9 +35,6 @@ func SaveLiveCfg(_ context.Context, req *livecfgdto.SaveLiveCfgReq) (*livecfgdto
 		voiceChatLiveRoomEnabled = existing.VoiceChatLiveRoomEnabled
 		oneToOneLiveRoomEnabled = existing.OneToOneLiveRoomEnabled
 		personalAnchorAlbumEnabled = existing.PersonalAnchorAlbumEnabled
-	}
-	if req.VideoCallTicketEnabled != nil {
-		videoCallTicketEnabled = *req.VideoCallTicketEnabled
 	}
 	if req.ShowcaseLiveRoomEnabled != nil {
 		showcaseLiveRoomEnabled = *req.ShowcaseLiveRoomEnabled
@@ -64,7 +59,6 @@ func SaveLiveCfg(_ context.Context, req *livecfgdto.SaveLiveCfgReq) (*livecfgdto
 	}
 	row := &entity.LiveCfg{
 		PaidDanmakuPrice:                req.PaidDanmakuPrice,
-		VideoCallTicketEnabled:          videoCallTicketEnabled,
 		ShowcaseLiveRoomEnabled:         showcaseLiveRoomEnabled,
 		AudienceGameListHidden:          audienceGameListHidden,
 		AnchorGameListHidden:            anchorGameListHidden,
@@ -75,13 +69,17 @@ func SaveLiveCfg(_ context.Context, req *livecfgdto.SaveLiveCfgReq) (*livecfgdto
 		AudienceListRefreshSeconds:      NormalizeAudienceListRefreshSeconds(req.AudienceListRefreshSeconds),
 		CallScreenshotIntervalSeconds:   callScreenshotIntervalForSave(existing, req.CallScreenshotIntervalSeconds),
 		OneToOneDailyFreeSeconds:        NormalizeOneToOneDailyFreeSeconds(req.OneToOneDailyFreeSeconds),
-		LiveRoomCallMinTotalRechargeUsd: NormalizeLiveRoomCallMinTotalRechargeUsd(req.LiveRoomCallMinTotalRechargeUsd),
 		MaxAnchorPhotos:                 NormalizeMaxAnchorPhotos(req.MaxAnchorPhotos),
 		MaxAnchorVideos:                 NormalizeMaxAnchorVideos(req.MaxAnchorVideos),
 		MaxAnchorVideoFileSizeMB:        NormalizeMaxAnchorVideoFileSizeMB(req.MaxAnchorVideoFileSizeMB),
 	}
 	if existing != nil {
 		row.LuckyGiftRtp = existing.LuckyGiftRtp
+		row.VideoCallTicketEnabled = existing.VideoCallTicketEnabled
+		row.LiveRoomCallMinTotalRechargeUsd = existing.LiveRoomCallMinTotalRechargeUsd
+	} else {
+		row.VideoCallTicketEnabled = true
+		row.LiveRoomCallMinTotalRechargeUsd = entity.LiveRoomCallMinTotalRechargeUSD
 	}
 	if req.ID > 0 {
 		if existing == nil || existing.ID != req.ID {
@@ -123,11 +121,9 @@ func liveCfgItemFromMemory(meta *entity.LiveCfg) *livecfgdto.LiveCfgItem {
 	return &livecfgdto.LiveCfgItem{
 		ID:                              strconv.FormatUint(meta.ID, 10),
 		PaidDanmakuPrice:                GetPaidDanmakuPrice(),
-		VideoCallTicketEnabled:          IsVideoCallTicketEnabled(),
 		AudienceListRefreshSeconds:      GetAudienceListRefreshSeconds(),
 		CallScreenshotIntervalSeconds:   GetCallScreenshotIntervalSeconds(),
 		OneToOneDailyFreeSeconds:        GetOneToOneDailyFreeSeconds(),
-		LiveRoomCallMinTotalRechargeUsd: GetLiveRoomCallMinTotalRechargeUSD(),
 		ShowcaseLiveRoomEnabled:         IsShowcaseLiveRoomEnabled(),
 		AudienceGameListHidden:          IsAudienceGameListHidden(),
 		AnchorGameListHidden:            IsAnchorGameListHidden(),

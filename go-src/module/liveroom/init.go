@@ -1,6 +1,7 @@
 package liveroom
 
 func Init() {
+	initAnchorWsOnlineDuration()
 	initContributionRank()
 	initHeart()
 	initRoomList()

@@ -79,6 +79,7 @@ func LiveRoomCall(ctx context.Context, req *calldto.LiveRoomCallReq) (*calldto.L
 		pricePerMinute,
 	)
 	calldao.AddOrderToCache(order)
+	calldao.OnNewCallOrderForAnchorAppList(order)
 	trackActiveCallOrder(order.ID)
 
 	channelName := buildCallChannelName(callerId, anchorId)

@@ -114,6 +114,7 @@
 | `ring` | 结束通话 | 需要登录 | `POST /call/endCall` | `POST /mivya/ring/dropLine` |
 | `ring` | 存储1v1通话截屏 | 需要登录 | `POST /call/saveCallScreenshot` | `POST /mivya/ring/storeDirectShot` |
 | `ring` | 查询1v1截屏频率 | 需要登录 | `POST /call/getCallScreenshotInterval` | `POST /mivya/ring/pullShotPace` |
+| `ring` | App主播视频通话记录 | 需要登录 | `POST /call/anchorCallRecordList` | `POST /mivya/ring/scanCallLog` |
 | `courier` | 发送私信 | 需要登录 | `POST /message/sendPrivateMessage` | `POST /mivya/courier/deliverDirectNote` |
 | `courier` | 私信未读列表 | 需要登录 | `POST /message/privateMessageUnreadList` | `POST /mivya/courier/scanUnreadNotes` |
 | `courier` | 按发送者查私信 | 需要登录 | `POST /message/privateMessageBySender` | `POST /mivya/courier/scanNotesByPeer` |

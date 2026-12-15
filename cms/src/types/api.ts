@@ -509,7 +509,6 @@ export interface AnchorListItem {
     totalGiftIncome?: number
     totalPaidDanmakuIncome?: number
     totalVideoCallIncome?: number
-	totalVideoCallTicketIncome?: number
     totalVideoCallBillingIncome?: number
     ban?: boolean
     banApplyTime?: string | null
@@ -540,7 +539,6 @@ export interface LiveRoomIncomeAmounts {
     totalGiftIncome?: number
     totalPaidDanmakuIncome?: number
     totalVideoCallIncome?: number
-	totalVideoCallTicketIncome?: number
     totalVideoCallBillingIncome?: number
     totalShortVideoIncome?: number
     totalAnchorVideoIncome?: number
@@ -681,6 +679,8 @@ export interface GuildAnchorDailyEffectiveLiveItem extends LiveRoomIncomeAmounts
     unsettledTotalIncome?: number
     liveDate?: string
     liveDuration?: number
+    totalVideoCallConnectCount?: number
+    totalWsOnlineDuration?: number
     settled?: boolean
     createdAt?: string | null
     updatedAt?: string | null
@@ -2160,7 +2160,6 @@ export interface IncomeSettlementLogAmounts {
     totalGiftIncome: number
     totalPaidDanmakuIncome: number
     totalVideoCallIncome: number
-	totalVideoCallTicketIncome: number
     totalVideoCallBillingIncome: number
     totalShortVideoIncome: number
     totalAnchorVideoIncome: number
@@ -2314,11 +2313,9 @@ export interface SaveAgoraCfgRes {
 export interface LiveCfg {
     id: string
     paidDanmakuPrice: number
-	videoCallTicketEnabled: boolean
 	audienceListRefreshSeconds: number
 	callScreenshotIntervalSeconds: number
 	oneToOneDailyFreeSeconds: number
-    liveRoomCallMinTotalRechargeUsd: number
     showcaseLiveRoomEnabled: boolean
     audienceGameListHidden: boolean
     anchorGameListHidden: boolean
@@ -2340,11 +2337,9 @@ export interface GetLiveCfgRes {
 export interface SaveLiveCfgReq {
     id?: number
     paidDanmakuPrice: number
-	videoCallTicketEnabled: boolean
 	audienceListRefreshSeconds: number
 	callScreenshotIntervalSeconds: number
 	oneToOneDailyFreeSeconds: number
-    liveRoomCallMinTotalRechargeUsd: number
     showcaseLiveRoomEnabled: boolean
     audienceGameListHidden: boolean
     anchorGameListHidden: boolean
@@ -3553,7 +3548,6 @@ export interface LiveRecordItem {
     totalGiftIncome: number
     totalPaidDanmakuIncome: number
     totalVideoCallIncome: number
-	totalVideoCallTicketIncome: number
     totalVideoCallBillingIncome: number
     totalGameBet: number
     totalGiftSender: number
@@ -3594,7 +3588,6 @@ export interface VideoCallLogItem {
     receiverHeartTime?: string | null
     orderEndTime?: string | null
     callDuration: number
-	ticketPrice: number
     pricePerMinute: number
     totalCost: number
     billingDuration: number

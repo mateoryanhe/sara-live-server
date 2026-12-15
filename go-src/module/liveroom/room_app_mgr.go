@@ -55,12 +55,12 @@ func voiceChatMicModeForRoom(roomId uint64) uint8 {
 	return mode
 }
 
-func applyRoomPricing(cfg *liveentity.LiveRoomCfg, ticket, billing float64) {
+func applyRoomPricing(cfg *liveentity.LiveRoomCfg, billing float64) {
 	if cfg == nil {
 		return
 	}
-	if cfg.Ticket != ticket {
-		cfg.SetTicket(ticket)
+	if cfg.Ticket != 0 {
+		cfg.SetTicket(0)
 	}
 	if cfg.Billing != billing {
 		cfg.SetBilling(billing)
@@ -156,7 +156,7 @@ func createRoomWithStoredCover(ctx context.Context, req *liveroomdto.CreateLiveR
 			if cfg.TagId != req.TagId {
 				cfg.SetTagId(req.TagId)
 			}
-			applyRoomPricing(cfg, req.Ticket, req.Billing)
+			applyRoomPricing(cfg, req.Billing)
 			applyPrivateInviteType(cfg, req.PrivateInviteType)
 			applyVoiceChatMicModeToCfg(cfg, category, req.VoiceChatMicMode)
 			applyVoiceChatMicSeatCountToCfg(cfg, category, req.VoiceChatMicSeatCount)
@@ -185,7 +185,7 @@ func createRoomWithStoredCover(ctx context.Context, req *liveroomdto.CreateLiveR
 	if cfg != nil {
 		cfg.SetCategory(category)
 		cfg.SetTagId(req.TagId)
-		cfg.SetTicket(req.Ticket)
+		cfg.SetTicket(0)
 		cfg.SetBilling(req.Billing)
 		applyPrivateInviteType(cfg, req.PrivateInviteType)
 		applyVoiceChatMicModeToCfg(cfg, category, req.VoiceChatMicMode)
@@ -214,8 +214,8 @@ func logCreateRoomAppUpload(ctx context.Context, anchorId uint64, req *liveroomd
 		coverSize = req.Cover.Size
 	}
 	g.Log().Infof(ctx,
-		"CreateRoom app upload anchorId=%d title=%q notice=%q category=%d tagId=%d gameCodes=%v ticket=%.4f billing=%.4f privateInviteType=%d hasCover=%v coverFilename=%q coverSize=%d",
-		anchorId, req.Title, req.Notice, req.Category, req.TagId, req.GameCodes, req.Ticket, req.Billing, req.PrivateInviteType,
+		"CreateRoom app upload anchorId=%d title=%q notice=%q category=%d tagId=%d gameCodes=%v billing=%.4f privateInviteType=%d hasCover=%v coverFilename=%q coverSize=%d",
+		anchorId, req.Title, req.Notice, req.Category, req.TagId, req.GameCodes, req.Billing, req.PrivateInviteType,
 		hasCover, coverFilename, coverSize,
 	)
 }
@@ -339,7 +339,6 @@ func GetRoom(ctx context.Context, req *liveroomdto.GetLiveRoomReq) (*liveroomdto
 		VoiceChatMicSeatCount: voiceChatMicSeatCountForAPI(cfg),
 		TagId:             strconv.FormatUint(cfg.TagId, 10),
 		TagName:           getRoomTagName(cfg.TagId),
-		Ticket:            0,
 		Billing:           OneToOneVideoCallBillingPerMinute(room.ID),
 		PrivateInviteType: liveentity.NormalizePrivateInviteType(cfg.PrivateInviteType, cfg.Category),
 		AllowCallIcon:     allowShowCallIcon(ctx, room, cfg, userId),
@@ -354,7 +353,6 @@ func GetRoom(ctx context.Context, req *liveroomdto.GetLiveRoomReq) (*liveroomdto
 	if userId == room.ID {
 		if income := liveroomdao.GetLiveRoomIncomeTotalFromCache(room.ID); income != nil {
 			res.TotalVideoCallIncome = income.TotalVideoCallIncome
-			res.TotalVideoCallTicketIncome = income.TotalVideoCallTicketIncome
 			res.TotalVideoCallBillingIncome = income.TotalVideoCallBillingIncome
 		}
 	}
