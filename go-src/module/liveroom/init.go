@@ -1,7 +1,7 @@
 package liveroom
 
 func Init() {
-	initAnchorWsOnlineDuration()
+	initAnchorWorkOnlineDurationTimer()
 	initContributionRank()
 	initHeart()
 	initRoomList()

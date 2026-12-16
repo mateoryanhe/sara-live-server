@@ -1,14 +1,14 @@
-/// 1v1 列表在线过滤（对齐 Go `OneToOneRoomStatusFilter*`）。
+/// 1v1 列表工作状态过滤（对齐 Go `OneToOneRoomStatusFilter*`，非 WS）。
 abstract final class OneToOneStatusFilter {
   static const all = 0;
-  static const online = 1;
-  static const offline = 2;
+  static const working = 1;
+  static const anchorOffline = 2;
 }
 
-/// 主播 WebSocket 在线（Go `onlineStatus`）。
-abstract final class OneToOneOnlineStatus {
-  static const online = 1;
-  static const offline = 2;
+/// 主播工作状态（Go `onlineStatus` 字段，对齐 anchor_work_status）。
+abstract final class OneToOneAnchorWorkStatus {
+  static const offline = 0;
+  static const working = 1;
 }
 
 class OneToOneRoomItem {
@@ -36,7 +36,8 @@ class OneToOneRoomItem {
   /// 直播间开播状态：0 未开播，1 直播中。
   final int status;
 
-  bool get isWsOnline => onlineStatus == OneToOneOnlineStatus.online;
+  bool get isAnchorWorking =>
+      onlineStatus == OneToOneAnchorWorkStatus.working;
 
   factory OneToOneRoomItem.fromJson(Map<String, dynamic> json) {
     return OneToOneRoomItem(

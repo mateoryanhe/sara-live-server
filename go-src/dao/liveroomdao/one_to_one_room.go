@@ -69,9 +69,9 @@ func SyncOneToOneRoomCache(row *entity.OneToOneRoom) {
 	}
 	if row.IsOnShelf() {
 		oneToOneRoomCache.Set(row.ID, row)
-		return
+	} else {
+		oneToOneRoomCache.Remove(row.ID)
 	}
-	oneToOneRoomCache.Remove(row.ID)
 }
 
 func IsOneToOneOnShelf(anchorId uint64) bool {
@@ -88,6 +88,20 @@ func AddOneToOneRoomToCache(row *entity.OneToOneRoom) {
 		return
 	}
 	oneToOneRoomCache.Set(row.ID, row)
+}
+
+// SetOneToOneRoomAnchorWorkStatus 更新主播 1v1 配置上的工作状态；无配置行返回 false。
+func SetOneToOneRoomAnchorWorkStatus(anchorId uint64, status uint8) bool {
+	row := GetOneToOneRoomFromDB(anchorId)
+	if row == nil {
+		return false
+	}
+	if row.AnchorWorkStatus == status {
+		return true
+	}
+	row.SetAnchorWorkStatus(status)
+	SyncOneToOneRoomCache(row)
+	return true
 }
 
 // AddOneToOneRoomCallCount 主播 1v1 视频通话接通成功后累计次数(无行则忽略)。

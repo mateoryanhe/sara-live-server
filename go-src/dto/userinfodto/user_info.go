@@ -68,6 +68,16 @@ type GetUserExtRes struct {
 	RiskTriggered         bool                  `json:"riskTriggered" dc:"当前登录用户是否触发风控(与被查询userId无关;只看user_exts.app_whitelist,白名单为false)"`
 }
 
+// ReportAnchorWorkStatusReq 主播上报工作状态(仅主播本人).
+type ReportAnchorWorkStatusReq struct {
+	g.Meta `path:"/reportAnchorWorkStatus" method:"post" summary:"主播上报工作状态" tags:"用户基础信息"`
+	Status uint8 `json:"status" v:"required|in:0,1#工作状态不能为空|工作状态仅支持0离线或1工作" dc:"0=离线,1=工作"`
+}
+
+type ReportAnchorWorkStatusRes struct {
+	Status uint8 `json:"status" dc:"当前主播工作状态"`
+}
+
 // UpdateGenderReq 修改性别
 type UpdateGenderReq struct {
 	g.Meta `path:"/updateGender" method:"post" summary:"修改用户性别" tags:"用户基础信息"`

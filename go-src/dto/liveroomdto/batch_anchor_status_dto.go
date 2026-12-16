@@ -12,7 +12,7 @@ type BatchAnchorStatusReq struct {
 type AnchorStatusItem struct {
 	AnchorId     string `json:"anchorId" dc:"主播用户ID(同直播间ID)"`
 	Status       uint8  `json:"status" dc:"开播状态(0=未开播/已下播,1=直播中;与roomList.status一致)"`
-	OnlineStatus uint8  `json:"onlineStatus" dc:"主播WebSocket在线(1=在线,2=离线;与oneToOneRoomList一致)"`
+	OnlineStatus uint8  `json:"onlineStatus" dc:"主播WebSocket在线(1=在线,2=离线;batchAnchorStatus专用,非1v1列表)"`
 }
 
 // BatchAnchorStatusRes 批量主播状态

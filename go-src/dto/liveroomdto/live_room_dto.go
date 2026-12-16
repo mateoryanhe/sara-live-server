@@ -59,7 +59,7 @@ type GetOneToOneRoomRes struct {
 	Cover   string `json:"cover" dc:"1v1封面URL"`
 	TagId   string `json:"tagId" dc:"标签ID"`
 	TagName      string  `json:"tagName" dc:"标签名称"`
-	OnlineStatus uint8   `json:"onlineStatus" dc:"主播WebSocket在线状态(1=在线,2=离线)"`
+	OnlineStatus uint8   `json:"onlineStatus" dc:"主播工作状态(0=离线,1=工作;对齐anchor_work_status)"`
 	CallCount    uint64  `json:"callCount" dc:"累计1v1视频通话接通次数"`
 }
 

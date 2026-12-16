@@ -21,6 +21,7 @@ func Init() {
 	})
 	httpserver.RegAppRouteGroup("/mivya/archive", []httpserver.AppRoute{
 		{Path: "/scanBroadcasts", Handler: jsonHandler((&controller.LiveRecordAppController{}).AppLiveRecordList)},
+		{Path: "/scanDailyRevenue", Handler: jsonHandler((&controller.LiveRecordAppController{}).AppAnchorDailyEffectiveLiveList)},
 	})
 	httpserver.RegAppRouteGroup("/mivya/bond", []httpserver.AppRoute{
 		{Path: "/followHost", Handler: jsonHandler((&controller.LiveFollowAppController{}).Follow)},
@@ -103,6 +104,7 @@ func Init() {
 		{Path: "/resolveByInvite", Handler: jsonHandler((&controller.UserInfoController{}).GetUserInfoByInviteCode)},
 		{Path: "/fileInviter", Handler: jsonHandler((&controller.UserInfoController{}).ReportInviter)},
 		{Path: "/scanInvitees", Handler: jsonHandler((&controller.UserInfoController{}).InviteeList)},
+		{Path: "/fileAnchorWorkStatus", Handler: jsonHandler((&controller.UserInfoController{}).ReportAnchorWorkStatus)},
 		{Path: "/alterPhoto", Handler: controller.HandleUploadAvatar},
 	})
 	httpserver.RegNonAuthAppRouteGroup("/mivya/identity", []httpserver.AppRoute{

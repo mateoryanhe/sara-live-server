@@ -32,6 +32,7 @@
 | `profile` | 按邀请码查用户 | 需要登录 | `POST /userInfo/getByInviteCode` | `POST /sofie/profile/lookupByInvite` |
 | `profile` | 上报邀请人 | 需要登录 | `POST /userInfo/reportInviter` | `POST /sofie/profile/submitInviter` |
 | `profile` | 名下邀请人列表 | 需要登录 | `POST /userInfo/inviteeList` | `POST /sofie/profile/browseInvitees` |
+| `profile` | 主播上报工作状态 | 需要登录 | `POST /userInfo/reportAnchorWorkStatus` | `POST /sofie/profile/submitAnchorWorkStatus` |
 | `profile` | 官网验证码销户 | 免登录 | `POST /userInfo/cancelAccountByCode` | `POST /sofie/profile/closeAccountByOtp` |
 | `profile` | 上传头像 | 需要登录 | `POST /userInfo/uploadAvatar` | `POST /sofie/profile/changePhoto` |
 | `studio` | 创建/更新直播间 | 需要登录 | `POST /liveRoom/create` | `POST /sofie/studio/openBooth` |
@@ -188,6 +189,7 @@
 | `social` | 取消拉黑 | 需要登录 | `POST /liveFollow/unblock` | `POST /sofie/social/unbanUser` |
 | `social` | 拉黑列表 | 需要登录 | `POST /liveFollow/blockList` | `POST /sofie/social/browseBanned` |
 | `history` | 主播直播记录 | 需要登录 | `POST /liveRecord/appLiveRecordList` | `POST /sofie/history/browseBroadcasts` |
+| `history` | App主播每日流水 | 需要登录 | `POST /liveRecord/appAnchorDailyEffectiveLiveList` | `POST /sofie/history/browseDailyRevenue` |
 | `wealth` | 富豪榜 | 需要登录 | `POST /richRank/appRichRankList` | `POST /sofie/wealth/browseBoard` |
 | `star` | 主播红人榜 | 需要登录 | `POST /anchorRank/appAnchorRankList` | `POST /sofie/star/browseBoard` |
 | `spend` | 游戏消费榜 | 需要登录 | `POST /gameConsumeRank/appGameConsumeRankList` | `POST /sofie/spend/browseBoard` |

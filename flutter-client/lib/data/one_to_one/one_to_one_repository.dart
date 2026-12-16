@@ -47,8 +47,8 @@ class OneToOneRepository {
   Future<void> invalidateListCache(int userId) async {
     for (final filter in [
       OneToOneStatusFilter.all,
-      OneToOneStatusFilter.online,
-      OneToOneStatusFilter.offline,
+      OneToOneStatusFilter.working,
+      OneToOneStatusFilter.anchorOffline,
     ]) {
       await _cache.invalidateUserScope(
         userId,

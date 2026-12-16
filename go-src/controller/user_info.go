@@ -87,3 +87,7 @@ func (c *UserInfoController) ReportInviter(ctx context.Context, req *userinfodto
 func (c *UserInfoController) InviteeList(ctx context.Context, req *userinfodto.InviteeListReq) (res *userinfodto.InviteeListRes, err error) {
 	return userinfo.InviteeList(ctx, req)
 }
+
+func (c *UserInfoController) ReportAnchorWorkStatus(ctx context.Context, req *userinfodto.ReportAnchorWorkStatusReq) (res *userinfodto.ReportAnchorWorkStatusRes, err error) {
+	return userinfo.ReportAnchorWorkStatus(ctx, req)
+}

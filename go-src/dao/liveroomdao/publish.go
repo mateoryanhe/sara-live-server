@@ -31,6 +31,7 @@ func PublishDailyAnchorEffectiveLive(data *entity.DailyAnchorEffectiveLive) {
 		return
 	}
 	dailyAnchorEffectiveLiveCacheMgr.PublishRow(gctx.New(), data.ID, data)
+	UpsertDailyAnchorEffectiveLiveInAppListCache(data)
 }
 
 func PublishDailyGuildEffectiveLive(data *entity.DailyGuildEffectiveLive) {

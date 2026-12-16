@@ -98,6 +98,11 @@ func (c *GuildController) CMSMyGuildAnchorVideoCallRevenueLogList(ctx context.Co
 	return guild.GetMyGuildAnchorVideoCallRevenueLogList(ctx, req)
 }
 
+// CMSMyGuildAnchorDailyEffectiveLiveLogList 工会长端按主播 ID 分页查询每日流水
+func (c *GuildController) CMSMyGuildAnchorDailyEffectiveLiveLogList(ctx context.Context, req *guilddto.CMSMyGuildAnchorDailyEffectiveLiveLogListReq) (*guilddto.CMSMyGuildAnchorDailyEffectiveLiveLogListRes, error) {
+	return guild.GetMyGuildAnchorDailyEffectiveLiveLogList(ctx, req)
+}
+
 // CMSMyGuildAnchorVideoCallTotalList 查询当前用户工会名称与社交流水累计
 func (c *GuildController) CMSMyGuildAnchorVideoCallTotalList(ctx context.Context, req *guilddto.CMSMyGuildAnchorVideoCallTotalListReq) (*guilddto.CMSMyGuildAnchorVideoCallTotalListRes, error) {
 	return guild.GetMyGuildAnchorVideoCallTotalList(ctx, req)

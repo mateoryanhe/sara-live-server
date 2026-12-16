@@ -48,24 +48,26 @@ type GetLiveRoomListRes struct {
 }
 
 const (
-	OneToOneRoomStatusFilterAll     = 0
-	OneToOneRoomStatusFilterOnline  = 1
-	OneToOneRoomStatusFilterOffline = 2
+	OneToOneRoomStatusFilterAll            = 0
+	OneToOneRoomStatusFilterWorking        = 1 // statusFilter: 仅 anchor_work_status=工作
+	OneToOneRoomStatusFilterAnchorOffline  = 2 // statusFilter: 仅 anchor_work_status=离线
+	OneToOneRoomWsOnlineStatusOnline  = 1 // mergedRoomList.onlineStatusFilter: WebSocket 在线
+	OneToOneRoomWsOnlineStatusOffline = 2 // mergedRoomList.onlineStatusFilter: WebSocket 离线
 )
 
-// GetOneToOneRoomListReq App 分页查询1v1房间列表，在线状态以 WebSocket 连接为准。
+// GetOneToOneRoomListReq App 分页查询1v1房间列表；statusFilter 按 one_to_one_rooms.anchor_work_status 过滤。
 type GetOneToOneRoomListReq struct {
 	g.Meta       `path:"/oneToOneRoomList" method:"post" summary:"查询1v1房间列表" tags:"直播间"`
 	Page         int    `json:"page" dc:"页码(从1开始,默认1)"`
 	PageSize     int    `json:"pageSize" dc:"每页数量(默认20,最大100)"`
-	StatusFilter int    `json:"statusFilter" v:"in:0,1,2#在线状态无效" dc:"在线状态过滤(0=全部,1=在线,2=离线)"`
+	StatusFilter int    `json:"statusFilter" v:"in:0,1,2#工作状态无效" dc:"主播工作状态过滤(0=全部,1=工作,2=离线;对齐anchor_work_status)"`
 	Key          string `json:"key" dc:"关键字(模糊匹配主播ID或主播昵称)"`
 }
 
 // OneToOneRoomListItem 1v1房间列表条目。
 type OneToOneRoomListItem struct {
 	LiveRoomListItem
-	OnlineStatus uint8  `json:"onlineStatus" dc:"主播WebSocket在线状态(1=在线,2=离线)"`
+	OnlineStatus uint8  `json:"onlineStatus" dc:"主播工作状态(0=离线,1=工作;对齐one_to_one_rooms.anchor_work_status)"`
 	CallCount    uint64 `json:"callCount" dc:"累计1v1视频通话接通次数"`
 }
 
@@ -73,7 +75,7 @@ type GetOneToOneRoomListRes struct {
 	Total    int                     `json:"total" dc:"总条数"`
 	Page     int                     `json:"page" dc:"当前页码"`
 	PageSize int                     `json:"pageSize" dc:"每页数量"`
-	List     []*OneToOneRoomListItem `json:"list" dc:"1v1房间列表(在线优先,同态下开播优先)"`
+	List     []*OneToOneRoomListItem `json:"list" dc:"1v1房间列表(anchor_work_status工作态优先)"`
 }
 
 // GetFollowedOneToOneRoomListReq App 分页查询当前用户关注主播的1v1房间。
@@ -81,7 +83,7 @@ type GetFollowedOneToOneRoomListReq struct {
 	g.Meta       `path:"/followedOneToOneRoomList" method:"post" summary:"查询我关注的主播1v1房间列表" tags:"直播间"`
 	Page         int    `json:"page" dc:"页码(从1开始,默认1)"`
 	PageSize     int    `json:"pageSize" dc:"每页数量(默认20,最大100)"`
-	StatusFilter int    `json:"statusFilter" v:"in:0,1,2#在线状态无效" dc:"在线状态过滤(0=全部,1=在线,2=离线)"`
+	StatusFilter int    `json:"statusFilter" v:"in:0,1,2#工作状态无效" dc:"主播工作状态过滤(0=全部,1=工作,2=离线;对齐anchor_work_status)"`
 	Key          string `json:"key" dc:"关键字(模糊匹配主播ID或主播昵称)"`
 }
 
@@ -91,7 +93,7 @@ type GetMergedRoomListReq struct {
 	Page               int    `json:"page" dc:"页码(从1开始,默认1)"`
 	PageSize           int    `json:"pageSize" dc:"每页数量(默认20,最大100)"`
 	StatusFilter       int    `json:"statusFilter" dc:"开播状态过滤(0=全部,1=仅开播,2=仅未开播;对齐roomList)"`
-	OnlineStatusFilter int    `json:"onlineStatusFilter" v:"in:0,1,2#在线状态无效" dc:"WebSocket在线过滤(0=全部,1=在线,2=离线;对齐oneToOneRoomList.statusFilter)"`
+	OnlineStatusFilter int    `json:"onlineStatusFilter" v:"in:0,1,2#在线状态无效" dc:"WebSocket在线过滤(0=全部,1=在线,2=离线;仅合并列表)"`
 	TagId              uint64 `json:"tagId,string" dc:"标签ID(0=全部;对齐roomList)"`
 	Title              string `json:"title" dc:"标题(模糊匹配;对齐roomList)"`
 	Notice             string `json:"notice" dc:"公告(模糊匹配;对齐roomList)"`

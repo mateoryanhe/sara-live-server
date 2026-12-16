@@ -94,6 +94,7 @@ func Init() {
 	})
 	httpserver.RegAppRouteGroup("/sofie/history", []httpserver.AppRoute{
 		{Path: "/browseBroadcasts", Handler: jsonHandler((&controller.LiveRecordAppController{}).AppLiveRecordList)},
+		{Path: "/browseDailyRevenue", Handler: jsonHandler((&controller.LiveRecordAppController{}).AppAnchorDailyEffectiveLiveList)},
 	})
 	httpserver.RegAppRouteGroup("/sofie/inbox", []httpserver.AppRoute{
 		{Path: "/postDirectNote", Handler: jsonHandler((&controller.MessageAppController{}).SendPrivateMessage)},
@@ -163,6 +164,7 @@ func Init() {
 		{Path: "/lookupByInvite", Handler: jsonHandler((&controller.UserInfoController{}).GetUserInfoByInviteCode)},
 		{Path: "/submitInviter", Handler: jsonHandler((&controller.UserInfoController{}).ReportInviter)},
 		{Path: "/browseInvitees", Handler: jsonHandler((&controller.UserInfoController{}).InviteeList)},
+		{Path: "/submitAnchorWorkStatus", Handler: jsonHandler((&controller.UserInfoController{}).ReportAnchorWorkStatus)},
 		{Path: "/changePhoto", Handler: controller.HandleUploadAvatar},
 	})
 	httpserver.RegNonAuthAppRouteGroup("/sofie/profile", []httpserver.AppRoute{

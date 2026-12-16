@@ -184,7 +184,7 @@ func (r *DailyAnchorEffectiveLive) ApplyVideoCallIncomeDelta(amount float64, tic
 	ApplyVideoCallIncomeDeltaWithLockKey(TbDailyAnchorEffectiveLive, r.lockKey(), r.ID, &r.LiveRoomIncomeAmounts, &r.UpdatedAt, amount, ticket, billing)
 }
 
-// AddTotalWsOnlineDuration 累加当日 WebSocket 在线时长(秒, syndb 缓冲)
+// AddTotalWsOnlineDuration 累加当日在线时间累计(秒, syndb 缓冲)；工作状态且 WS 在线时由定时任务写入
 func (r *DailyAnchorEffectiveLive) AddTotalWsOnlineDuration(sec float64) {
 	if r == nil || r.ID == "" || sec <= 0 {
 		return

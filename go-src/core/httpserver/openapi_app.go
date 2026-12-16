@@ -14,6 +14,14 @@ import (
 
 const openApiDefaultMethod = "ALL"
 
+// appOpenApiGuildLeaderH5Routes 工会长端 H5（如 www.bigtktool.shop）使用的 CMS 接口：openapiExportAll=false 时仍保留在 App OpenAPI 里供 Apifox 导入。
+var appOpenApiGuildLeaderH5Routes = map[string]struct{}{
+	"/guild/getMyGuildProfile":                              {},
+	"/guild/cmsMyGuildAnchorVideoCallRevenueLogList":        {},
+	"/guild/cmsMyGuildAnchorVideoCallTotalList":             {},
+	"/guild/cmsMyGuildAnchorDailyEffectiveLiveLogList":      {},
+}
+
 var openApiHTTPMethods = []string{
 	http.MethodGet,
 	http.MethodPost,
@@ -69,6 +77,9 @@ func buildCMSPathMethodSet() map[string]struct{} {
 		if !isCMSOpenApiRoute(item) {
 			continue
 		}
+		if isAppOpenApiGuildLeaderH5Route(item.Route) {
+			continue
+		}
 		if item.Handler == nil || !item.Handler.Info.IsStrictRoute {
 			continue
 		}
@@ -117,6 +128,11 @@ func filterAppOpenApiJSON(base *goai.OpenApiV3, cmsSet map[string]struct{}) ([]b
 
 func openApiPathMethodKey(route, method string) string {
 	return gstr.ToUpper(method) + " " + route
+}
+
+func isAppOpenApiGuildLeaderH5Route(route string) bool {
+	_, ok := appOpenApiGuildLeaderH5Routes[route]
+	return ok
 }
 
 // isCMSOpenApiRoute 判断是否为 CMS 接口(用于 OpenAPI 导出过滤).

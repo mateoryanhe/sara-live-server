@@ -135,16 +135,16 @@ class _OneToOnePageState extends State<OneToOnePage>
                         _vm.setStatusFilter(OneToOneStatusFilter.all),
                   ),
                   _FilterChip(
-                    label: '在线',
-                    selected: _statusFilter == OneToOneStatusFilter.online,
+                    label: '工作',
+                    selected: _statusFilter == OneToOneStatusFilter.working,
                     onTap: () =>
-                        _vm.setStatusFilter(OneToOneStatusFilter.online),
+                        _vm.setStatusFilter(OneToOneStatusFilter.working),
                   ),
                   _FilterChip(
                     label: '离线',
-                    selected: _statusFilter == OneToOneStatusFilter.offline,
+                    selected: _statusFilter == OneToOneStatusFilter.anchorOffline,
                     onTap: () =>
-                        _vm.setStatusFilter(OneToOneStatusFilter.offline),
+                        _vm.setStatusFilter(OneToOneStatusFilter.anchorOffline),
                   ),
                 ],
               ),
@@ -309,7 +309,7 @@ class _OneToOneRoomTile extends StatelessWidget {
                       fallbackText: name.isNotEmpty ? name[0] : '?',
                     ),
                   ),
-                  if (item.isWsOnline)
+                  if (item.isAnchorWorking)
                     Positioned(
                       left: 4,
                       top: 4,
@@ -323,7 +323,7 @@ class _OneToOneRoomTile extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          '在线',
+                          '工作',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,

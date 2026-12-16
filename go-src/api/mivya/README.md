@@ -32,6 +32,7 @@
 | `identity` | 按邀请码查用户 | 需要登录 | `POST /userInfo/getByInviteCode` | `POST /mivya/identity/resolveByInvite` |
 | `identity` | 上报邀请人 | 需要登录 | `POST /userInfo/reportInviter` | `POST /mivya/identity/fileInviter` |
 | `identity` | 名下邀请人列表 | 需要登录 | `POST /userInfo/inviteeList` | `POST /mivya/identity/scanInvitees` |
+| `identity` | 主播上报工作状态 | 需要登录 | `POST /userInfo/reportAnchorWorkStatus` | `POST /mivya/identity/fileAnchorWorkStatus` |
 | `identity` | 官网验证码销户 | 免登录 | `POST /userInfo/cancelAccountByCode` | `POST /mivya/identity/retireAccountByOtp` |
 | `identity` | 上传头像 | 需要登录 | `POST /userInfo/uploadAvatar` | `POST /mivya/identity/alterPhoto` |
 | `venue` | 创建/更新直播间 | 需要登录 | `POST /liveRoom/create` | `POST /mivya/venue/launchBooth` |
@@ -188,6 +189,7 @@
 | `bond` | 取消拉黑 | 需要登录 | `POST /liveFollow/unblock` | `POST /mivya/bond/liftUser` |
 | `bond` | 拉黑列表 | 需要登录 | `POST /liveFollow/blockList` | `POST /mivya/bond/scanBanned` |
 | `archive` | 主播直播记录 | 需要登录 | `POST /liveRecord/appLiveRecordList` | `POST /mivya/archive/scanBroadcasts` |
+| `archive` | App主播每日流水 | 需要登录 | `POST /liveRecord/appAnchorDailyEffectiveLiveList` | `POST /mivya/archive/scanDailyRevenue` |
 | `tycoon` | 富豪榜 | 需要登录 | `POST /richRank/appRichRankList` | `POST /mivya/tycoon/scanBoard` |
 | `fame` | 主播红人榜 | 需要登录 | `POST /anchorRank/appAnchorRankList` | `POST /mivya/fame/scanBoard` |
 | `outlay` | 游戏消费榜 | 需要登录 | `POST /gameConsumeRank/appGameConsumeRankList` | `POST /mivya/outlay/scanBoard` |

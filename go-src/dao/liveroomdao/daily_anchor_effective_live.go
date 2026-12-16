@@ -20,6 +20,7 @@ var dailyAnchorEffectiveLiveCacheMgr *cache.RowCache[*entity.DailyAnchorEffectiv
 
 func initDailyAnchorEffectiveLiveDao() {
 	dailyAnchorEffectiveLiveCacheMgr = cache.NewRowCache[*entity.DailyAnchorEffectiveLive]()
+	initAppAnchorDailyEffectiveLiveListCache()
 }
 
 // GetDailyAnchorEffectiveLive 按日期+直播间获取每日直播时长(缓存;无则新建缓冲对象)

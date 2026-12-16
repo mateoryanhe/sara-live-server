@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+	"xr-game-server/constants/anchorworkstatus"
 	"xr-game-server/constants/userstatus"
 	"xr-game-server/core/httpserver"
 	"xr-game-server/core/push"
@@ -487,53 +488,55 @@ func listOnShelfOneToOneLiveRooms() []*liveentity.LiveRoom {
 	return rooms
 }
 
-func selectOneToOneRooms(rooms []*liveentity.LiveRoom, statusFilter int) ([]*liveentity.LiveRoom, map[uint64]bool) {
+func selectOneToOneRooms(rooms []*liveentity.LiveRoom, statusFilter int) []*liveentity.LiveRoom {
 	filtered := make([]*liveentity.LiveRoom, 0, len(rooms))
-	onlineByRoomID := make(map[uint64]bool, len(rooms))
+	workStatusByAnchor := make(map[uint64]uint8, len(rooms))
 	for _, room := range rooms {
 		if room == nil {
 			continue
 		}
-		online := push.IsOnline(room.ID)
+		workStatus := oneToOneListAnchorWorkStatus(room.ID)
 		switch statusFilter {
-		case liveroomdto.OneToOneRoomStatusFilterOnline:
-			if !online {
+		case liveroomdto.OneToOneRoomStatusFilterWorking:
+			if workStatus != anchorworkstatus.Working {
 				continue
 			}
-		case liveroomdto.OneToOneRoomStatusFilterOffline:
-			if online {
+		case liveroomdto.OneToOneRoomStatusFilterAnchorOffline:
+			if workStatus != anchorworkstatus.Offline {
 				continue
 			}
 		}
-		onlineByRoomID[room.ID] = online
+		workStatusByAnchor[room.ID] = workStatus
 		filtered = append(filtered, room)
 	}
-
-	// 排序: WebSocket 在线优先;同为在线/离线时,开播(LiveRecordId>0)优先;其余保持稳定相对序
+	// 排序: anchor_work_status 工作(1)优先;同档保持稳定相对序(不再按 WS 在线/开播排序)
 	sort.SliceStable(filtered, func(i, j int) bool {
-		ri, rj := filtered[i], filtered[j]
-		oi, oj := onlineByRoomID[ri.ID], onlineByRoomID[rj.ID]
-		if oi != oj {
-			return oi
-		}
-		li, lj := ri.LiveRecordId > 0, rj.LiveRecordId > 0
-		if li != lj {
-			return li
+		wi := workStatusByAnchor[filtered[i].ID]
+		wj := workStatusByAnchor[filtered[j].ID]
+		if wi != wj {
+			return wi > wj
 		}
 		return false
 	})
-	return filtered, onlineByRoomID
+	return filtered
 }
 
-func buildOneToOneRoomListItems(ctx context.Context, rooms []*liveentity.LiveRoom, userID uint64, onlineByRoomID map[uint64]bool) []*liveroomdto.OneToOneRoomListItem {
+func oneToOneListAnchorWorkStatus(anchorId uint64) uint8 {
+	row := liveroomdao.FindOneToOneRoom(anchorId)
+	if row == nil {
+		row = liveroomdao.GetOneToOneRoomFromDB(anchorId)
+	}
+	if row == nil || !anchorworkstatus.IsValid(row.AnchorWorkStatus) {
+		return anchorworkstatus.Offline
+	}
+	return row.AnchorWorkStatus
+}
+
+func buildOneToOneRoomListItems(ctx context.Context, rooms []*liveentity.LiveRoom, userID uint64) []*liveroomdto.OneToOneRoomListItem {
 	list := make([]*liveroomdto.OneToOneRoomListItem, 0, len(rooms))
 	for _, room := range rooms {
 		if room == nil {
 			continue
-		}
-		onlineStatus := uint8(liveroomdto.OneToOneRoomStatusFilterOffline)
-		if onlineByRoomID[room.ID] {
-			onlineStatus = liveroomdto.OneToOneRoomStatusFilterOnline
 		}
 		base := toLiveRoomListItem(ctx, room, userID)
 		if base == nil {
@@ -541,18 +544,21 @@ func buildOneToOneRoomListItems(ctx context.Context, rooms []*liveentity.LiveRoo
 		}
 		item := &liveroomdto.OneToOneRoomListItem{
 			LiveRoomListItem: *base,
-			OnlineStatus:     onlineStatus,
+			OnlineStatus:     oneToOneListAnchorWorkStatus(room.ID),
 		}
 		if oneToOne := liveroomdao.GetOneToOneRoom(room.ID); oneToOne != nil {
 			overlayOneToOneListItem(&item.LiveRoomListItem, oneToOne)
 			item.CallCount = oneToOne.CallCount
+			if anchorworkstatus.IsValid(oneToOne.AnchorWorkStatus) {
+				item.OnlineStatus = oneToOne.AnchorWorkStatus
+			}
 		}
 		list = append(list, item)
 	}
 	return list
 }
 
-// GetOneToOneRoomList App 分页查询1v1房间；WebSocket 在线优先，同态下开播优先。
+// GetOneToOneRoomList App 分页查询1v1房间；按 one_to_one_rooms.anchor_work_status 工作态优先排序。
 func GetOneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
 	if req == nil {
 		req = &liveroomdto.GetOneToOneRoomListReq{}
@@ -562,7 +568,7 @@ func GetOneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomLi
 	return res, nil
 }
 
-// GetFollowedOneToOneRoomList App 分页查询当前用户关注主播的上架1v1房间。过滤、风控和排序与1v1列表相同。风控开启时白名单只看高级主播，其余只看普通主播。
+// GetFollowedOneToOneRoomList App 分页查询当前用户关注主播的上架1v1房间。过滤与1v1列表相同，排序同为工作状态优先。
 func GetFollowedOneToOneRoomList(ctx context.Context, req *liveroomdto.GetFollowedOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
 	if req == nil {
 		req = &liveroomdto.GetFollowedOneToOneRoomListReq{}
@@ -591,14 +597,14 @@ func listOneToOneRooms(ctx context.Context, page, pageSize, statusFilter int, ke
 	filtered = filterRoomsBySeniorAnchor(filtered, userID)
 	filtered = applyOneToOneListRisk(ctx, filtered, userID)
 	filtered = filterRoomsByBlocked(filtered, userID)
-	filtered, onlineByRoomID := selectOneToOneRooms(filtered, statusFilter)
+	filtered = selectOneToOneRooms(filtered, statusFilter)
 	total := len(filtered)
 	start, end := roomListPageRange(total, page, pageSize)
 	return &liveroomdto.GetOneToOneRoomListRes{
 		Total:    total,
 		Page:     page,
 		PageSize: pageSize,
-		List:     buildOneToOneRoomListItems(ctx, filtered[start:end], userID, onlineByRoomID),
+		List:     buildOneToOneRoomListItems(ctx, filtered[start:end], userID),
 	}
 }
 
@@ -660,11 +666,11 @@ func filterMergedRoomCandidatesByOnline(cands []*mergedRoomCandidate, onlineStat
 			continue
 		}
 		switch onlineStatusFilter {
-		case liveroomdto.OneToOneRoomStatusFilterOnline:
+		case liveroomdto.OneToOneRoomWsOnlineStatusOnline:
 			if !c.online {
 				continue
 			}
-		case liveroomdto.OneToOneRoomStatusFilterOffline:
+		case liveroomdto.OneToOneRoomWsOnlineStatusOffline:
 			if c.online {
 				continue
 			}
@@ -717,19 +723,18 @@ func buildMergedRoomListItems(ctx context.Context, cands []*mergedRoomCandidate,
 			item.LiveRoom = toLiveRoomListItem(ctx, c.room, userID)
 		}
 		if oneToOneEnabled && c.inOneToOne {
-			onlineStatus := uint8(liveroomdto.OneToOneRoomStatusFilterOffline)
-			if c.online {
-				onlineStatus = uint8(liveroomdto.OneToOneRoomStatusFilterOnline)
-			}
 			base := toLiveRoomListItem(ctx, c.room, userID)
 			if base != nil {
 				one := &liveroomdto.OneToOneRoomListItem{
 					LiveRoomListItem: *base,
-					OnlineStatus:     onlineStatus,
+					OnlineStatus:     oneToOneListAnchorWorkStatus(c.room.ID),
 				}
 				if row := liveroomdao.GetOneToOneRoom(c.room.ID); row != nil {
 					overlayOneToOneListItem(&one.LiveRoomListItem, row)
 					one.CallCount = row.CallCount
+					if anchorworkstatus.IsValid(row.AnchorWorkStatus) {
+						one.OnlineStatus = row.AnchorWorkStatus
+					}
 				}
 				item.OneToOneRoom = one
 			}

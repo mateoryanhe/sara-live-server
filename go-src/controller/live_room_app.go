@@ -153,7 +153,7 @@ func (c *LiveRoomAppController) BatchAnchorStatus(ctx context.Context, req *live
 	return liveroom.BatchAnchorStatus(ctx, req)
 }
 
-// OneToOneRoomList 分页查询1v1房间列表；可按 WebSocket 在线过滤，排序为在线优先、同态下开播优先。
+// OneToOneRoomList 分页查询1v1房间列表；statusFilter 按 anchor_work_status 过滤，排序为工作状态优先。
 func (c *LiveRoomAppController) OneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomListReq) (res *liveroomdto.GetOneToOneRoomListRes, err error) {
 	return liveroom.GetOneToOneRoomList(ctx, req)
 }

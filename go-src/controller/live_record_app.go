@@ -22,3 +22,8 @@ func initLiveRecordAppController() {
 func (c *LiveRecordAppController) AppLiveRecordList(ctx context.Context, req *liverecorddto.AppLiveRecordListReq) (res *liverecorddto.AppLiveRecordListRes, err error) {
 	return liverecord.GetAppList(ctx, req)
 }
+
+// AppAnchorDailyEffectiveLiveList App 主播分页查询每日流水
+func (c *LiveRecordAppController) AppAnchorDailyEffectiveLiveList(ctx context.Context, req *liverecorddto.AppAnchorDailyEffectiveLiveListReq) (res *liverecorddto.AppAnchorDailyEffectiveLiveListRes, err error) {
+	return liverecord.GetAppAnchorDailyEffectiveLiveList(ctx, req)
+}

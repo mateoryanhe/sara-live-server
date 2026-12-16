@@ -5,9 +5,9 @@ import (
 	"strconv"
 
 	"github.com/gogf/gf/v2/frame/g"
+	"xr-game-server/constants/anchorworkstatus"
 	"xr-game-server/constants/common"
 	"xr-game-server/core/httpserver"
-	"xr-game-server/core/push"
 	"xr-game-server/dao/liveroomdao"
 	"xr-game-server/dao/userinfodao"
 	"xr-game-server/dto/liveroomdto"
@@ -192,16 +192,16 @@ func GetOneToOneRoom(_ context.Context, req *liveroomdto.GetOneToOneRoomReq) (*l
 	if row == nil {
 		return nil, errercode.CreateCode(errercode.OneToOneRoomNonExist)
 	}
-	onlineStatus := uint8(liveroomdto.OneToOneRoomStatusFilterOffline)
-	if push.IsOnline(req.AnchorId) {
-		onlineStatus = liveroomdto.OneToOneRoomStatusFilterOnline
+	workStatus := row.AnchorWorkStatus
+	if !anchorworkstatus.IsValid(workStatus) {
+		workStatus = anchorworkstatus.Offline
 	}
 	res := &liveroomdto.GetOneToOneRoomRes{
 		RoomId:       strconv.FormatUint(row.ID, 10),
 		Status:       row.Status,
 		Billing:      row.Billing,
 		Title:        row.Title,
-		OnlineStatus: onlineStatus,
+		OnlineStatus: workStatus,
 		CallCount:    row.CallCount,
 	}
 	if row.Cover != "" {

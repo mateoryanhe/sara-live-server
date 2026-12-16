@@ -2,6 +2,8 @@ package entity
 
 import (
 	"time"
+
+	"xr-game-server/constants/anchorworkstatus"
 	"xr-game-server/constants/db"
 	"xr-game-server/core/math"
 	"xr-game-server/core/migrate"
@@ -18,7 +20,8 @@ const (
 	OneToOneRoomTitle db.TbCol = "title"
 	OneToOneRoomCover db.TbCol = "cover"
 	OneToOneRoomTagId     db.TbCol = "tag_id"
-	OneToOneRoomCallCount db.TbCol = "call_count"
+	OneToOneRoomCallCount     db.TbCol = "call_count"
+	OneToOneRoomAnchorWorkStatus db.TbCol = "anchor_work_status"
 )
 
 const (
@@ -35,7 +38,8 @@ type OneToOneRoom struct {
 	Title     string    `gorm:"size:128;default:'';comment:1v1房间标题" json:"title"`
 	Cover string `gorm:"size:255;default:'';comment:1v1封面(对象名)" json:"cover"`
 	TagId     uint64 `gorm:"default:0;comment:标签ID" json:"tagId"`
-	CallCount uint64 `gorm:"default:0;comment:累计1v1视频通话接通次数" json:"callCount"`
+	CallCount         uint64 `gorm:"default:0;comment:累计1v1视频通话接通次数" json:"callCount"`
+	AnchorWorkStatus  uint8  `gorm:"default:0;comment:主播工作状态(0离线,1工作)" json:"anchorWorkStatus"`
 }
 
 func NewOneToOneRoom(anchorId uint64) *OneToOneRoom {
@@ -99,6 +103,17 @@ func (r *OneToOneRoom) SetTagId(v uint64) {
 	})
 }
 
+func (r *OneToOneRoom) SetAnchorWorkStatus(v uint8) {
+	if !anchorworkstatus.IsValid(v) {
+		v = anchorworkstatus.Offline
+	}
+	r.AnchorWorkStatus = v
+	r.touchUpdatedAt()
+	syndb.AddData(TbOneToOneRoom, OneToOneRoomAnchorWorkStatus, &syndb.ColData{
+		IdVal: r.ID, ColVal: v,
+	})
+}
+
 func (r *OneToOneRoom) AddCallCount(n uint64) {
 	if r == nil || n == 0 {
 		return
@@ -143,5 +158,6 @@ func initOneToOneRoom() {
 	syndb.RegQuick(TbOneToOneRoom, OneToOneRoomCover)
 	syndb.RegQuick(TbOneToOneRoom, OneToOneRoomTagId)
 	syndb.RegQuick(TbOneToOneRoom, OneToOneRoomCallCount)
+	syndb.RegQuick(TbOneToOneRoom, OneToOneRoomAnchorWorkStatus)
 	migrate.AutoMigrate(&OneToOneRoom{})
 }

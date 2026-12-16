@@ -542,11 +542,16 @@ App/CMS 建单 API  ──►  recharge 业务（写订单、白名单）
 - 启动和 CMS 保存后整表进 `apppkg` 内存（`GetAppPkgFromMemoryByPackageName`），不要再查库
 - 2026-12-08 解封国家已下线：CMS 页 `/config/app-pkg-risk-countries`、接口 `getAppPkgRiskCountries` / `saveAppPkgRiskCountries` 已删除。`app_pkgs.risk_country_codes` 列未 DROP
 - `POST /liveRoom/oneToOneRoomList`（Sofie `browseDirectBooths`）按请求头 `X-App-Package` 读内存：风控关则不限。风控开时，App 白名单只返回高级主播，其余用户只返回普通主播。关注列表同样过滤
-- `POST /liveRoom/followedOneToOneRoomList`（Sofie `browseFollowedDirectBooths`）只返回当前用户已关注、且 1v1 在架的主播；过滤、风控、在线优先排序与 1v1 列表相同
+- `POST /liveRoom/oneToOneRoomList` / `followedOneToOneRoomList`：排序按 `anchor_work_status`（工作在前）；`statusFilter`：0 全部 / 1 工作 / 2 离线；列表项 JSON 字段名仍为 `onlineStatus`，取值 0 离线 / 1 工作（对齐 `anchor_work_status`）
+- `POST /liveRoom/followedOneToOneRoomList`（Sofie `browseFollowedDirectBooths`）只返回当前用户已关注、且 1v1 在架的主播；过滤、风控与 1v1 列表相同
 - CMS `POST /guild/cmsMyGuildAnchorVideoCallRevenueLogList`：当前登录用户担任会长的工会，名下**全部**主播未结算收入（视频通话等可为0；含 `totalSocialIncome`）。以 `live_rooms` 为准，金额读 `live_room_income_unsettleds`（周结算清零），缓存有则回填。独立 ListRes DTO，OpenAPI/Apifox 可导入
 - CMS `POST /guild/cmsMyGuildAnchorVideoCallTotalList`：当前登录用户担任会长的工会列表，每项只回 `guildName`、`totalSocialIncome`（未结算社交流水，读 `guild_income_unsettleds`，缓存优先）。有独立 Res DTO，OpenAPI/Apifox 可导入
+- CMS `POST /guild/cmsMyGuildAnchorDailyEffectiveLiveLogList`：工会长端（与 `cmsMyGuildAnchorVideoCallRevenueLogList` 同权限别名）传 `roomId`（主播用户 ID）+ `page`/`pageSize`，查该主播每日流水；逻辑与 App `appAnchorDailyEffectiveLiveList` 共用（含前 2 页缓存）。须为当前用户会长名下主播
+- 每日流水「在线时间累计」`total_ws_online_duration`：每 10s 遍历内存上架 1v1 `GetAllOneToOneRooms`；工作中且 WS 在线 +10 秒（排除统计黑名单用户类型）；工作中且连续 5 分钟 WS 离线则自动 `anchor_work_status` 置离线
+- 工会长 H5 四个接口（`getMyGuildProfile`、上述三个 `cmsMyGuild*`）在 `openapiExportAll:false` 时仍打进主 `openapiPath`（`openapi_app.go` 白名单），Apifox 按默认 App 文档重新导入即可，不必开全量 CMS 导出
 - 2026-12-07 正式服 `system_total_stats.total_gold/total_diamond` 已按当时 `SUM(user_infos.gold/diamond)` 写成 313533.3 / 159346。展示仍走原事件累加列，重启后进程从这行加载。旧进程在重启前若再刷 syndb，可能把内存旧值写回。
 - `POST /userInfo/getUserExt`（Sofie `fetchExtra`）的 `riskTriggered` 只读当前登录用户 `user_exts.app_whitelist`：白名单为 false，不是白名单为 true。不入库，与被查询 userId 无关
+- 主播工作状态：`one_to_one_rooms.anchor_work_status`（0 离线 / 1 工作，默认 0；仅 `POST /userInfo/reportAnchorWorkStatus` 修改，须有 1v1 配置行）；**不下发** `getUserExt`（Sofie `submitAnchorWorkStatus`）
 
 ## 分人群搭讪话术（2026-12-02 已下线）
 

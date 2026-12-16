@@ -90,8 +90,12 @@ func cmsApiPermissionAliasPaths(apiPath string) []string {
 	switch apiPath {
 	case "/appPkg/getAppPkgPrivacyPolicy", "/appPkg/getAppPkgAttribution", "/appPkg/getAppPkgEntry":
 		return []string{"/appPkg/appPkgList"}
+	case "/shareAppDownload/getShareAppDownloadCfg":
+		return []string{"/appPkg/appPkgList", "/shareAppDownload/getShareAppDownloadCfg"}
 	case "/appPkg/saveAppPkgPrivacyPolicy", "/appPkg/saveAppPkgAttribution", "/appPkg/saveAppPkgEntry":
 		return []string{"/appPkg/updateAppPkg"}
+	case "/shareAppDownload/saveShareAppDownloadCfg":
+		return []string{"/appPkg/updateAppPkg", "/shareAppDownload/saveShareAppDownloadCfg"}
 	case "/gamePlatform/cmsGameStartLink":
 		return []string{"/gamePlatform/gameShelfList"}
 	case "/account/getUserDetail":
@@ -186,6 +190,8 @@ func cmsApiPermissionAliasPaths(apiPath string) []string {
 	case "/guild/getMyGuildAnchorDailyEffectiveLiveList":
 		return []string{"/guild/getMyGuildProfile", "/account/getAnchorDailyEffectiveLiveList"}
 	case "/guild/cmsMyGuildAnchorVideoCallRevenueLogList":
+		return []string{"/guild/getMyGuildProfile"}
+	case "/guild/cmsMyGuildAnchorDailyEffectiveLiveLogList":
 		return []string{"/guild/getMyGuildProfile"}
 	case "/guild/cmsMyGuildAnchorVideoCallTotalList":
 		return []string{"/guild/getMyGuildProfile"}

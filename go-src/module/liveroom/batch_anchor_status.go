@@ -49,10 +49,10 @@ func buildAnchorStatusItem(anchorId uint64) *liveroomdto.AnchorStatusItem {
 	item := &liveroomdto.AnchorStatusItem{
 		AnchorId:     strconv.FormatUint(anchorId, 10),
 		Status:       userstatus.LiveRoomStatusClosed,
-		OnlineStatus: liveroomdto.OneToOneRoomStatusFilterOffline,
+		OnlineStatus: liveroomdto.OneToOneRoomWsOnlineStatusOffline,
 	}
 	if push.IsOnline(anchorId) {
-		item.OnlineStatus = liveroomdto.OneToOneRoomStatusFilterOnline
+		item.OnlineStatus = liveroomdto.OneToOneRoomWsOnlineStatusOnline
 	}
 	room := liveroomdao.ResolveRoom(anchorId)
 	if room != nil && room.LiveRecordId > 0 {
