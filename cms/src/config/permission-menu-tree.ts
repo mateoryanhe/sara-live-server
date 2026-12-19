@@ -382,6 +382,7 @@ export const PERMISSION_MENU_TREE: PermissionMenuNode[] = [
                 page('OfficialSiteDeployManagement'),
                 page('ThirdPayOfficialSiteDeployManagement'),
                 page('SofieOfficialSiteDeployManagement'),
+                page('ThirdPartyPageRedirectDeployManagement'),
             ]),
         ],
     },

@@ -2,6 +2,7 @@ package main
 
 import (
 	"xr-game-server/api/mivya"
+	"xr-game-server/api/roveya"
 	"xr-game-server/api/sofie"
 	"xr-game-server/controller"
 	"xr-game-server/core"
@@ -30,6 +31,7 @@ func main() {
 	module.Init()
 	sofie.Init()
 	mivya.Init()
+	roveya.Init()
 	controller.Init()
 	//阻塞 main,等待进程退出(GF 信号处理与热重启).
 	shutdown.ListenShutdown()

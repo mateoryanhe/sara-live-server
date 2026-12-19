@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generate Sofie App route wrappers and README. Run from repo root: python go-src/api/sofie/gen_sofie.py"""
+"""Generate Sofie / Mivya / Roveya App routes and README. Run: python go-src/api/sofie/gen_sofie.py"""
 from collections import defaultdict
 from pathlib import Path
 
@@ -320,6 +320,44 @@ MIVYA_ACTION_PREFIX = (
     ("set", "tune"),
 )
 
+# Sofie 模块 -> Roveya 模块。不得与旧前缀、Sofie、Mivya 模块相同。
+ROVEYA_MODULE = {
+    "access": "gate",
+    "profile": "avatar",
+    "studio": "stagehouse",
+    "campaign": "promo",
+    "session": "callpad",
+    "inbox": "relay",
+    "clip": "reel",
+    "play": "arcade",
+    "present": "bundle",
+    "gallery": "vault",
+    "topup": "wallet",
+    "catalog": "shelf",
+    "pass": "admit",
+    "rate": "quote",
+    "member": "club",
+    "memberPlan": "clubPlan",
+    "poster": "bannerwall",
+    "rtc": "stream",
+    "label": "tagset",
+    "social": "circle",
+    "history": "timeline",
+    "wealth": "rankrich",
+    "star": "rankstar",
+    "spend": "rankspend",
+    "coin": "chips",
+    "payout": "remit",
+    "bonus": "perk",
+    "release": "build",
+    "help": "desk",
+    "gates": "switchboard",
+    "money": "fiat",
+    "googleAuth": "oauth",
+    "attribution": "trace",
+    "dealer": "vendor",
+    "boot": "kernel",
+}
 
 def mivya_module(sofie_mod: str) -> str:
     try:
@@ -335,7 +373,46 @@ def mivya_action(sofie_act: str) -> str:
     raise SystemExit(f"missing mivya action prefix for {sofie_act}")
 
 
+def roveya_module(sofie_mod: str) -> str:
+    try:
+        return ROVEYA_MODULE[sofie_mod]
+    except KeyError:
+        raise SystemExit(f"missing roveya module for sofie module {sofie_mod}")
+
+
+_ROVEYA_ACTION_CACHE = None
+
+
+def _build_roveya_action_map():
+    global _ROVEYA_ACTION_CACHE
+    if _ROVEYA_ACTION_CACHE is not None:
+        return _ROVEYA_ACTION_CACHE
+    seen = {}
+    out = {}
+    for old, _, _, _, mod, act in APIS:
+        mid = mivya_action(act)
+        base = "rv" + mid[0].upper() + mid[1:]
+        ra = base
+        if ra in seen:
+            rm = roveya_module(mod)
+            ra = base + rm[0].upper() + rm[1:]
+        if ra in seen:
+            raise SystemExit(f"duplicate roveya action: {ra} ({old} vs {seen[ra]})")
+        seen[ra] = old
+        out[(mod, act)] = ra
+    _ROVEYA_ACTION_CACHE = out
+    return out
+
+
+def roveya_action(sofie_mod: str, sofie_act: str) -> str:
+    """Roveya 动作名：Mivya 动作加 rv 前缀；冲突时追加 Roveya 模块名。"""
+    return _build_roveya_action_map()[(sofie_mod, sofie_act)]
+
+
 def validate():
+    global _ROVEYA_ACTION_CACHE
+    _ROVEYA_ACTION_CACHE = None
+    _build_roveya_action_map()
     olds, news, last_new, last_old = set(), set(), set(), set()
     old_mods = set()
     sofie_mods = set()
@@ -378,6 +455,28 @@ def validate():
         mivya_acts.add(ma)
     if mivya_mods & (old_mods | sofie_mods) or mivya_acts & (last_old | last_new):
         raise SystemExit("mivya names overlap old or sofie")
+
+    roveya_paths = set()
+    roveya_mods = set()
+    roveya_acts = set()
+    forbidden_mods_cf = {x.casefold() for x in old_mods | sofie_mods | mivya_mods}
+    forbidden_acts_cf = {x.casefold() for x in last_old | last_new | mivya_acts}
+    for _old, _auth, _fn, _sum, mod, act in APIS:
+        rm, ra = roveya_module(mod), roveya_action(mod, act)
+        if rm.casefold() in forbidden_mods_cf:
+            raise SystemExit(f"roveya module collides with old, sofie or mivya: {rm}")
+        if ra.casefold() in forbidden_acts_cf:
+            raise SystemExit(f"roveya action collides with old, sofie or mivya: {mod}/{act} -> {ra}")
+        path = f"/roveya/{rm}/{ra}"
+        if path in roveya_paths:
+            raise SystemExit(f"duplicate roveya {path}")
+        roveya_paths.add(path)
+        roveya_mods.add(rm)
+        if ra in roveya_acts:
+            raise SystemExit(f"duplicate roveya action: {ra}")
+        roveya_acts.add(ra)
+    if roveya_mods & (old_mods | sofie_mods | mivya_mods) or roveya_acts & (last_old | last_new | mivya_acts):
+        raise SystemExit("roveya names overlap old, sofie or mivya")
 
 
 def handler_expr(fn: str) -> str:
@@ -486,6 +585,10 @@ def mivya_names(mod, act):
     return mivya_module(mod), mivya_action(act)
 
 
+def roveya_names(mod, act):
+    return roveya_module(mod), roveya_action(mod, act)
+
+
 if __name__ == "__main__":
     validate()
     write_go("sofie", "/sofie", "registerSofieOnlyRoutes", "setupSofieOpenApi", ROOT, same_names)
@@ -536,4 +639,38 @@ if __name__ == "__main__":
         mivya_root,
         mivya_names,
     )
-    print(f"generated {len(APIS)} sofie and mivya routes")
+    roveya_root = ROOT.parent / "roveya"
+    roveya_root.mkdir(exist_ok=True)
+    write_go("roveya", "/roveya", "registerRoveyaOnlyRoutes", "setupRoveyaOpenApi", roveya_root, roveya_names)
+    write_openapi_map("roveya", "/roveya", roveya_root, roveya_names)
+    title_mod, title_list = roveya_names("play", "browseTitles")
+    _, title_open = roveya_names("play", "openTitle")
+    album_mod, album_put = roveya_names("gallery", "uploadVideo")
+    _, album_list = roveya_names("gallery", "browseVideos")
+    _, album_unlock = roveya_names("gallery", "unlockVideo")
+    roveya_notes = [
+        "- `/sysInfo/cfg` 旧接口为 GET，Roveya 对应接口改为 POST，请求体仍按原字段。",
+        "- 创建房间、上传头像、发布短视频仍为 multipart，路径换成 Roveya 新地址即可。",
+        "- Apifox/OpenAPI 仅 `config/local` 开启，独立地址见 `server.roveyaOpenapiPath` / `server.roveyaSwaggerPath`；导入步骤见 `go-src/api/roveya/APIFOX.md`，或 `pub-tool/go-local/export-app-openapi.bat` 导出 `go-build/roveya-openapi.json`。",
+        "- 模块名、动作名与旧 App、Sofie、Mivya 都不同；请求体字段默认与旧接口相同。",
+        f"- `POST /roveya/{title_mod}/{title_list}`：应答列表项用 `titleCode`（旧接口为 `gameCode`），避免字段名含 game。",
+        f"- `POST /roveya/{title_mod}/{title_open}`：请求用 `titleCode`（旧接口为 `gameCode`）；`roomId`/`urlParams`/`link` 不变。",
+        f"- `POST /roveya/{album_mod}/{album_put}`：仅单个 `file`；必填 `price`（须为已上架价格挡位）、可选 `description`（最多200字）。",
+        f"- `POST /roveya/{album_mod}/{album_list}`：库拉主播视频最多1000再分页；项含 `id`/`price`/`paid`（价格0或已购或本人为 true）。",
+        f"- `POST /roveya/{album_mod}/{album_unlock}`：入参 `videoId`；扣钻解锁并写购买记录；缓存 key=`userId_anchorId`；已购/免费/本人 `deducted=0`。",
+    ]
+    write_md(
+        "Roveya App",
+        "/roveya",
+        "新旧并存：旧路径仍可用。Roveya 路径统一 `POST /roveya/{模块}/{动作}`，模块名和动作名与旧 App、Sofie、Mivya 都不同，请求体字段默认与旧接口相同。",
+        roveya_notes,
+        roveya_root,
+        roveya_names,
+    )
+    try:
+        from gen_mivya_roveya_md import main as _gen_mivya_roveya_md
+
+        _gen_mivya_roveya_md()
+    except ImportError:
+        pass
+    print(f"generated {len(APIS)} sofie, mivya and roveya routes")

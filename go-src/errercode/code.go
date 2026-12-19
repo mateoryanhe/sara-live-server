@@ -275,6 +275,8 @@ const (
 	AnchorVideoNonExist XRCode = 197
 	// AnchorVideoPriceTierNonExist 主播相册短视频价格挡位不存在
 	AnchorVideoPriceTierNonExist XRCode = 198
+	// AnchorWorkStatusOneToOneRequired 上报主播工作状态前须先有 one_to_one_rooms 配置
+	AnchorWorkStatusOneToOneRequired XRCode = 199
 )
 
 type XError struct {

@@ -49,6 +49,10 @@ export const dataSyncApi = {
         return request.post<SyncBatchRes>('/dataSync/syncRechargeCfg', data)
     },
 
+    syncAppPkg: (data: SyncIdsReq) => {
+        return request.post<SyncBatchRes>('/dataSync/syncAppPkg', data)
+    },
+
     syncAnchorSalarySocialShareCfg: (data: SyncIdsReq) => {
         return request.post<SyncBatchRes>('/dataSync/syncAnchorSalarySocialShareCfg', data)
     },

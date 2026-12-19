@@ -98,6 +98,7 @@ func init() {
 		AnchorVideoLimit:                   "Batas album video host tercapai",
 		AnchorVideoNonExist:                "Video album host tidak ditemukan",
 		AnchorVideoPriceTierNonExist:       "Tier harga video album host tidak ditemukan",
+		AnchorWorkStatusOneToOneRequired:   "Selesaikan pengaturan ruang 1v1 sebelum mengubah status kerja",
 		CallOrderNonExist:                  "Pesanan panggilan tidak ditemukan",
 		CallOrderStateInvalid:              "Status pesanan panggilan tidak mengizinkan operasi ini",
 		BotAnchorNonExist:                  "Anchor bot tidak ditemukan",

@@ -12,31 +12,79 @@ import (
 	"xr-game-server/errercode"
 )
 
-func GetShareAppDownloadCfg(_ context.Context, _ *shareappdownloaddto.GetShareAppDownloadCfgReq) (*shareappdownloaddto.GetShareAppDownloadCfgRes, error) {
-	cfg := cfgdao.LoadShareAppDownloadCfg()
-	item := toCfgItem(cfg)
-	if item == nil {
-		item = &shareappdownloaddto.ShareAppDownloadCfgItem{ID: "0"}
+func normalizeCMSPackageName(packageName string) string {
+	return strings.TrimSpace(packageName)
+}
+
+func ensureShareAppDownloadPackageExists(packageName string) error {
+	packageName = normalizeCMSPackageName(packageName)
+	if packageName == "" {
+		return nil
 	}
-	// 下载链接 / 短链 / 最终预览只读
-	item.DownloadUrl = GetDownloadUrl()
-	item.ShortUrl = GetApkShortUrl()
-	item.PreviewShareCode = BuildPreviewShareCode()
-	return &shareappdownloaddto.GetShareAppDownloadCfgRes{Cfg: item}, nil
+	for _, row := range cfgdao.GetAllAppPkg() {
+		if row != nil && strings.TrimSpace(row.PackageName) == packageName {
+			return nil
+		}
+	}
+	return errercode.CreateCode(errercode.AppPkgNonExist)
+}
+
+func fillShareCfgReadonlyFields(item *shareappdownloaddto.ShareAppDownloadCfgItem, packageName string) {
+	if item == nil {
+		return
+	}
+	item.PackageName = normalizeCMSPackageName(packageName)
+	item.DownloadUrl = GetDownloadUrlForPackage(packageName)
+	item.ShortUrl = GetApkShortUrlForPackage(packageName)
+	item.PreviewShareCode = BuildPreviewShareCodeForPackage(packageName)
+}
+
+func GetShareAppDownloadCfg(_ context.Context, req *shareappdownloaddto.GetShareAppDownloadCfgReq) (*shareappdownloaddto.GetShareAppDownloadCfgRes, error) {
+	pkg := ""
+	if req != nil {
+		pkg = normalizeCMSPackageName(req.PackageName)
+	}
+	if err := ensureShareAppDownloadPackageExists(pkg); err != nil {
+		return nil, err
+	}
+	row := cfgdao.LoadShareAppDownloadCfgByPackageName(pkg)
+	item := toCfgItem(row, pkg)
+	if item == nil {
+		item = &shareappdownloaddto.ShareAppDownloadCfgItem{ID: "0", PackageName: pkg}
+	}
+	fillShareCfgReadonlyFields(item, pkg)
+
+	defaultRow := cfgdao.LoadShareAppDownloadCfg()
+	var defaultItem *shareappdownloaddto.ShareAppDownloadCfgItem
+	if pkg != "" && defaultRow != nil {
+		defaultItem = toCfgItem(defaultRow, "")
+		if defaultItem != nil {
+			fillShareCfgReadonlyFields(defaultItem, "")
+		}
+	}
+	return &shareappdownloaddto.GetShareAppDownloadCfgRes{
+		PackageName: pkg,
+		Cfg:         item,
+		DefaultCfg:  defaultItem,
+	}, nil
 }
 
 func SaveShareAppDownloadCfg(_ context.Context, req *shareappdownloaddto.SaveShareAppDownloadCfgReq) (*shareappdownloaddto.SaveShareAppDownloadCfgRes, error) {
 	if req == nil {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
+	pkg := normalizeCMSPackageName(req.PackageName)
+	if err := ensureShareAppDownloadPackageExists(pkg); err != nil {
+		return nil, err
+	}
 	shareText := strings.TrimSpace(req.ShareText)
 
-	existing := cfgdao.LoadShareAppDownloadCfg()
+	existing := cfgdao.LoadShareAppDownloadCfgByPackageName(pkg)
 	row := &entity.ShareAppDownloadCfg{
-		ShareText: shareText,
+		PackageName: pkg,
+		ShareText:   shareText,
 	}
 	if existing != nil {
-		// 保留历史 DownloadUrl 列值(不再由本页维护)
 		row.DownloadUrl = existing.DownloadUrl
 	}
 	if req.ID > 0 {
@@ -63,15 +111,20 @@ func SaveShareAppDownloadCfg(_ context.Context, req *shareappdownloaddto.SaveSha
 	}, nil
 }
 
-func toCfgItem(cfg *entity.ShareAppDownloadCfg) *shareappdownloaddto.ShareAppDownloadCfgItem {
-	if cfg == nil {
+func toCfgItem(cfg *entity.ShareAppDownloadCfg, packageName string) *shareappdownloaddto.ShareAppDownloadCfgItem {
+	if cfg == nil || cfg.ID == 0 {
 		return nil
 	}
+	pkg := strings.TrimSpace(cfg.PackageName)
+	if packageName != "" {
+		pkg = normalizeCMSPackageName(packageName)
+	}
 	return &shareappdownloaddto.ShareAppDownloadCfgItem{
-		ID:        strconv.FormatUint(cfg.ID, 10),
-		ShareText: strings.TrimSpace(cfg.ShareText),
-		CreatedAt: formatTime(cfg.CreatedAt),
-		UpdatedAt: formatTime(cfg.UpdatedAt),
+		ID:          strconv.FormatUint(cfg.ID, 10),
+		PackageName: pkg,
+		ShareText:   strings.TrimSpace(cfg.ShareText),
+		CreatedAt:   formatTime(cfg.CreatedAt),
+		UpdatedAt:   formatTime(cfg.UpdatedAt),
 	}
 }
 

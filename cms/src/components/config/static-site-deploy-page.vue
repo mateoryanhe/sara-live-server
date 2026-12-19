@@ -56,8 +56,8 @@
         <el-form-item :label="t('pages.officialSiteDeploy.deployPath')" prop="deployPath">
           <el-input
               v-model="mappingForm.deployPath"
-              clearable
-              :disabled="!can('save')"
+              :clearable="!lockDeployPath"
+              :disabled="!can('save') || lockDeployPath"
               :placeholder="t('pages.officialSiteDeploy.deployPathPlaceholder', {path: defaultDeployPath})"
           />
         </el-form-item>
@@ -246,7 +246,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, reactive, ref} from 'vue'
+import {computed, onMounted, reactive, ref, watch} from 'vue'
 import {UploadFilled} from '@element-plus/icons-vue'
 import type {FormInstance, FormRules, UploadFile, UploadFiles, UploadUserFile} from 'element-plus'
 import {ElMessage} from 'element-plus'
@@ -265,6 +265,8 @@ const props = defineProps<{
   titleKey: string
   deployApi: StaticSiteDeployApi
   defaultDeployPath?: string
+  /** 锁定部署目录为 defaultDeployPath，禁止手改（App 包官网等） */
+  lockDeployPath?: boolean
   domainExample?: string
   apkSubdirectory?: string
   enableApkUpload?: boolean
@@ -291,12 +293,26 @@ const apkUploadResult = ref<CompleteStaticSiteFileUploadRes | null>(null)
 const mappingFormRef = ref<FormInstance>()
 const certFileList = ref<UploadUserFile[]>([])
 const keyFileList = ref<UploadUserFile[]>([])
+const resolveDeployPathForForm = (fromApi?: string) => {
+  if (props.lockDeployPath) {
+    return props.defaultDeployPath ?? ''
+  }
+  return fromApi ?? props.defaultDeployPath ?? ''
+}
+
 const mappingForm = reactive({
   domain: '',
-  deployPath: props.defaultDeployPath ?? '',
+  deployPath: resolveDeployPathForForm(),
   certFile: null as File | null,
   keyFile: null as File | null,
 })
+
+const deployPathForSave = () => {
+  if (props.lockDeployPath) {
+    return (props.defaultDeployPath ?? '').trim()
+  }
+  return mappingForm.deployPath.trim()
+}
 const mappingRules = computed<FormRules>(() => {
   const rules: FormRules = {
     domain: [{required: true, message: t('pages.officialSiteDeploy.domainRequired'), trigger: 'blur'}],
@@ -348,7 +364,7 @@ const fetchDeployInfo = async () => {
     const response = await props.deployApi.getDeployInfo()
     deployInfo.value = response.info ?? null
     mappingForm.domain = response.info?.domain ?? ''
-    mappingForm.deployPath = response.info?.deployPath ?? props.defaultDeployPath ?? ''
+    mappingForm.deployPath = resolveDeployPathForForm(response.info?.deployPath)
   } catch {
     ElMessage.error(t('pages.officialSiteDeploy.fetchInfoFailed'))
   } finally {
@@ -396,7 +412,7 @@ const handleSaveMapping = async () => {
       }
       await props.deployApi.saveMappingWithTLS({
         domain: mappingForm.domain.trim(),
-        deployPath: mappingForm.deployPath.trim(),
+        deployPath: deployPathForSave(),
         cert: mappingForm.certFile,
         key: mappingForm.keyFile,
       })
@@ -405,7 +421,7 @@ const handleSaveMapping = async () => {
       certFileList.value = []
       keyFileList.value = []
     } else if (props.deployApi.saveMapping) {
-      await props.deployApi.saveMapping(mappingForm.domain.trim(), mappingForm.deployPath.trim())
+      await props.deployApi.saveMapping(mappingForm.domain.trim(), deployPathForSave())
     } else {
       ElMessage.error(t('pages.officialSiteDeploy.saveFailed'))
       return
@@ -615,6 +631,15 @@ const formatFileSize = (fileSize: number) => {
   }
   return `${(fileSize / 1024).toFixed(2)} KB`
 }
+
+watch(
+    () => props.defaultDeployPath,
+    path => {
+      if (props.lockDeployPath) {
+        mappingForm.deployPath = path ?? ''
+      }
+    },
+)
 
 onMounted(fetchDeployInfo)
 </script>

@@ -53,6 +53,14 @@ var (
 		apkSubDir:   "assets",
 		defaultPath: officialsitedeploydto.DefaultSofieOfficialSitePath,
 	}
+	thirdPartyPageRedirectTarget = deployTarget{
+		siteKey:     officialsitedeploydto.ThirdPartyPageRedirectSiteKey,
+		prefix:      officialsitedeploydto.ThirdPartyPageRedirectStaticPrefix,
+		tmpPattern:  "third-party-page-redirect-deploy-*.zip",
+		acceptExt:   ".zip,.apk",
+		apkSubDir:   "assets",
+		defaultPath: officialsitedeploydto.DefaultThirdPartyPageRedirectDeployPath,
+	}
 )
 
 func GetOfficialSiteDeployInfo(ctx context.Context, _ *officialsitedeploydto.GetOfficialSiteDeployInfoReq) (*officialsitedeploydto.GetOfficialSiteDeployInfoRes, error) {
@@ -114,6 +122,32 @@ func GetSofieOfficialSiteDeployInfo(ctx context.Context, _ *officialsitedeploydt
 		return nil, err
 	}
 	return &officialsitedeploydto.GetSofieOfficialSiteDeployInfoRes{Info: info}, nil
+}
+
+func GetThirdPartyPageRedirectDeployInfo(ctx context.Context, _ *officialsitedeploydto.GetThirdPartyPageRedirectDeployInfoReq) (*officialsitedeploydto.GetThirdPartyPageRedirectDeployInfoRes, error) {
+	info, err := getDeployInfo(ctx, thirdPartyPageRedirectTarget)
+	if err != nil {
+		return nil, err
+	}
+	return &officialsitedeploydto.GetThirdPartyPageRedirectDeployInfoRes{Info: info}, nil
+}
+
+func SaveThirdPartyPageRedirectDeployCfg(ctx context.Context, req *officialsitedeploydto.SaveThirdPartyPageRedirectDeployCfgReq) (*officialsitedeploydto.SaveThirdPartyPageRedirectDeployCfgRes, error) {
+	domain := strings.TrimSpace(req.Domain)
+	deployPath := strings.TrimSpace(req.DeployPath)
+	if domain == "" || deployPath == "" {
+		return nil, errercode.CreateCode(errercode.InvalidParam)
+	}
+	if _, err := domainsite.SaveStaticSiteMapping(
+		ctx,
+		officialsitedeploydto.ThirdPartyPageRedirectSiteKey,
+		officialsitedeploydto.ThirdPartyPageRedirectStaticPrefix,
+		domain,
+		deployPath,
+	); err != nil {
+		return nil, err
+	}
+	return &officialsitedeploydto.SaveThirdPartyPageRedirectDeployCfgRes{Success: true}, nil
 }
 
 func SaveSofieOfficialSiteDeployCfg(ctx context.Context, req *officialsitedeploydto.SaveSofieOfficialSiteDeployCfgReq) (*officialsitedeploydto.SaveSofieOfficialSiteDeployCfgRes, error) {
@@ -195,6 +229,10 @@ func DeployThirdPayOfficialSiteZipFromRequest(r *ghttp.Request) (*officialsitede
 
 func DeploySofieOfficialSiteZipFromRequest(r *ghttp.Request) (*officialsitedeploydto.DeploySiteZipRes, error) {
 	return deployZipFromRequest(r, sofieOfficialSiteTarget)
+}
+
+func DeployThirdPartyPageRedirectZipFromRequest(r *ghttp.Request) (*officialsitedeploydto.DeploySiteZipRes, error) {
+	return deployZipFromRequest(r, thirdPartyPageRedirectTarget)
 }
 
 func deployZipFromRequest(r *ghttp.Request, target deployTarget) (*officialsitedeploydto.DeploySiteZipRes, error) {

@@ -68,6 +68,10 @@ func (c *DataSyncCMSController) SyncFiatCurrency(ctx context.Context, req *datas
 	return datasync.SyncFiatCurrency(ctx, req)
 }
 
+func (c *DataSyncCMSController) SyncAppPkg(ctx context.Context, req *datasyncdto.SyncAppPkgReq) (*datasyncdto.SyncBatchRes, error) {
+	return datasync.SyncAppPkg(ctx, req)
+}
+
 func (c *DataSyncCMSController) SyncFirstRechargeActivityCfg(ctx context.Context, req *datasyncdto.SyncFirstRechargeActivityCfgReq) (*datasyncdto.SyncFirstRechargeActivityCfgRes, error) {
 	return datasync.SyncFirstRechargeActivityCfg(ctx, req)
 }

@@ -28,6 +28,8 @@ func Init() {
 	initAppPkg()
 	initAppPkgPrivacyPolicy()
 	initAppPkgEntry()
+	initAppPkgThirdPayVisibility()
+	initAppPkgGooglePlayOrderVerify()
 	initAppPkgOfficialSiteDeployCfg()
 	gameentity.Init()
 	sysentity.Init()

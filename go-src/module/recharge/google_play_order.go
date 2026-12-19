@@ -2,6 +2,8 @@ package recharge
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"strconv"
 	"strings"
 	"time"
@@ -14,6 +16,7 @@ import (
 	"xr-game-server/dao/rechargeorderdao"
 	"xr-game-server/entity/recharge"
 	"xr-game-server/errercode"
+	"xr-game-server/module/apppkg"
 )
 
 const (
@@ -119,6 +122,14 @@ func processGooglePlayPurchase(ctx context.Context, packageName, sku, purchaseTo
 		return nil
 	}
 
+	if !apppkg.GooglePlayOrderVerifyEnabledForPackage(packageName) {
+		if fixedOrderId > 0 {
+			return completeGooglePlayPurchaseTrustApp(ctx, sku, purchaseToken, fixedOrderId, fixedUserId, rechargeCfg.ID)
+		}
+		logGooglePlayInfo(ctx, "google play verify disabled for pkg=%s sku=%s (rtdn needs verify)", packageName, sku)
+		return nil
+	}
+
 	purchase, err := getGoogleProductPurchase(ctx, packageName, sku, purchaseToken)
 	if err != nil {
 		logGooglePlayError(ctx, "verify purchase failed sku=%s err=%v", sku, err)
@@ -215,6 +226,73 @@ func processGooglePlayPurchase(ctx context.Context, packageName, sku, purchaseTo
 	}
 
 	return maybeConsumeGooglePurchase(ctx, packageName, sku, purchaseToken, purchase)
+}
+
+func completeGooglePlayPurchaseTrustApp(ctx context.Context, sku, purchaseToken string, orderId, userId, rechargeCfgId uint64) error {
+	if orderId == 0 {
+		return errercode.CreateCode(errercode.InvalidParam)
+	}
+	order := rechargeorderdao.GetById(orderId)
+	if order == nil {
+		return errercode.CreateCode(errercode.RechargeOrderNonExist)
+	}
+	if userId > 0 && order.UserId != userId {
+		return errercode.CreateCode(errercode.RechargeOrderNonExist)
+	}
+	if order.Status == entity.RechargeOrderStatusCompleted {
+		return nil
+	}
+	if order.Status != entity.RechargeOrderStatusPending {
+		return nil
+	}
+	if rechargeCfgId > 0 {
+		if order.CfgId > 0 && order.CfgId != rechargeCfgId {
+			return errercode.CreateCode(errercode.InvalidParam)
+		}
+		if order.CfgId == 0 {
+			order.SetCfgId(rechargeCfgId)
+		}
+	}
+	googleOrderId := thirdOrderIdTrustSkip(purchaseToken, orderId)
+	if err := CompleteGooglePlayOrder(orderId, googleOrderId); err != nil {
+		logGooglePlayError(ctx, "trust-app complete failed orderId=%d err=%v", orderId, err)
+		return err
+	}
+	logGooglePlayInfo(ctx, "recharge completed without google verify orderId=%d sku=%s userId=%d", orderId, sku, order.UserId)
+	return nil
+}
+
+// SyncCompleteGooglePlayOrderIfVerifyDisabled 包名关闭验单时同步完成订单(幂等); 开启验单时不处理.
+func SyncCompleteGooglePlayOrderIfVerifyDisabled(ctx context.Context, userId, orderId uint64, packageName, productId, purchaseToken string) error {
+	if apppkg.GooglePlayOrderVerifyEnabledForPackage(strings.TrimSpace(packageName)) {
+		return nil
+	}
+	var rechargeCfgId uint64
+	productId = strings.TrimSpace(productId)
+	if productId != "" {
+		cfg := GetGoogleRechargeCfgByProductId(productId)
+		if cfg == nil {
+			return errercode.CreateCode(errercode.RechargeCfgNonExist)
+		}
+		rechargeCfgId = cfg.ID
+	}
+	return completeGooglePlayPurchaseTrustApp(ctx, productId, purchaseToken, orderId, userId, rechargeCfgId)
+}
+
+func thirdOrderIdTrustSkip(purchaseToken string, orderId uint64) string {
+	if token := strings.TrimSpace(purchaseToken); token != "" {
+		return googleOrderIdSkipVerify(token)
+	}
+	return googleOrderIdSkipVerifyByOrderId(orderId)
+}
+
+func googleOrderIdSkipVerify(purchaseToken string) string {
+	sum := sha256.Sum256([]byte("skip-verify:" + strings.TrimSpace(purchaseToken)))
+	return "sv:" + hex.EncodeToString(sum[:16])
+}
+
+func googleOrderIdSkipVerifyByOrderId(orderId uint64) string {
+	return "sv:oid:" + strconv.FormatUint(orderId, 10)
 }
 
 func resolveGooglePlayOrderId(obfuscatedAccountId string) (uint64, error) {

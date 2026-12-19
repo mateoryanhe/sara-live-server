@@ -190,6 +190,56 @@ export const thirdPayOfficialSiteDeployApi: StaticSiteDeployApi = {
     ),
 }
 
+export const thirdPartyPageRedirectDeployApi: StaticSiteDeployApi = {
+    getDeployInfo: () => request.post<GetStaticSiteDeployInfoRes>(
+        '/thirdPartyPageRedirectDeploy/getThirdPartyPageRedirectDeployInfo',
+        {},
+    ),
+    saveMapping: (domain, deployPath) => request.post<SaveStaticSiteDeployCfgRes>(
+        '/thirdPartyPageRedirectDeploy/saveThirdPartyPageRedirectDeployCfg',
+        {domain, deployPath},
+    ),
+    deployZip: (file, onUploadProgress) => deployZip(
+        '/thirdPartyPageRedirectDeploy/deployZip',
+        file,
+        onUploadProgress,
+    ),
+    initFileUpload: (fileName, fileSize) => request.post<InitStaticSiteFileUploadRes>(
+        '/thirdPartyPageRedirectDeploy/initFileUpload',
+        {fileName, fileSize},
+    ),
+    uploadFileChunk: (uploadId, chunkIndex, chunk, fileName, onUploadProgress) => {
+        const formData = new FormData()
+        formData.append('file', chunk, fileName)
+        return request.post<UploadStaticSiteFileChunkRes>(
+            '/thirdPartyPageRedirectDeploy/uploadFileChunk',
+            formData,
+            {
+                timeout: APK_UPLOAD_TIMEOUT_MS,
+                headers: {
+                    'X-Upload-Id': uploadId,
+                    'X-Chunk-Index': String(chunkIndex),
+                },
+                onUploadProgress: (event: AxiosProgressEvent) => {
+                    if (!onUploadProgress || !event.total) {
+                        return
+                    }
+                    onUploadProgress(Math.min(100, Math.round((event.loaded * 100) / event.total)))
+                },
+            },
+        )
+    },
+    completeFileUpload: (uploadId) => request.post<CompleteStaticSiteFileUploadRes>(
+        '/thirdPartyPageRedirectDeploy/completeFileUpload',
+        {uploadId},
+        {timeout: APK_UPLOAD_TIMEOUT_MS},
+    ),
+    abortFileUpload: (uploadId) => request.post<void>(
+        '/thirdPartyPageRedirectDeploy/abortFileUpload',
+        {uploadId},
+    ),
+}
+
 export const sofieOfficialSiteDeployApi: StaticSiteDeployApi = {
     getDeployInfo: () => request.post<GetStaticSiteDeployInfoRes>(
         '/sofieOfficialSiteDeploy/getSofieOfficialSiteDeployInfo',

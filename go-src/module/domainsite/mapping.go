@@ -50,6 +50,13 @@ func syncDomainSiteRegistryFromDB(ctx context.Context) error {
 		if certFile == "" || keyFile == "" || !gfile.Exists(certFile) || !gfile.Exists(keyFile) {
 			certFile, keyFile = defaultCert, defaultKey
 		}
+		if prev, exists := byDomain[domain]; exists {
+			g.Log().Errorf(ctx,
+				"domain_site_mappings 存在重复域名,已忽略后者 domain=%s kept_root=%s skipped_root=%s",
+				domain, prev.Root, root,
+			)
+			continue
+		}
 		byDomain[domain] = httpserver.DomainSiteRegistration{
 			Domain:   domain,
 			Root:     root,
@@ -107,6 +114,10 @@ func SaveStaticSiteMappingWithTLS(ctx context.Context, siteKey, prefix, domain, 
 	}
 	if siteKey == "" || prefix == "" || prefix == "/" {
 		return nil, fmt.Errorf("站点键、URL前缀、域名和部署目录不能为空")
+	}
+
+	if occupied := domainsitedao.GetMappingByDomain(domain); occupied != nil && strings.TrimSpace(occupied.SiteKey) != siteKey {
+		return nil, fmt.Errorf("域名 %s 已被站点 %s 使用", domain, strings.TrimSpace(occupied.SiteKey))
 	}
 
 	existing := domainsitedao.GetMappingBySiteKey(siteKey)
@@ -213,4 +224,35 @@ func normalizeRoot(root string) (string, error) {
 		return "", fmt.Errorf("部署目录必须是绝对路径: %s", root)
 	}
 	return filepath.Clean(root), nil
+}
+
+// DeleteStaticSiteMappingBySiteKey 删除业务站点映射并热更新注册表(用于 App 包删除等).
+func DeleteStaticSiteMappingBySiteKey(ctx context.Context, siteKey string) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	siteKey = strings.TrimSpace(siteKey)
+	if siteKey == "" {
+		return nil
+	}
+	row := domainsitedao.GetMappingBySiteKey(siteKey)
+	if row == nil {
+		return nil
+	}
+	previousSnapshot := httpserver.GetDomainSiteRegistrations()
+	if err := removeDomainFromRegistry(ctx, row.Domain); err != nil {
+		return err
+	}
+	prefix := normalizePrefix(row.Prefix)
+	if err := domainsitedao.DeleteMapping(row.ID); err != nil {
+		if _, rollbackErr := httpserver.RefreshDomainSiteRegistry(ctx, previousSnapshot); rollbackErr != nil {
+			g.Log().Errorf(ctx, "回滚域名注册表失败 siteKey=%s err=%v", siteKey, rollbackErr)
+		}
+		return err
+	}
+	if prefix != "" {
+		cfg.UnregisterRuntimeStaticSite(prefix)
+	}
+	g.Log().Infof(ctx, "站点映射已删除 siteKey=%s domain=%s prefix=%s", siteKey, row.Domain, prefix)
+	return nil
 }

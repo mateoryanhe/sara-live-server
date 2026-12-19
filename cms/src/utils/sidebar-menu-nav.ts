@@ -82,7 +82,10 @@ export function resolveSidebarSubmenusToOpen(path: string): string[] {
         || path === '/config/static-cache-cfg'
         || path === '/config/app-pkg-list'
         || path === '/config/app-pkg-privacy-policy'
+        || path === '/config/app-pkg-share-download'
         || path === '/config/app-pkg-app-entry'
+        || path === '/config/app-pkg-third-pay-visibility'
+        || path === '/config/app-pkg-google-play-order-verify'
         || path === '/config/app-pkg-apps-flyer'
         || path === '/config/app-pkg-official-site'
         || path === '/config/app-version-cfg'
@@ -107,6 +110,7 @@ export function resolveSidebarSubmenusToOpen(path: string): string[] {
         || path === '/config/official-site-deploy'
         || path === '/config/third-pay-official-site-deploy'
         || path === '/config/sofie-official-site-deploy'
+        || path === '/config/third-party-page-redirect-deploy'
     ) {
         add('/frontend-module', '/frontend-module/deploy')
     }

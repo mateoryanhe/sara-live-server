@@ -9,6 +9,7 @@ import (
 	"github.com/gogf/gf/v2/os/gctx"
 	"xr-game-server/core/cfg"
 	"xr-game-server/core/xrlog"
+	"xr-game-server/dao/cfgdao"
 	"xr-game-server/dto/officialsitedeploydto"
 )
 
@@ -23,18 +24,84 @@ func RefreshOfficialApkDownloadUrl() {
 	apkURL, err := resolveLargestOfficialApkURL()
 	if err != nil {
 		xrlog.DetailLog.Warningf(gctx.New(), "shareappdownload refresh apk url failed: %v", err)
-		return
+	} else {
+		storeApkDownloadURL(apkURL)
+		if apkURL != "" {
+			xrlog.DetailLog.Infof(gctx.New(), "shareappdownload apk url refreshed: %s", apkURL)
+		}
 	}
-	storeApkDownloadURL(apkURL)
-	if apkURL != "" {
-		xrlog.DetailLog.Infof(gctx.New(), "shareappdownload apk url refreshed: %s", apkURL)
-	}
+	storePkgApkDownloadURLs(refreshAllAppPkgOfficialApkURLs())
 }
 
 func resolveLargestOfficialApkURL() (string, error) {
 	deployDir := strings.TrimSpace(cfg.GetStaticPathRoot(officialsitedeploydto.OfficialSiteStaticPrefix))
 	if deployDir == "" {
 		deployDir = officialsitedeploydto.DefaultOfficialSiteDeployPath
+	}
+	domain := strings.TrimSpace(cfg.GetStaticSiteDomain(officialsitedeploydto.OfficialSiteStaticPrefix))
+	return resolveLargestApkURLInDir(deployDir, domain)
+}
+
+func refreshAllAppPkgOfficialApkURLs() map[string]string {
+	urls := make(map[string]string)
+	for _, row := range cfgdao.GetAllAppPkg() {
+		if row == nil {
+			continue
+		}
+		pkg := strings.TrimSpace(row.PackageName)
+		if pkg == "" {
+			continue
+		}
+		deployDir := appPkgOfficialAssetsRoot(pkg)
+		domain := appPkgOfficialShareDomain(pkg)
+		apkURL, err := resolveLargestApkURLInDir(deployDir, domain)
+		if err != nil || apkURL == "" {
+			continue
+		}
+		urls[pkg] = apkURL
+	}
+	return urls
+}
+
+func appPkgOfficialURLPrefix(packageName string) string {
+	return "/web-apk/" + strings.TrimSpace(packageName)
+}
+
+func appPkgOfficialAssetsRoot(packageName string) string {
+	pkg := strings.TrimSpace(packageName)
+	if pkg == "" {
+		return ""
+	}
+	root := strings.TrimSpace(cfg.GetStaticPathRoot(appPkgOfficialURLPrefix(pkg)))
+	if root == "" {
+		if row := cfgdao.GetAppPkgOfficialSiteDeployCfg(pkg); row != nil && strings.TrimSpace(row.DeployPath) != "" {
+			root = strings.TrimSpace(row.DeployPath)
+		}
+	}
+	if root == "" {
+		root = filepath.ToSlash(filepath.Join("/home/ec2-user/cdn/app-pkg-official-site", pkg))
+	}
+	return root
+}
+
+func appPkgOfficialShareDomain(packageName string) string {
+	pkg := strings.TrimSpace(packageName)
+	if pkg == "" {
+		return ""
+	}
+	if row := cfgdao.GetAppPkgOfficialSiteDeployCfg(pkg); row != nil {
+		if d := strings.TrimSpace(row.Domain); d != "" {
+			return d
+		}
+	}
+	return strings.TrimSpace(cfg.GetStaticSiteDomain(appPkgOfficialURLPrefix(pkg)))
+}
+
+func resolveLargestApkURLInDir(deployDir, domain string) (string, error) {
+	deployDir = strings.TrimSpace(deployDir)
+	domain = strings.TrimSpace(domain)
+	if deployDir == "" || domain == "" {
+		return "", nil
 	}
 	assetsDir := filepath.Join(deployDir, "assets")
 	entries, err := os.ReadDir(assetsDir)
@@ -67,10 +134,6 @@ func resolveLargestOfficialApkURL() (string, error) {
 		}
 	}
 	if bestName == "" {
-		return "", nil
-	}
-	domain := strings.TrimSpace(cfg.GetStaticSiteDomain(officialsitedeploydto.OfficialSiteStaticPrefix))
-	if domain == "" {
 		return "", nil
 	}
 	rel := filepath.ToSlash(filepath.Join("assets", bestName))

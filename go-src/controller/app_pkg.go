@@ -70,6 +70,22 @@ func (c *AppPkgController) SaveAppPkgEntry(ctx context.Context, req *apppkgdto.S
 	return apppkg.SaveAppPkgEntry(ctx, req)
 }
 
+func (c *AppPkgController) GetAppPkgThirdPayVisibility(ctx context.Context, req *apppkgdto.GetAppPkgThirdPayVisibilityReq) (*apppkgdto.GetAppPkgThirdPayVisibilityRes, error) {
+	return apppkg.GetAppPkgThirdPayVisibility(ctx, req)
+}
+
+func (c *AppPkgController) SaveAppPkgThirdPayVisibility(ctx context.Context, req *apppkgdto.SaveAppPkgThirdPayVisibilityReq) (*apppkgdto.SaveAppPkgThirdPayVisibilityRes, error) {
+	return apppkg.SaveAppPkgThirdPayVisibility(ctx, req)
+}
+
+func (c *AppPkgController) GetAppPkgGooglePlayOrderVerify(ctx context.Context, req *apppkgdto.GetAppPkgGooglePlayOrderVerifyReq) (*apppkgdto.GetAppPkgGooglePlayOrderVerifyRes, error) {
+	return apppkg.GetAppPkgGooglePlayOrderVerify(ctx, req)
+}
+
+func (c *AppPkgController) SaveAppPkgGooglePlayOrderVerify(ctx context.Context, req *apppkgdto.SaveAppPkgGooglePlayOrderVerifyReq) (*apppkgdto.SaveAppPkgGooglePlayOrderVerifyRes, error) {
+	return apppkg.SaveAppPkgGooglePlayOrderVerify(ctx, req)
+}
+
 func (c *AppPkgController) GetAppPkgPrivacyPolicy(ctx context.Context, req *apppkgdto.GetAppPkgPrivacyPolicyReq) (*apppkgdto.GetAppPkgPrivacyPolicyRes, error) {
 	return apppkg.GetAppPkgPrivacyPolicy(ctx, req)
 }

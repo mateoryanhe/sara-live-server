@@ -181,6 +181,7 @@ const menu = {
   OfficialSiteDeployManagement: '官网部署',
   ThirdPayOfficialSiteDeployManagement: '第三方支付官网部署',
   SofieOfficialSiteDeployManagement: 'Sofie官网部署',
+  ThirdPartyPageRedirectDeployManagement: '第三方页面重定向部署',
   DataSyncCfgManagement: '数据同步',
   ResourceMonitor: '资源监控',
   ProcessDownLogListManagement: '进程挂掉记录',

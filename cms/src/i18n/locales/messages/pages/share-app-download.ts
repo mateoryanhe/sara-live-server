@@ -24,6 +24,9 @@ const zh = {
   fetchCfgFailed: '加载配置失败',
   saveCfgFailed: '保存配置失败',
   saveSuccess: '保存成功',
+  defaultPackageOption: '（默认 / 未指定包名回落）',
+  defaultPackagePlaceholder: '选择 App 包名；留空编辑全局默认文案',
+  packageSelectTip: '推荐在「App包管理」按包维护；此处选包名即编辑该包专属文案。未配置时 App 回落「默认」行。',
 }
 
 export const shareAppDownloadMessages = definePageMessagesFromEn(zh, {
@@ -50,4 +53,8 @@ export const shareAppDownloadMessages = definePageMessagesFromEn(zh, {
   fetchCfgFailed: 'Failed to load config',
   saveCfgFailed: 'Failed to save config',
   saveSuccess: 'Saved successfully',
+  defaultPackageOption: '(Default — fallback when package has no row)',
+  defaultPackagePlaceholder: 'Select package; leave empty for global default copy',
+  packageSelectTip:
+      'Prefer App Package list per package. Empty selection edits the global fallback row used when a package has no own copy.',
 })

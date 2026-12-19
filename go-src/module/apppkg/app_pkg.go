@@ -10,6 +10,8 @@ import (
 	"xr-game-server/dto/apppkgdto"
 	"xr-game-server/entity"
 	"xr-game-server/errercode"
+	"xr-game-server/module/officialsitedeploy"
+	"xr-game-server/module/shareappdownload"
 )
 
 func GetList(_ context.Context, req *apppkgdto.AppPkgListReq) (*httpserver.CMSQueryResp, error) {
@@ -72,6 +74,9 @@ func Update(_ context.Context, req *apppkgdto.UpdateAppPkgReq) (*apppkgdto.Updat
 		renameAppPkgPrivacyPolicy(oldPackageName, packageName)
 		renameAppPkgEntry(oldPackageName, packageName)
 		renameAppPkgOfficialSiteDeploy(oldPackageName, packageName)
+		renameAppPkgThirdPayVisibility(oldPackageName, packageName)
+		renameAppPkgGooglePlayOrderVerify(oldPackageName, packageName)
+		_ = cfgdao.RenameShareAppDownloadCfgPackage(oldPackageName, packageName)
 	}
 	reloadAppPkgMemory()
 	return &apppkgdto.UpdateAppPkgRes{Success: true}, nil
@@ -105,7 +110,7 @@ func SaveAttribution(_ context.Context, req *apppkgdto.SaveAppPkgAttributionReq)
 	return &apppkgdto.SaveAppPkgAttributionRes{Success: true}, nil
 }
 
-func Delete(_ context.Context, req *apppkgdto.DeleteAppPkgReq) (*apppkgdto.DeleteAppPkgRes, error) {
+func Delete(ctx context.Context, req *apppkgdto.DeleteAppPkgReq) (*apppkgdto.DeleteAppPkgRes, error) {
 	row := getAppPkgByIDFromMemory(req.ID)
 	if row == nil {
 		return nil, errercode.CreateCode(errercode.AppPkgNonExist)
@@ -115,9 +120,16 @@ func Delete(_ context.Context, req *apppkgdto.DeleteAppPkgReq) (*apppkgdto.Delet
 	}
 	_ = cfgdao.DeleteAppPkgPrivacyPolicyByPackageName(row.PackageName)
 	_ = cfgdao.DeleteAppPkgEntryByPackageName(row.PackageName)
+	_ = cfgdao.DeleteAppPkgThirdPayVisibilityByPackageName(row.PackageName)
+	_ = cfgdao.DeleteAppPkgGooglePlayOrderVerifyByPackageName(row.PackageName)
 	_ = cfgdao.DeleteAppPkgOfficialSiteDeployCfgByPackageName(row.PackageName)
+	_ = officialsitedeploy.DeleteAppPkgOfficialSiteRuntimeMapping(ctx, row.PackageName)
+	_ = cfgdao.DeleteShareAppDownloadCfgByPackageName(row.PackageName)
+	shareappdownload.ReloadShareDownloadMemory()
 	reloadAppPkgMemory()
 	reloadPkgPrivacyMemory()
 	reloadPkgEntryMemory()
+	reloadPkgThirdPayVisibilityMemory()
+	reloadPkgGooglePlayOrderVerifyMemory()
 	return &apppkgdto.DeleteAppPkgRes{Success: true}, nil
 }

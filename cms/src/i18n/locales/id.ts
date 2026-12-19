@@ -159,6 +159,7 @@ const menu: Record<keyof typeof zhCN.menu, string> = {
   OfficialSiteDeployManagement: 'Deploy situs resmi',
   ThirdPayOfficialSiteDeployManagement: 'Deploy situs pembayaran pihak ketiga',
   SofieOfficialSiteDeployManagement: 'Deploy situs Sofie',
+  ThirdPartyPageRedirectDeployManagement: 'Deploy pengalihan halaman pihak ketiga',
   DataSyncCfgManagement: 'Sinkronisasi Data',
   ResourceMonitor: 'Monitor Resource',
   ProcessDownLogListManagement: 'Log proses down',

@@ -18,6 +18,30 @@ func applyOneToOneListRisk(ctx context.Context, rooms []*liveentity.LiveRoom, vi
 	return filterOneToOneRoomsByRiskTier(rooms, appWhitelist)
 }
 
+func applyOneToOneListRiskRows(ctx context.Context, rows []*liveentity.OneToOneRoom, viewerUserId uint64) []*liveentity.OneToOneRoom {
+	riskEnabled, appWhitelist := apppkg.OneToOneListRisk(ctx, viewerUserId)
+	if !riskEnabled {
+		return rows
+	}
+	if len(rows) == 0 {
+		return rows
+	}
+	filtered := make([]*liveentity.OneToOneRoom, 0, len(rows))
+	for _, row := range rows {
+		if row == nil || row.ID == 0 {
+			continue
+		}
+		anchor := userinfodao.FindUserInfoByUserId(row.ID)
+		if anchor == nil {
+			continue
+		}
+		if keepOneToOneRoomForRisk(anchor.UserType, appWhitelist) {
+			filtered = append(filtered, row)
+		}
+	}
+	return filtered
+}
+
 func filterOneToOneRoomsByRiskTier(rooms []*liveentity.LiveRoom, seniorOnly bool) []*liveentity.LiveRoom {
 	if len(rooms) == 0 {
 		return rooms

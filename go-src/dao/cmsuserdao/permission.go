@@ -88,11 +88,11 @@ func roleHasApiPathExact(roleId uint64, apiPath string) bool {
 
 func cmsApiPermissionAliasPaths(apiPath string) []string {
 	switch apiPath {
-	case "/appPkg/getAppPkgPrivacyPolicy", "/appPkg/getAppPkgAttribution", "/appPkg/getAppPkgEntry":
+	case "/appPkg/getAppPkgPrivacyPolicy", "/appPkg/getAppPkgAttribution", "/appPkg/getAppPkgEntry", "/appPkg/getAppPkgThirdPayVisibility", "/appPkg/getAppPkgGooglePlayOrderVerify":
 		return []string{"/appPkg/appPkgList"}
 	case "/shareAppDownload/getShareAppDownloadCfg":
 		return []string{"/appPkg/appPkgList", "/shareAppDownload/getShareAppDownloadCfg"}
-	case "/appPkg/saveAppPkgPrivacyPolicy", "/appPkg/saveAppPkgAttribution", "/appPkg/saveAppPkgEntry":
+	case "/appPkg/saveAppPkgPrivacyPolicy", "/appPkg/saveAppPkgAttribution", "/appPkg/saveAppPkgEntry", "/appPkg/saveAppPkgThirdPayVisibility", "/appPkg/saveAppPkgGooglePlayOrderVerify":
 		return []string{"/appPkg/updateAppPkg"}
 	case "/shareAppDownload/saveShareAppDownloadCfg":
 		return []string{"/appPkg/updateAppPkg", "/shareAppDownload/saveShareAppDownloadCfg"}
@@ -233,6 +233,8 @@ func cmsApiPermissionAliasPaths(apiPath string) []string {
 		return []string{"/sofieOfficialSiteDeploy/deployZip"}
 	case "/sofieOfficialSiteDeploy/saveOfficialSiteDeployCfgUpload":
 		return []string{"/sofieOfficialSiteDeploy/saveSofieOfficialSiteDeployCfg"}
+	case "/thirdPartyPageRedirectDeploy/initFileUpload", "/thirdPartyPageRedirectDeploy/uploadFileChunk", "/thirdPartyPageRedirectDeploy/completeFileUpload", "/thirdPartyPageRedirectDeploy/abortFileUpload":
+		return []string{"/thirdPartyPageRedirectDeploy/deployZip"}
 	case "/apkPromotionChannel/uploadApkFileChunk",
 		"/apkPromotionChannel/completeApkPromotionChannelApkUpload",
 		"/apkPromotionChannel/abortApkPromotionChannelApkUpload":

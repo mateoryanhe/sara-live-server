@@ -435,9 +435,16 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'AppPkgManagement:attributionSave': '/appPkg/saveAppPkgAttribution',
     'AppPkgManagement:entryView': '/appPkg/getAppPkgEntry',
     'AppPkgManagement:entrySave': '/appPkg/saveAppPkgEntry',
+    'AppPkgManagement:thirdPayView': '/appPkg/getAppPkgThirdPayVisibility',
+    'AppPkgManagement:thirdPaySave': '/appPkg/saveAppPkgThirdPayVisibility',
+    'AppPkgManagement:googlePlayOrderVerifyView': '/appPkg/getAppPkgGooglePlayOrderVerify',
+    'AppPkgManagement:googlePlayOrderVerifySave': '/appPkg/saveAppPkgGooglePlayOrderVerify',
+    'AppPkgManagement:shareDownloadView': '/shareAppDownload/getShareAppDownloadCfg',
+    'AppPkgManagement:shareDownloadSave': '/shareAppDownload/saveShareAppDownloadCfg',
     'AppPkgManagement:officialSiteView': '/appPkg/getAppPkgOfficialSiteDeployInfo',
     'AppPkgManagement:officialSiteSave': '/appPkg/saveAppPkgOfficialSiteDeployCfg',
     'AppPkgManagement:officialSiteDeploy': '/appPkg/deployAppPkgOfficialSiteZip',
+    'AppPkgManagement:sync': '/dataSync/syncAppPkg',
 
     RandomNicknameManagement: '/randomNickname/getRandomNicknameCfg',
     'RandomNicknameManagement:view': '/randomNickname/getRandomNicknameCfg',
@@ -919,6 +926,11 @@ const PERMISSION_API_PATHS: Record<string, string> = {
     'SofieOfficialSiteDeployManagement:save': '/sofieOfficialSiteDeploy/saveSofieOfficialSiteDeployCfg',
     'SofieOfficialSiteDeployManagement:deploy': '/sofieOfficialSiteDeploy/deployZip',
     // saveOfficialSiteDeployCfgUpload 通过 permission alias 映射到 save
+
+    ThirdPartyPageRedirectDeployManagement: '/thirdPartyPageRedirectDeploy/getThirdPartyPageRedirectDeployInfo',
+    'ThirdPartyPageRedirectDeployManagement:view': '/thirdPartyPageRedirectDeploy/getThirdPartyPageRedirectDeployInfo',
+    'ThirdPartyPageRedirectDeployManagement:save': '/thirdPartyPageRedirectDeploy/saveThirdPartyPageRedirectDeployCfg',
+    'ThirdPartyPageRedirectDeployManagement:deploy': '/thirdPartyPageRedirectDeploy/deployZip',
 
     ResourceMonitor: '/resourceMetric/getResourceMetricMemoryTrend',
     'ResourceMonitor:view': '/resourceMetric/getResourceMetricMemoryTrend',

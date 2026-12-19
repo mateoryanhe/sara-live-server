@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 	"xr-game-server/constants/anchorworkstatus"
+	"xr-game-server/constants/country"
 	"xr-game-server/constants/userstatus"
 	"xr-game-server/core/httpserver"
 	"xr-game-server/core/push"
@@ -15,14 +16,17 @@ import (
 	"xr-game-server/dao/livefollowdao"
 	"xr-game-server/dao/liveroomdao"
 	"xr-game-server/dao/userinfodao"
+	"xr-game-server/dao/userloginlocationdao"
 	"xr-game-server/dto/agoradto"
 	"xr-game-server/dto/liveroomdto"
 	liveentity "xr-game-server/entity/live"
 	userentity "xr-game-server/entity/user"
 	"xr-game-server/module/agora"
+	"xr-game-server/module/ipgeo"
 	"xr-game-server/module/livecfg"
 	"xr-game-server/module/upload"
 
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gctx"
 )
 
@@ -76,12 +80,27 @@ func RefreshRoomListCache(ctx context.Context) {
 	flushRoomList(ctx)
 }
 
+func isDisabledBotAnchor(anchorId uint64) bool {
+	if anchorId == 0 {
+		return false
+	}
+	user := userinfodao.GetUserInfoByUserId(anchorId)
+	return user != nil && user.IsBotAnchor() && user.BotAnchorStatus != userentity.BotAnchorStatusEnabled
+}
+
 func isDisabledBotAnchorRoom(room *liveentity.LiveRoom) bool {
 	if room == nil {
 		return false
 	}
-	user := userinfodao.GetUserInfoByUserId(room.ID)
-	return user != nil && user.IsBotAnchor() && user.BotAnchorStatus != userentity.BotAnchorStatusEnabled
+	return isDisabledBotAnchor(room.ID)
+}
+
+// isAnchorLiveRoomBannedOnCache 仅读上架直播间内存缓存判断封禁(不查 live_rooms 库); 未命中缓存视为未封禁。
+func isAnchorLiveRoomBannedOnCache(anchorId uint64) bool {
+	if anchorId == 0 {
+		return false
+	}
+	return IsRoomBanned(liveroomdao.GetRoomById(anchorId))
 }
 
 // filterRoomsForApp App 端列表查询时过滤不可见直播间(封禁/下架/禁用机器人/入口已关闭的房间类型)
@@ -375,15 +394,15 @@ func filterRoomsByBlocked(rooms []*liveentity.LiveRoom, userId uint64) []*liveen
 	return filtered
 }
 
-// viewerCanSeeSeniorAnchorRoom App 列表中高级主播直播间对已登录用户可见(含 VIP=0,主播本人始终可见)
-func viewerCanSeeSeniorAnchorRoom(viewerUserId uint64, room *liveentity.LiveRoom) bool {
-	if room == nil {
+// viewerCanSeeSeniorAnchor App 列表中高级主播对已登录用户可见(含 VIP=0,主播本人始终可见)
+func viewerCanSeeSeniorAnchor(viewerUserId, anchorId uint64) bool {
+	if anchorId == 0 {
 		return false
 	}
-	if viewerUserId == room.ID {
+	if viewerUserId == anchorId {
 		return true
 	}
-	anchor := userinfodao.GetUserInfoByUserId(room.ID)
+	anchor := userinfodao.GetUserInfoByUserId(anchorId)
 	if anchor == nil || anchor.UserType != userentity.UserTypeSeniorAnchor {
 		return true
 	}
@@ -391,6 +410,14 @@ func viewerCanSeeSeniorAnchorRoom(viewerUserId uint64, room *liveentity.LiveRoom
 		return false
 	}
 	return userinfodao.GetUserInfoByUserId(viewerUserId) != nil
+}
+
+// viewerCanSeeSeniorAnchorRoom App 列表中高级主播直播间对已登录用户可见(含 VIP=0,主播本人始终可见)
+func viewerCanSeeSeniorAnchorRoom(viewerUserId uint64, room *liveentity.LiveRoom) bool {
+	if room == nil {
+		return false
+	}
+	return viewerCanSeeSeniorAnchor(viewerUserId, room.ID)
 }
 
 func filterRoomsBySeniorAnchor(rooms []*liveentity.LiveRoom, viewerUserId uint64) []*liveentity.LiveRoom {
@@ -472,6 +499,23 @@ func GetRoomList(ctx context.Context, req *liveroomdto.GetLiveRoomListReq) (*liv
 	}, nil
 }
 
+// listOnShelfOneToOneRows App 1v1 列表候选：仅 one_to_one_rooms 进程缓存(上架行)。
+func listOnShelfOneToOneRows() []*liveentity.OneToOneRoom {
+	rows := liveroomdao.GetAllOneToOneRooms()
+	out := make([]*liveentity.OneToOneRoom, 0, len(rows))
+	for _, row := range rows {
+		if row == nil || !row.IsOnShelf() {
+			continue
+		}
+		if isDisabledBotAnchor(row.ID) || isAnchorLiveRoomBannedOnCache(row.ID) {
+			continue
+		}
+		out = append(out, row)
+	}
+	return out
+}
+
+// listOnShelfOneToOneLiveRooms 合并列表等场景：仍关联 live_rooms 资料。
 func listOnShelfOneToOneLiveRooms() []*liveentity.LiveRoom {
 	rows := liveroomdao.GetAllOneToOneRooms()
 	rooms := make([]*liveentity.LiveRoom, 0, len(rows))
@@ -488,14 +532,96 @@ func listOnShelfOneToOneLiveRooms() []*liveentity.LiveRoom {
 	return rooms
 }
 
-func selectOneToOneRooms(rooms []*liveentity.LiveRoom, statusFilter int) []*liveentity.LiveRoom {
-	filtered := make([]*liveentity.LiveRoom, 0, len(rooms))
-	workStatusByAnchor := make(map[uint64]uint8, len(rooms))
-	for _, room := range rooms {
-		if room == nil {
+func oneToOneWorkStatusFromRow(row *liveentity.OneToOneRoom) uint8 {
+	if row == nil || !anchorworkstatus.IsValid(row.AnchorWorkStatus) {
+		return anchorworkstatus.Offline
+	}
+	return row.AnchorWorkStatus
+}
+
+func filterOneToOneRowsByKey(rows []*liveentity.OneToOneRoom, key string) []*liveentity.OneToOneRoom {
+	key = strings.TrimSpace(key)
+	if key == "" {
+		return rows
+	}
+	likeKey := strings.ToLower(key)
+	filtered := make([]*liveentity.OneToOneRoom, 0, len(rows))
+	for _, row := range rows {
+		if row == nil {
 			continue
 		}
-		workStatus := oneToOneListAnchorWorkStatus(room.ID)
+		if matchRoomListKey(row.ID, key, likeKey) {
+			filtered = append(filtered, row)
+		}
+	}
+	return filtered
+}
+
+func filterOneToOneRowsByFollowing(rows []*liveentity.OneToOneRoom, userId uint64) []*liveentity.OneToOneRoom {
+	if userId == 0 {
+		return make([]*liveentity.OneToOneRoom, 0)
+	}
+	following := buildFollowingAnchorSet(userId)
+	if len(following) == 0 {
+		return make([]*liveentity.OneToOneRoom, 0)
+	}
+	filtered := make([]*liveentity.OneToOneRoom, 0, len(following))
+	for _, row := range rows {
+		if row == nil {
+			continue
+		}
+		if _, ok := following[row.ID]; ok {
+			filtered = append(filtered, row)
+		}
+	}
+	return filtered
+}
+
+func filterOneToOneRowsBySeniorAnchor(rows []*liveentity.OneToOneRoom, viewerUserId uint64) []*liveentity.OneToOneRoom {
+	if len(rows) == 0 {
+		return rows
+	}
+	filtered := make([]*liveentity.OneToOneRoom, 0, len(rows))
+	for _, row := range rows {
+		if row == nil {
+			continue
+		}
+		if viewerCanSeeSeniorAnchor(viewerUserId, row.ID) {
+			filtered = append(filtered, row)
+		}
+	}
+	return filtered
+}
+
+func filterOneToOneRowsByBlocked(rows []*liveentity.OneToOneRoom, userId uint64) []*liveentity.OneToOneRoom {
+	if userId == 0 || len(rows) == 0 {
+		return rows
+	}
+	blockedByAnchors := livefollowdao.GetBlockedByAnchorIDSet(userId)
+	filtered := make([]*liveentity.OneToOneRoom, 0, len(rows))
+	for _, row := range rows {
+		if row == nil {
+			continue
+		}
+		if livefollowdao.IsBlocked(userId, row.ID) {
+			continue
+		}
+		if _, hidden := blockedByAnchors[row.ID]; hidden {
+			continue
+		}
+		filtered = append(filtered, row)
+	}
+	return filtered
+}
+
+func sortFilterOneToOneRows(ctx context.Context, rows []*liveentity.OneToOneRoom, statusFilter int) []*liveentity.OneToOneRoom {
+	filtered := make([]*liveentity.OneToOneRoom, 0, len(rows))
+	workStatusByAnchor := make(map[uint64]uint8, len(rows))
+	for _, row := range rows {
+		if row == nil {
+			continue
+		}
+		workStatus := oneToOneWorkStatusFromRow(row)
 		switch statusFilter {
 		case liveroomdto.OneToOneRoomStatusFilterWorking:
 			if workStatus != anchorworkstatus.Working {
@@ -506,19 +632,76 @@ func selectOneToOneRooms(rooms []*liveentity.LiveRoom, statusFilter int) []*live
 				continue
 			}
 		}
-		workStatusByAnchor[room.ID] = workStatus
-		filtered = append(filtered, room)
+		workStatusByAnchor[row.ID] = workStatus
+		filtered = append(filtered, row)
 	}
-	// 排序: anchor_work_status 工作(1)优先;同档保持稳定相对序(不再按 WS 在线/开播排序)
+
+	anchorIds := make([]uint64, 0, len(filtered))
+	for _, row := range filtered {
+		anchorIds = append(anchorIds, row.ID)
+	}
+	registerCountryByAnchor := loadAnchorRegisterCountryCodes(anchorIds)
+	viewerCountry := requestCountryCodeFromContext(ctx)
+
 	sort.SliceStable(filtered, func(i, j int) bool {
 		wi := workStatusByAnchor[filtered[i].ID]
 		wj := workStatusByAnchor[filtered[j].ID]
 		if wi != wj {
 			return wi > wj
 		}
+		if viewerCountry != "" {
+			mi := registerCountryByAnchor[filtered[i].ID] == viewerCountry
+			mj := registerCountryByAnchor[filtered[j].ID] == viewerCountry
+			if mi != mj {
+				return mi
+			}
+		}
 		return false
 	})
 	return filtered
+}
+
+func loadAnchorRegisterCountryCodes(anchorIds []uint64) map[uint64]string {
+	out := make(map[uint64]string, len(anchorIds))
+	if len(anchorIds) == 0 {
+		return out
+	}
+	locations := userloginlocationdao.GetByUserIds(anchorIds)
+	for _, anchorId := range anchorIds {
+		loc := locations[anchorId]
+		if loc == nil {
+			continue
+		}
+		if code := normalizeRegisterCountryCode(loc.RegisterCountry); code != "" {
+			out[anchorId] = code
+		}
+	}
+	return out
+}
+
+func normalizeRegisterCountryCode(raw string) string {
+	code := ipgeo.NormalizeCountryCode(raw)
+	if code == "" {
+		return ""
+	}
+	if c, ok := country.Get(code); ok {
+		return c.Code
+	}
+	return code
+}
+
+// requestCountryCodeFromContext 观众国家：优先请求头 CF-IPCountry（经 Cloudflare），否则客户端 IP Geo。
+func requestCountryCodeFromContext(ctx context.Context) string {
+	if ctx == nil {
+		return ""
+	}
+	r := g.RequestFromCtx(ctx)
+	if r == nil {
+		return ""
+	}
+	ip := strings.TrimSpace(r.GetClientIp())
+	cfCountry := strings.TrimSpace(r.Header.Get("CF-IPCountry"))
+	return ipgeo.ResolveCountryCode(ip, cfCountry)
 }
 
 func oneToOneListAnchorWorkStatus(anchorId uint64) uint8 {
@@ -532,33 +715,17 @@ func oneToOneListAnchorWorkStatus(anchorId uint64) uint8 {
 	return row.AnchorWorkStatus
 }
 
-func buildOneToOneRoomListItems(ctx context.Context, rooms []*liveentity.LiveRoom, userID uint64) []*liveroomdto.OneToOneRoomListItem {
-	list := make([]*liveroomdto.OneToOneRoomListItem, 0, len(rooms))
-	for _, room := range rooms {
-		if room == nil {
-			continue
+func buildOneToOneRoomListItems(ctx context.Context, rows []*liveentity.OneToOneRoom, userID uint64) []*liveroomdto.OneToOneRoomListItem {
+	list := make([]*liveroomdto.OneToOneRoomListItem, 0, len(rows))
+	for _, row := range rows {
+		if item := toOneToOneRoomListItem(ctx, row, userID); item != nil {
+			list = append(list, item)
 		}
-		base := toLiveRoomListItem(ctx, room, userID)
-		if base == nil {
-			continue
-		}
-		item := &liveroomdto.OneToOneRoomListItem{
-			LiveRoomListItem: *base,
-			OnlineStatus:     oneToOneListAnchorWorkStatus(room.ID),
-		}
-		if oneToOne := liveroomdao.GetOneToOneRoom(room.ID); oneToOne != nil {
-			overlayOneToOneListItem(&item.LiveRoomListItem, oneToOne)
-			item.CallCount = oneToOne.CallCount
-			if anchorworkstatus.IsValid(oneToOne.AnchorWorkStatus) {
-				item.OnlineStatus = oneToOne.AnchorWorkStatus
-			}
-		}
-		list = append(list, item)
 	}
 	return list
 }
 
-// GetOneToOneRoomList App 分页查询1v1房间；按 one_to_one_rooms.anchor_work_status 工作态优先排序。
+// GetOneToOneRoomList App 分页查询1v1房间；工作态优先，同档按请求国家与主播注册国匹配优先排序。
 func GetOneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
 	if req == nil {
 		req = &liveroomdto.GetOneToOneRoomListReq{}
@@ -568,7 +735,7 @@ func GetOneToOneRoomList(ctx context.Context, req *liveroomdto.GetOneToOneRoomLi
 	return res, nil
 }
 
-// GetFollowedOneToOneRoomList App 分页查询当前用户关注主播的上架1v1房间。过滤与1v1列表相同，排序同为工作状态优先。
+// GetFollowedOneToOneRoomList App 分页查询当前用户关注主播的上架1v1房间；过滤与1v1列表相同，排序规则一致。
 func GetFollowedOneToOneRoomList(ctx context.Context, req *liveroomdto.GetFollowedOneToOneRoomListReq) (*liveroomdto.GetOneToOneRoomListRes, error) {
 	if req == nil {
 		req = &liveroomdto.GetFollowedOneToOneRoomListReq{}
@@ -589,15 +756,15 @@ func listOneToOneRooms(ctx context.Context, page, pageSize, statusFilter int, ke
 		return empty
 	}
 
-	cached := listOnShelfOneToOneLiveRooms()
-	filtered := filterRoomsByKey(cached, key)
+	cached := listOnShelfOneToOneRows()
+	filtered := filterOneToOneRowsByKey(cached, key)
 	if followedOnly {
-		filtered = filterRoomsByFollowing(filtered, userID)
+		filtered = filterOneToOneRowsByFollowing(filtered, userID)
 	}
-	filtered = filterRoomsBySeniorAnchor(filtered, userID)
-	filtered = applyOneToOneListRisk(ctx, filtered, userID)
-	filtered = filterRoomsByBlocked(filtered, userID)
-	filtered = selectOneToOneRooms(filtered, statusFilter)
+	filtered = filterOneToOneRowsBySeniorAnchor(filtered, userID)
+	filtered = applyOneToOneListRiskRows(ctx, filtered, userID)
+	filtered = filterOneToOneRowsByBlocked(filtered, userID)
+	filtered = sortFilterOneToOneRows(ctx, filtered, statusFilter)
 	total := len(filtered)
 	start, end := roomListPageRange(total, page, pageSize)
 	return &liveroomdto.GetOneToOneRoomListRes{

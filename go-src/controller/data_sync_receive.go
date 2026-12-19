@@ -50,6 +50,10 @@ func (c *DataSyncReceiveController) ReceiveFiatCurrency(ctx context.Context, req
 	return datasync.ReceiveFiatCurrency(ctx, req)
 }
 
+func (c *DataSyncReceiveController) ReceiveAppPkg(ctx context.Context, req *datasyncdto.ReceiveAppPkgReq) (*datasyncdto.ReceiveBatchRes, error) {
+	return datasync.ReceiveAppPkg(ctx, req)
+}
+
 func (c *DataSyncReceiveController) ReceiveFirstRechargeActivityCfg(ctx context.Context, req *datasyncdto.ReceiveFirstRechargeActivityCfgReq) (*datasyncdto.ReceiveFirstRechargeActivityCfgRes, error) {
 	return datasync.ReceiveFirstRechargeActivityCfg(ctx, req)
 }

@@ -2464,6 +2464,52 @@ export interface SaveAppPkgEntryRes {
     success: boolean
 }
 
+export interface AppPkgThirdPayVisibilityItem {
+    packageName?: string
+    tVisable: boolean
+    tH5Visable: boolean
+    configured?: boolean
+}
+
+export interface GetAppPkgThirdPayVisibilityRes {
+    packageName: string
+    cfg: AppPkgThirdPayVisibilityItem | null
+    defaultCfg: AppPkgThirdPayVisibilityItem | null
+}
+
+export interface SaveAppPkgThirdPayVisibilityReq {
+    packageName: string
+    useGlobal: boolean
+    tVisable: boolean
+    tH5Visable: boolean
+}
+
+export interface SaveAppPkgThirdPayVisibilityRes {
+    success: boolean
+}
+
+export interface AppPkgGooglePlayOrderVerifyItem {
+    packageName?: string
+    verifyEnabled: boolean
+    configured?: boolean
+}
+
+export interface GetAppPkgGooglePlayOrderVerifyRes {
+    packageName: string
+    cfg: AppPkgGooglePlayOrderVerifyItem | null
+    defaultCfg: AppPkgGooglePlayOrderVerifyItem | null
+}
+
+export interface SaveAppPkgGooglePlayOrderVerifyReq {
+    packageName: string
+    useGlobal: boolean
+    verifyEnabled: boolean
+}
+
+export interface SaveAppPkgGooglePlayOrderVerifyRes {
+    success: boolean
+}
+
 export interface PrivacyPolicyCfg {
     id: string
     packageName?: string
@@ -2481,6 +2527,7 @@ export interface PrivacyPolicyCfg {
 
 export interface ShareAppDownloadCfg {
     id: string
+    packageName?: string
     downloadUrl: string
     shortUrl?: string
     shareText: string
@@ -2521,11 +2568,14 @@ export interface CMSProcessDownLogItem {
 }
 
 export interface GetShareAppDownloadCfgRes {
+    packageName?: string
     cfg: ShareAppDownloadCfg | null
+    defaultCfg?: ShareAppDownloadCfg | null
 }
 
 export interface SaveShareAppDownloadCfgReq {
     id?: number
+    packageName: string
     shareText: string
 }
 

@@ -72,6 +72,13 @@ func InitSofieOfficialSiteFileUpload(_ context.Context, req *officialsitedeployd
 	return initSiteFileUpload(req.FileName, req.FileSize, sofieOfficialSiteTarget)
 }
 
+func InitThirdPartyPageRedirectFileUpload(_ context.Context, req *officialsitedeploydto.InitThirdPartyPageRedirectFileUploadReq) (*officialsitedeploydto.InitThirdPartyPageRedirectFileUploadRes, error) {
+	if req == nil {
+		return nil, errors.New("upload request is empty")
+	}
+	return initSiteFileUpload(req.FileName, req.FileSize, thirdPartyPageRedirectTarget)
+}
+
 func initSiteFileUpload(rawFileName string, fileSize int64, target deployTarget) (*officialsitedeploydto.InitOfficialSiteFileUploadRes, error) {
 	fileName, fileType, err := validateOfficialSiteUploadFile(rawFileName, fileSize)
 	if err != nil {
@@ -118,6 +125,10 @@ func UploadThirdPayOfficialSiteFileChunkFromRequest(r *ghttp.Request) (*official
 
 func UploadSofieOfficialSiteFileChunkFromRequest(r *ghttp.Request) (*officialsitedeploydto.UploadOfficialSiteFileChunkRes, error) {
 	return uploadSiteFileChunkFromRequest(r, sofieOfficialSiteTarget)
+}
+
+func UploadThirdPartyPageRedirectFileChunkFromRequest(r *ghttp.Request) (*officialsitedeploydto.UploadOfficialSiteFileChunkRes, error) {
+	return uploadSiteFileChunkFromRequest(r, thirdPartyPageRedirectTarget)
 }
 
 func uploadSiteFileChunkFromRequest(r *ghttp.Request, target deployTarget) (*officialsitedeploydto.UploadOfficialSiteFileChunkRes, error) {
@@ -217,6 +228,13 @@ func CompleteSofieOfficialSiteFileUpload(ctx context.Context, req *officialsited
 		return nil, errors.New("upload request is empty")
 	}
 	return completeSiteFileUpload(ctx, req.UploadId, sofieOfficialSiteTarget)
+}
+
+func CompleteThirdPartyPageRedirectFileUpload(ctx context.Context, req *officialsitedeploydto.CompleteThirdPartyPageRedirectFileUploadReq) (*officialsitedeploydto.CompleteThirdPartyPageRedirectFileUploadRes, error) {
+	if req == nil {
+		return nil, errors.New("upload request is empty")
+	}
+	return completeSiteFileUpload(ctx, req.UploadId, thirdPartyPageRedirectTarget)
 }
 
 func initAppPkgSiteFileUpload(packageName, rawFileName string, fileSize int64) (*officialsitedeploydto.InitOfficialSiteFileUploadRes, error) {
@@ -393,6 +411,16 @@ func AbortSofieOfficialSiteFileUpload(_ context.Context, req *officialsitedeploy
 		return nil, err
 	}
 	return &officialsitedeploydto.AbortSofieOfficialSiteFileUploadRes{}, nil
+}
+
+func AbortThirdPartyPageRedirectFileUpload(_ context.Context, req *officialsitedeploydto.AbortThirdPartyPageRedirectFileUploadReq) (*officialsitedeploydto.AbortThirdPartyPageRedirectFileUploadRes, error) {
+	if req == nil {
+		return nil, errors.New("invalid upload id")
+	}
+	if err := abortSiteFileUpload(req.UploadId, thirdPartyPageRedirectTarget); err != nil {
+		return nil, err
+	}
+	return &officialsitedeploydto.AbortThirdPartyPageRedirectFileUploadRes{}, nil
 }
 
 func abortSiteFileUpload(rawUploadId string, target deployTarget) error {

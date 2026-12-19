@@ -2,9 +2,11 @@ package datasyncdto
 
 import (
 	"github.com/gogf/gf/v2/frame/g"
+	"xr-game-server/entity"
 	fiatentity "xr-game-server/entity/fiat"
-	"xr-game-server/entity/live"
+	liveentity "xr-game-server/entity/live"
 	rechargeentity "xr-game-server/entity/recharge"
+	userentity "xr-game-server/entity/user"
 )
 
 type SyncBatchRes struct {
@@ -27,7 +29,7 @@ type SyncBannerReq struct {
 
 type ReceiveBannerReq struct {
 	g.Meta `path:"/receiveBanner" method:"post" summary:"接收Banner同步" tags:"数据同步"`
-	Rows   []*entity.HomeBanner `json:"rows"`
+	Rows   []*liveentity.HomeBanner `json:"rows"`
 	Files  []*SyncFileItem      `json:"files"`
 }
 
@@ -43,12 +45,12 @@ type SyncGiftAssetsReq struct {
 
 type ReceiveGiftReq struct {
 	g.Meta     `path:"/receiveGift" method:"post" summary:"接收礼物同步" tags:"数据同步"`
-	Rows       []*entity.LiveGift `json:"rows"`
+	Rows       []*liveentity.LiveGift `json:"rows"`
 	Files      []*SyncFileItem    `json:"files"`
 	AssetsOnly bool               `json:"assetsOnly" dc:"仅更新 icon/animation 资源名,不覆盖其它配置字段"`
 	// LuckyGiftMultiplierTiers 所选礼物的幸运返奖倍率挡位(全量覆盖目标 gift_id; 非 AssetsOnly 时同步)。
 	// 新端始终传切片(无挡位则为 []); 旧端省略/null 时接收端不改目标挡位。
-	LuckyGiftMultiplierTiers []*entity.LuckyGiftMultiplierTier `json:"luckyGiftMultiplierTiers"`
+	LuckyGiftMultiplierTiers []*liveentity.LuckyGiftMultiplierTier `json:"luckyGiftMultiplierTiers"`
 }
 
 type SyncRechargeCfgReq struct {
@@ -68,7 +70,7 @@ type SyncAnchorSalarySocialShareCfgReq struct {
 
 type ReceiveAnchorSalarySocialShareCfgReq struct {
 	g.Meta `path:"/receiveAnchorSalarySocialShareCfg" method:"post" summary:"接收有底薪社交流水分佣配置同步" tags:"数据同步"`
-	Rows   []*entity.AnchorSalarySocialShareCfg `json:"rows"`
+	Rows   []*liveentity.AnchorSalarySocialShareCfg `json:"rows"`
 }
 
 type SyncAnchorNoSalaryShareCfgReq struct {
@@ -78,7 +80,7 @@ type SyncAnchorNoSalaryShareCfgReq struct {
 
 type ReceiveAnchorNoSalaryShareCfgReq struct {
 	g.Meta `path:"/receiveAnchorNoSalaryShareCfg" method:"post" summary:"接收无底薪社交流水分佣配置同步" tags:"数据同步"`
-	Rows   []*entity.AnchorNoSalaryShareCfg `json:"rows"`
+	Rows   []*liveentity.AnchorNoSalaryShareCfg `json:"rows"`
 }
 
 type SyncAnchorGameShareCfgReq struct {
@@ -88,7 +90,7 @@ type SyncAnchorGameShareCfgReq struct {
 
 type ReceiveAnchorGameShareCfgReq struct {
 	g.Meta `path:"/receiveAnchorGameShareCfg" method:"post" summary:"接收游戏流水档位分佣配置同步" tags:"数据同步"`
-	Rows   []*entity.AnchorGameShareCfg `json:"rows"`
+	Rows   []*liveentity.AnchorGameShareCfg `json:"rows"`
 }
 
 type SyncFiatCurrencyReq struct {
@@ -100,4 +102,20 @@ type ReceiveFiatCurrencyReq struct {
 	g.Meta `path:"/receiveFiatCurrency" method:"post" summary:"接收法币配置同步" tags:"数据同步"`
 	Rows   []*fiatentity.FiatCurrencyCfg `json:"rows"`
 	Files  []*SyncFileItem               `json:"files"`
+}
+
+type SyncAppPkgReq struct {
+	g.Meta `path:"/syncAppPkg" method:"post" summary:"同步App包及关联配置到目标环境" tags:"数据同步"`
+	IDs    []uint64 `json:"ids" v:"required|min-length:1#请选择要同步的App包" dc:"要同步的App包ID列表"`
+}
+
+type ReceiveAppPkgReq struct {
+	g.Meta                   `path:"/receiveAppPkg" method:"post" summary:"接收App包同步" tags:"数据同步"`
+	AppPkgs                  []*entity.AppPkg                           `json:"appPkgs"`
+	PrivacyPolicies          []*entity.AppPkgPrivacyPolicyCfg         `json:"privacyPolicies"`
+	Entries                  []*entity.AppPkgEntryCfg                 `json:"entries"`
+	ThirdPayVisibilities     []*entity.AppPkgThirdPayVisibilityCfg    `json:"thirdPayVisibilities"`
+	GooglePlayOrderVerifies  []*entity.AppPkgGooglePlayOrderVerifyCfg `json:"googlePlayOrderVerifies"`
+	OfficialSiteDeploys      []*entity.AppPkgOfficialSiteDeployCfg    `json:"officialSiteDeploys"`
+	ShareDownloadCfgs        []*userentity.ShareAppDownloadCfg        `json:"shareDownloadCfgs"`
 }

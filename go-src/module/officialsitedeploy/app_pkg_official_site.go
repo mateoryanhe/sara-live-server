@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/gogf/gf/v2/net/ghttp"
 	"xr-game-server/core/cfg"
 	"xr-game-server/dao/cfgdao"
+	"xr-game-server/dao/domainsitedao"
 	"xr-game-server/dto/apppkgdto"
 	"xr-game-server/dto/officialsitedeploydto"
 	"time"
@@ -94,7 +96,13 @@ func GetAppPkgOfficialSiteDeployInfo(ctx context.Context, packageName string) (*
 	if err != nil {
 		return nil, err
 	}
-	domain := cfg.GetStaticSiteDomains(target.prefix)
+	domain := ""
+	if mapping := domainsitedao.GetMappingBySiteKey(target.siteKey); mapping != nil {
+		domain = strings.TrimSpace(mapping.Domain)
+	}
+	if domain == "" {
+		domain = strings.TrimSpace(cfg.GetStaticSiteDomains(target.prefix))
+	}
 	row := cfgdao.GetAppPkgOfficialSiteDeployCfg(packageName)
 	if domain == "" && row != nil {
 		domain = strings.TrimSpace(row.Domain)
@@ -116,6 +124,12 @@ func SaveAppPkgOfficialSiteDeployCfg(ctx context.Context, packageName, domain, d
 		return errercode.CreateCode(errercode.InvalidParam)
 	}
 	if err := ensureAppPkgExists(packageName); err != nil {
+		return err
+	}
+	if err := validateAppPkgOfficialSiteDeployPath(deployPath, packageName); err != nil {
+		return err
+	}
+	if err := assertAppPkgOfficialSiteDomainAvailable(packageName, domain); err != nil {
 		return err
 	}
 	target := appPkgOfficialSiteTarget(packageName)
@@ -197,6 +211,63 @@ func AbortAppPkgOfficialSiteFileUpload(_ context.Context, req *apppkgdto.AbortAp
 }
 
 // appPkgPackageNameFromRequest 只读 query,避免 multipart 上传前触发 ParseMultipartForm.
+func validateAppPkgOfficialSiteDeployPath(deployPath, packageName string) error {
+	deployPath = filepath.ToSlash(strings.TrimSpace(deployPath))
+	packageName = strings.TrimSpace(packageName)
+	if deployPath == "" || packageName == "" {
+		return errercode.CreateCode(errercode.InvalidParam)
+	}
+	expected := defaultAppPkgOfficialSiteDeployPath(packageName)
+	if deployPath != expected && !strings.HasSuffix(deployPath, "/"+packageName) {
+		return fmt.Errorf("部署目录须包含包名 %s,建议使用 %s", packageName, expected)
+	}
+	return nil
+}
+
+func assertAppPkgOfficialSiteDomainAvailable(packageName, domain string) error {
+	domain = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(domain), "."))
+	packageName = strings.TrimSpace(packageName)
+	if domain == "" || packageName == "" {
+		return errercode.CreateCode(errercode.InvalidParam)
+	}
+	target := appPkgOfficialSiteTarget(packageName)
+	if occupied := domainsitedao.GetMappingByDomain(domain); occupied != nil && strings.TrimSpace(occupied.SiteKey) != target.siteKey {
+		if pkg := appPkgPackageNameByOfficialSiteSiteKey(occupied.SiteKey); pkg != "" {
+			return fmt.Errorf("访问域名 %s 已被 App 包 %s 使用,请为每个包配置不同子域", domain, pkg)
+		}
+		return fmt.Errorf("访问域名 %s 已被其他站点占用(siteKey=%s)", domain, strings.TrimSpace(occupied.SiteKey))
+	}
+	if row := cfgdao.GetAppPkgOfficialSiteDeployCfgByDomain(domain, packageName); row != nil {
+		return fmt.Errorf("访问域名 %s 已在 App 包 %s 的官网配置中登记,请避免多个包共用同一 Host", domain, row.PackageName)
+	}
+	return nil
+}
+
+func appPkgPackageNameByOfficialSiteSiteKey(siteKey string) string {
+	siteKey = strings.TrimSpace(siteKey)
+	if siteKey == "" {
+		return ""
+	}
+	for _, row := range cfgdao.GetAllAppPkg() {
+		if row == nil {
+			continue
+		}
+		if AppPkgOfficialSiteSiteKey(row.PackageName) == siteKey {
+			return strings.TrimSpace(row.PackageName)
+		}
+	}
+	return ""
+}
+
+// DeleteAppPkgOfficialSiteRuntimeMapping 删除 App 包官网的域名映射(删包时调用).
+func DeleteAppPkgOfficialSiteRuntimeMapping(ctx context.Context, packageName string) error {
+	packageName = strings.TrimSpace(packageName)
+	if packageName == "" {
+		return nil
+	}
+	return domainsite.DeleteStaticSiteMappingBySiteKey(ctx, AppPkgOfficialSiteSiteKey(packageName))
+}
+
 func appPkgPackageNameFromRequest(r *ghttp.Request) string {
 	if r == nil {
 		return ""

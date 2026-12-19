@@ -7,12 +7,16 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"xr-game-server/constants/anchorworkstatus"
 	"xr-game-server/constants/common"
+	"xr-game-server/constants/userstatus"
 	"xr-game-server/core/httpserver"
 	"xr-game-server/dao/liveroomdao"
 	"xr-game-server/dao/userinfodao"
+	"xr-game-server/dto/agoradto"
 	"xr-game-server/dto/liveroomdto"
 	liveentity "xr-game-server/entity/live"
+	userentity "xr-game-server/entity/user"
 	"xr-game-server/errercode"
+	"xr-game-server/module/agora"
 	"xr-game-server/module/livecfg"
 	"xr-game-server/module/upload"
 )
@@ -28,6 +32,64 @@ func OneToOneVideoCallBillingPerMinute(anchorId uint64) float64 {
 		return 0
 	}
 	return row.Billing
+}
+
+// toOneToOneRoomListItem App 1v1 列表单条：展示与计费均取自 one_to_one_rooms，不读 live_rooms / live_room_cfgs。
+func toOneToOneRoomListItem(ctx context.Context, row *liveentity.OneToOneRoom, viewerUserId uint64) *liveroomdto.OneToOneRoomListItem {
+	if row == nil || row.ID == 0 || !row.IsOnShelf() {
+		return nil
+	}
+	anchorId := row.ID
+	workStatus := anchorworkstatus.Offline
+	if anchorworkstatus.IsValid(row.AnchorWorkStatus) {
+		workStatus = row.AnchorWorkStatus
+	}
+	item := &liveroomdto.OneToOneRoomListItem{
+		LiveRoomListItem: liveroomdto.LiveRoomListItem{
+			RoomId:   strconv.FormatUint(anchorId, 10),
+			GuildId:  "0",
+			Title:    row.Title,
+			Cover:    upload.GetUrlByName(row.Cover),
+			Status:   userstatus.LiveRoomStatusClosed,
+			Billing:  row.Billing,
+			CreateAt: row.CreatedAt.Unix(),
+		},
+		OnlineStatus: workStatus,
+		CallCount:    row.CallCount,
+	}
+	if row.TagId > 0 {
+		item.TagId = strconv.FormatUint(row.TagId, 10)
+		item.TagName = getRoomTagName(row.TagId)
+	}
+	item.AllowCallIcon = allowShowCallIconForOneToOneList(ctx, anchorId)
+	if u := userinfodao.GetUserInfoByUserId(anchorId); u != nil {
+		item.AnchorNickname = u.Nickname
+		item.AnchorAvatar = upload.ResolveAvatarUrlForUser(anchorId, u.Avatar)
+		item.UserType = u.UserType
+		item.IsBotAnchor = u.IsBotAnchor()
+		if u.IsBotAnchor() && u.BotAnchorStatus != userentity.BotAnchorStatusEnabled {
+			return nil
+		}
+	}
+	if viewerUserId > 0 {
+		channelName := strconv.FormatUint(anchorId, 10)
+		role := agoradto.RTCRoleSubscriber
+		if viewerUserId == anchorId {
+			role = agoradto.RTCRolePublisher
+		}
+		if token, expireAt, err := agora.ResolveChannelToken(viewerUserId, channelName, role); err == nil {
+			item.AgoraToken = token
+			item.AgoraTokenExpireAt = expireAt
+		}
+	}
+	return item
+}
+
+func allowShowCallIconForOneToOneList(ctx context.Context, anchorId uint64) bool {
+	if !livecfg.OneToOneLiveRoomEnabledFor(ctx) {
+		return false
+	}
+	return anchorId > 0 && IsOneToOneOnShelf(anchorId)
 }
 
 // overlayOneToOneListItem 用 1v1 独立资料覆盖列表中的展示字段(计费仍以 one_to_one_rooms 为准)。

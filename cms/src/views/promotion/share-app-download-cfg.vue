@@ -8,6 +8,26 @@
       </template>
 
       <el-form ref="formRef" :model="formData" :rules="formRules" class="cfg-form" label-width="160px">
+        <el-form-item :label="t('pages.appPkgList.packageName')">
+          <el-select
+              v-model="selectedPackageName"
+              filterable
+              clearable
+              :placeholder="t('pages.shareAppDownload.defaultPackagePlaceholder')"
+              style="width: 100%"
+              @change="handlePackageChange"
+          >
+            <el-option :label="t('pages.shareAppDownload.defaultPackageOption')" value=""/>
+            <el-option
+                v-for="pkg in packageOptions"
+                :key="pkg"
+                :label="pkg"
+                :value="pkg"
+            />
+          </el-select>
+          <div class="form-tip">{{ t('pages.shareAppDownload.packageSelectTip') }}</div>
+        </el-form-item>
+
         <el-form-item :label="t('pages.shareAppDownload.downloadUrl')">
           <el-input
               :model-value="formData.downloadUrl || t('pages.shareAppDownload.downloadUrlEmpty')"
@@ -75,11 +95,14 @@ import {useI18n} from 'vue-i18n'
 import {computed, onMounted, reactive, ref} from 'vue'
 import {ElMessage} from 'element-plus'
 import {shareAppDownloadApi} from '@/api/modules/share-app-download'
+import {appPkgApi} from '@/api'
 import type {ShareAppDownloadCfg} from '@/types/api'
 
 const {t} = useI18n()
 const loading = ref(false)
 const formRef = ref()
+const selectedPackageName = ref('')
+const packageOptions = ref<string[]>([])
 
 const formData = reactive({
   id: '0',
@@ -136,10 +159,23 @@ const applyCfg = (cfg: ShareAppDownloadCfg | null | undefined) => {
   metaInfo.updatedAt = cfg.updatedAt || ''
 }
 
+const loadPackageOptions = async () => {
+  try {
+    const response = await appPkgApi.getAppPkgList({pageIndex: 1, pageSize: 500})
+    packageOptions.value = (response.data || []).map(row => row.packageName).filter(Boolean)
+  } catch (error) {
+    console.error('load app pkg list failed:', error)
+  }
+}
+
+const handlePackageChange = () => {
+  void fetchCfg()
+}
+
 const fetchCfg = async () => {
   loading.value = true
   try {
-    const response = await shareAppDownloadApi.getShareAppDownloadCfg()
+    const response = await shareAppDownloadApi.getShareAppDownloadCfg(selectedPackageName.value)
     applyCfg(response.cfg)
   } catch (error) {
     console.error('fetch share app download cfg failed:', error)
@@ -155,6 +191,7 @@ const handleSave = async () => {
     loading.value = true
     const response = await shareAppDownloadApi.saveShareAppDownloadCfg({
       id: formData.id === '0' ? 0 : Number(formData.id),
+      packageName: selectedPackageName.value,
       shareText: formData.shareText.trim(),
     })
     if (response?.id) {
@@ -187,6 +224,7 @@ const handleCopyPreview = async () => {
 }
 
 onMounted(() => {
+  void loadPackageOptions()
   void fetchCfg()
 })
 </script>

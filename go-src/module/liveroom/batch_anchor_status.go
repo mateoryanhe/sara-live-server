@@ -4,8 +4,8 @@ import (
 	"context"
 	"strconv"
 
+	"xr-game-server/constants/anchorworkstatus"
 	"xr-game-server/constants/userstatus"
-	"xr-game-server/core/push"
 	"xr-game-server/dao/liveroomdao"
 	"xr-game-server/dto/liveroomdto"
 	"xr-game-server/errercode"
@@ -13,7 +13,7 @@ import (
 
 const batchAnchorStatusMax = 100
 
-// BatchAnchorStatus 按主播ID列表返回开播与 WebSocket 在线状态.
+// BatchAnchorStatus 按主播ID列表返回开播与 1v1 主播工作状态(anchor_work_status).
 func BatchAnchorStatus(_ context.Context, req *liveroomdto.BatchAnchorStatusReq) (*liveroomdto.BatchAnchorStatusRes, error) {
 	if len(req.AnchorIds) > batchAnchorStatusMax {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
@@ -49,10 +49,11 @@ func buildAnchorStatusItem(anchorId uint64) *liveroomdto.AnchorStatusItem {
 	item := &liveroomdto.AnchorStatusItem{
 		AnchorId:     strconv.FormatUint(anchorId, 10),
 		Status:       userstatus.LiveRoomStatusClosed,
-		OnlineStatus: liveroomdto.OneToOneRoomWsOnlineStatusOffline,
+		OnlineStatus: anchorworkstatus.Offline,
 	}
-	if push.IsOnline(anchorId) {
-		item.OnlineStatus = liveroomdto.OneToOneRoomWsOnlineStatusOnline
+	workStatus := oneToOneListAnchorWorkStatus(anchorId)
+	if anchorworkstatus.IsValid(workStatus) {
+		item.OnlineStatus = workStatus
 	}
 	room := liveroomdao.ResolveRoom(anchorId)
 	if room != nil && room.LiveRecordId > 0 {

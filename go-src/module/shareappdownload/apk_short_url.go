@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"xr-game-server/core/cfg"
+	"xr-game-server/dao/cfgdao"
 	"xr-game-server/dto/officialsitedeploydto"
 )
 
@@ -17,12 +18,17 @@ const InviteCodeLinePrefix = "Invite Code: "
 // PreviewInviteCodePlaceholder CMS 预览用的示例邀请码.
 const PreviewInviteCodePlaceholder = "YOUR_INVITE_CODE"
 
-// GetApkShortUrl 官网域名下的短链(有 APK 时才返回,否则空).
+// GetApkShortUrl 默认官网短链(有 APK 时才返回).
 func GetApkShortUrl() string {
-	if GetDownloadUrl() == "" {
+	return GetApkShortUrlForPackage("")
+}
+
+// GetApkShortUrlForPackage 按包名官网域名 /dl; 无包名 APK 时回落默认官网.
+func GetApkShortUrlForPackage(packageName string) string {
+	if GetDownloadUrlForPackage(packageName) == "" {
 		return ""
 	}
-	domain := strings.TrimSpace(cfg.GetStaticSiteDomain(officialsitedeploydto.OfficialSiteStaticPrefix))
+	domain := resolveApkShortLinkDomain(packageName)
 	if domain == "" {
 		return ""
 	}
@@ -31,6 +37,21 @@ func GetApkShortUrl() string {
 		Host:   domain,
 		Path:   ApkShortPath,
 	}).String()
+}
+
+func resolveApkShortLinkDomain(packageName string) string {
+	pkg := strings.TrimSpace(packageName)
+	if pkg != "" {
+		if row := cfgdao.GetAppPkgOfficialSiteDeployCfg(pkg); row != nil {
+			if d := strings.TrimSpace(row.Domain); d != "" {
+				return d
+			}
+		}
+		if d := strings.TrimSpace(cfg.GetStaticSiteDomain(appPkgOfficialURLPrefix(pkg))); d != "" {
+			return d
+		}
+	}
+	return strings.TrimSpace(cfg.GetStaticSiteDomain(officialsitedeploydto.OfficialSiteStaticPrefix))
 }
 
 // FormatInviteCodeLine 邀请码行(带标题,方便识别).
@@ -42,12 +63,15 @@ func FormatInviteCodeLine(inviteCode string) string {
 	return InviteCodeLinePrefix + inviteCode
 }
 
-// BuildAppShareCode App getUserInfo.shareCode:
-// 第1段分享文案 / 第2段「Invite Code: 邀请码」 / 第3段短链(点开重定向到最新最大 APK).
+// BuildAppShareCode 回落默认包名配置.
 func BuildAppShareCode(inviteCode string) string {
+	return BuildAppShareCodeForPackage("", inviteCode)
+}
+
+// BuildAppShareCodeForPackage App getUserInfo.shareCode(按包名文案与短链).
+func BuildAppShareCodeForPackage(packageName, inviteCode string) string {
 	inviteCode = strings.TrimSpace(inviteCode)
-	text := strings.TrimSpace(GetShareText())
-	// 旧占位符不再参与拼接,避免出现在正文里
+	text := strings.TrimSpace(GetShareTextForPackage(packageName))
 	text = strings.ReplaceAll(text, "{inviteCode}", "")
 	text = strings.ReplaceAll(text, "{downloadUrl}", "")
 	text = strings.TrimSpace(text)
@@ -59,13 +83,18 @@ func BuildAppShareCode(inviteCode string) string {
 	if line := FormatInviteCodeLine(inviteCode); line != "" {
 		parts = append(parts, line)
 	}
-	if shortURL := GetApkShortUrl(); shortURL != "" {
+	if shortURL := GetApkShortUrlForPackage(packageName); shortURL != "" {
 		parts = append(parts, shortURL)
 	}
 	return strings.Join(parts, "\n")
 }
 
-// BuildPreviewShareCode CMS 展示用:与 App 同规则,邀请码用占位符.
+// BuildPreviewShareCode CMS 默认行预览.
 func BuildPreviewShareCode() string {
-	return BuildAppShareCode(PreviewInviteCodePlaceholder)
+	return BuildPreviewShareCodeForPackage("")
+}
+
+// BuildPreviewShareCodeForPackage CMS 按包名预览.
+func BuildPreviewShareCodeForPackage(packageName string) string {
+	return BuildAppShareCodeForPackage(packageName, PreviewInviteCodePlaceholder)
 }

@@ -10,6 +10,7 @@ import (
 	"xr-game-server/dao/userinfodao"
 	"xr-game-server/dto/rechargeorderdto"
 	"xr-game-server/entity/recharge"
+	"xr-game-server/module/apppkg"
 )
 
 // CheckOrderRechargeSuccess App 端查询订单是否充值成功
@@ -27,9 +28,18 @@ func CheckOrderRechargeSuccess(ctx context.Context, req *rechargeorderdto.AppChe
 
 	purchaseToken := strings.TrimSpace(req.PurchaseToken)
 	productId := strings.TrimSpace(req.ProductId)
-	if order.Status == entity.RechargeOrderStatusPending && purchaseToken != "" && productId != "" {
-		packageName := strings.TrimSpace(httpserver.GetPackageNameFromContext(ctx))
-		ScheduleGooglePlayPurchaseVerify(ctx, userId, orderId, packageName, productId, purchaseToken)
+	packageName := strings.TrimSpace(httpserver.GetPackageNameFromContext(ctx))
+	if order.Status == entity.RechargeOrderStatusPending {
+		if !apppkg.GooglePlayOrderVerifyEnabledForPackage(packageName) {
+			if err := SyncCompleteGooglePlayOrderIfVerifyDisabled(ctx, userId, orderId, packageName, productId, purchaseToken); err != nil {
+				return nil, err
+			}
+		} else if purchaseToken != "" && productId != "" {
+			ScheduleGooglePlayPurchaseVerify(ctx, userId, orderId, packageName, productId, purchaseToken)
+		}
+		if refreshed := rechargeorderdao.GetById(orderId); refreshed != nil && refreshed.UserId == userId {
+			order = refreshed
+		}
 	}
 
 	res := &rechargeorderdto.AppCheckRechargeOrderSuccessRes{

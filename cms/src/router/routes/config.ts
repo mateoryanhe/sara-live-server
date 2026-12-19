@@ -249,6 +249,12 @@ export const configRoutes: RouteRecordRaw = {
             meta: {title: 'Sofie官网部署'},
         },
         {
+            path: 'third-party-page-redirect-deploy',
+            name: 'ThirdPartyPageRedirectDeployManagement',
+            component: () => import('@/views/config/third-party-page-redirect-deploy.vue'),
+            meta: {title: '第三方页面重定向部署'},
+        },
+        {
             path: 'app-pkg-list',
             name: 'AppPkgManagement',
             component: () => import('@/views/operation/app-pkg/app-pkg-list.vue'),
@@ -277,10 +283,28 @@ export const configRoutes: RouteRecordRaw = {
             meta: {title: 'App包隐私政策', hidden: true, parentPermission: 'AppPkgManagement'},
         },
         {
+            path: 'app-pkg-share-download',
+            name: 'AppPkgShareDownload',
+            component: () => import('@/views/operation/app-pkg/app-pkg-share-download.vue'),
+            meta: {title: '分享下载文案', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
             path: 'app-pkg-app-entry',
             name: 'AppPkgAppEntry',
             component: () => import('@/views/operation/app-pkg/app-pkg-app-entry.vue'),
             meta: {title: 'App入口展示', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
+            path: 'app-pkg-third-pay-visibility',
+            name: 'AppPkgThirdPayVisibility',
+            component: () => import('@/views/operation/app-pkg/app-pkg-third-pay-visibility.vue'),
+            meta: {title: '第三方支付可见性', hidden: true, parentPermission: 'AppPkgManagement'},
+        },
+        {
+            path: 'app-pkg-google-play-order-verify',
+            name: 'AppPkgGooglePlayOrderVerify',
+            component: () => import('@/views/operation/app-pkg/app-pkg-google-play-order-verify.vue'),
+            meta: {title: 'Google Play订单校验', hidden: true, parentPermission: 'AppPkgManagement'},
         },
         {
             path: 'data-sync',

@@ -8,6 +8,7 @@
         v-if="packageName"
         :deploy-api="deployApi"
         :default-deploy-path="defaultDeployPath"
+        lock-deploy-path
         domain-example="web.mivya.live"
         enable-chunked-zip-upload
         page-name="OfficialSiteDeployManagement"

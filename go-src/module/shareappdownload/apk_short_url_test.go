@@ -6,14 +6,14 @@ import (
 )
 
 func TestBuildAppShareCodeThreeLines(t *testing.T) {
-	oldCfg := getCfgCache()
+	oldSnap := getShareTextSnapshot()
 	oldURL := GetDownloadUrl()
 	t.Cleanup(func() {
-		cfgCache.Store(oldCfg)
+		shareTextCache.Store(oldSnap)
 		storeApkDownloadURL(oldURL)
 	})
 
-	cfgCache.Store(&cfgSnapshot{ShareText: "Join Sofie with me!"})
+	shareTextCache.Store(&shareTextSnapshot{Default: "Join Sofie with me!"})
 	storeApkDownloadURL("")
 	got := BuildAppShareCode("ABC123")
 	want := "Join Sofie with me!\n" + InviteCodeLinePrefix + "ABC123"
@@ -21,8 +21,10 @@ func TestBuildAppShareCodeThreeLines(t *testing.T) {
 		t.Fatalf("without short url got %q want %q", got, want)
 	}
 
-	cfgCache.Store(&cfgSnapshot{ShareText: "Hi {inviteCode}\nurl={downloadUrl}"})
-	got = BuildAppShareCode("XYZ")
+	shareTextCache.Store(&shareTextSnapshot{
+		ByPackage: map[string]string{"com.test": "Hi {inviteCode}\nurl={downloadUrl}"},
+	})
+	got = BuildAppShareCodeForPackage("com.test", "XYZ")
 	if strings.Contains(got, "{inviteCode}") || strings.Contains(got, "{downloadUrl}") {
 		t.Fatalf("placeholders should be stripped, got %q", got)
 	}
@@ -32,13 +34,13 @@ func TestBuildAppShareCodeThreeLines(t *testing.T) {
 }
 
 func TestBuildAppShareCodeInviteOnly(t *testing.T) {
-	oldCfg := getCfgCache()
+	oldSnap := getShareTextSnapshot()
 	oldURL := GetDownloadUrl()
 	t.Cleanup(func() {
-		cfgCache.Store(oldCfg)
+		shareTextCache.Store(oldSnap)
 		storeApkDownloadURL(oldURL)
 	})
-	cfgCache.Store(&cfgSnapshot{})
+	shareTextCache.Store(&shareTextSnapshot{})
 	storeApkDownloadURL("")
 	if got := BuildAppShareCode("CODE"); got != InviteCodeLinePrefix+"CODE" {
 		t.Fatalf("got %q", got)
@@ -46,13 +48,13 @@ func TestBuildAppShareCodeInviteOnly(t *testing.T) {
 }
 
 func TestBuildPreviewShareCode(t *testing.T) {
-	oldCfg := getCfgCache()
+	oldSnap := getShareTextSnapshot()
 	oldURL := GetDownloadUrl()
 	t.Cleanup(func() {
-		cfgCache.Store(oldCfg)
+		shareTextCache.Store(oldSnap)
 		storeApkDownloadURL(oldURL)
 	})
-	cfgCache.Store(&cfgSnapshot{ShareText: "Hello"})
+	shareTextCache.Store(&shareTextSnapshot{Default: "Hello"})
 	storeApkDownloadURL("")
 	got := BuildPreviewShareCode()
 	want := "Hello\n" + InviteCodeLinePrefix + PreviewInviteCodePlaceholder

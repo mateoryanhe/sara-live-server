@@ -9,6 +9,19 @@
       <div class="content">
         <div class="table-header">
           <el-button type="primary" @click="handleAdd">{{ t('pages.appPkgList.addAppPkg') }}</el-button>
+          <el-button
+              v-if="hasButtonPermission('AppPkgManagement', 'sync')"
+              :disabled="selectedRows.length === 0"
+              :loading="syncing"
+              type="warning"
+              @click="handleSyncData"
+          >
+            {{ t('common.syncData') }}
+          </el-button>
+        </div>
+
+        <div v-if="selectedRows.length" class="selection-tip">
+          {{ t('common.selectedCount', {count: selectedRows.length}) }}
         </div>
 
         <el-form :model="searchForm" class="search-form" inline>
@@ -21,7 +34,14 @@
           </el-form-item>
         </el-form>
 
-        <el-table v-loading="loading" :data="tableData" style="width: 100%">
+        <el-table
+            v-loading="loading"
+            :data="tableData"
+            row-key="id"
+            style="width: 100%"
+            @selection-change="handleSelectionChange"
+        >
+          <el-table-column type="selection" width="48"/>
           <el-table-column label="ID" prop="id" width="100"/>
           <el-table-column :label="t('pages.appPkgList.packageName')" min-width="220" prop="packageName" show-overflow-tooltip/>
           <el-table-column :label="t('pages.appPkgList.riskCheckStatus')" prop="riskCheckEnabled" width="110">
@@ -56,7 +76,10 @@
                     <el-dropdown-item command="edit">{{ t('common.edit') }}</el-dropdown-item>
                     <el-dropdown-item command="appsFlyer">{{ t('pages.appPkgList.appsFlyerTitle') }}</el-dropdown-item>
                     <el-dropdown-item command="privacy">{{ t('pages.appPkgList.privacyPolicy') }}</el-dropdown-item>
+                    <el-dropdown-item command="shareDownload">{{ t('pages.appPkgList.shareDownload') }}</el-dropdown-item>
                     <el-dropdown-item command="appEntry">{{ t('pages.liveConfig.tabStartLive') }}</el-dropdown-item>
+                    <el-dropdown-item command="thirdPay">{{ t('pages.appPkgList.thirdPayVisibility') }}</el-dropdown-item>
+                    <el-dropdown-item command="googlePlayVerify">{{ t('pages.appPkgList.googlePlayOrderVerify') }}</el-dropdown-item>
                     <el-dropdown-item command="officialSite">{{ t('menu.OfficialSiteDeployManagement') }}</el-dropdown-item>
                     <el-dropdown-item command="delete">{{ t('common.delete') }}</el-dropdown-item>
                   </el-dropdown-menu>
@@ -106,8 +129,10 @@ import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {ElMessage, ElMessageBox, type FormInstance, type FormRules} from 'element-plus'
 import {ArrowDown} from '@element-plus/icons-vue'
-import {appPkgApi} from '@/api'
+import {appPkgApi, dataSyncApi} from '@/api'
 import type {AppPkg} from '@/types/api.ts'
+import {hasButtonPermission} from '@/utils/permission'
+import {confirmDataSync} from '@/utils/confirm-data-sync'
 
 interface SearchForm {
   packageName: string
@@ -123,6 +148,8 @@ interface AppPkgForm {
 const {t} = useI18n()
 const router = useRouter()
 const loading = ref(false)
+const syncing = ref(false)
+const selectedRows = ref<AppPkg[]>([])
 const tableData = ref<AppPkg[]>([])
 const total = ref(0)
 const currentPage = ref(1)
@@ -171,6 +198,44 @@ const fetchList = async () => {
 const handleSearch = () => {
   currentPage.value = 1
   fetchList()
+}
+
+const handleSelectionChange = (rows: AppPkg[]) => {
+  selectedRows.value = rows
+}
+
+const handleSyncData = async () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning(t('pages.appPkgList.selectSyncFirst'))
+    return
+  }
+  const ids = selectedRows.value.map((row) => Number(row.id)).filter((id) => id > 0)
+  if (ids.length === 0) {
+    ElMessage.warning(t('pages.appPkgList.invalidSelection'))
+    return
+  }
+  try {
+    await confirmDataSync({
+      detail: t('pages.appPkgList.syncConfirm', {count: ids.length}),
+      title: t('common.syncData'),
+    })
+    syncing.value = true
+    const response = await dataSyncApi.syncAppPkg({ids})
+    if (response?.success) {
+      ElMessage.success(
+          response.message || t('pages.appPkgList.syncSuccessDetail', {rows: response.rowCount}),
+      )
+    } else {
+      ElMessage.error(t('pages.appPkgList.syncFailed'))
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('sync app pkg failed:', error)
+      ElMessage.error(t('pages.appPkgList.syncFailedCheckConfig'))
+    }
+  } finally {
+    syncing.value = false
+  }
 }
 
 const handleSizeChange = (size: number) => {
@@ -236,9 +301,30 @@ const handleRowCommand = (row: AppPkg, command: string) => {
     })
     return
   }
+  if (command === 'shareDownload') {
+    void router.push({
+      path: '/config/app-pkg-share-download',
+      query: {packageName: row.packageName},
+    })
+    return
+  }
   if (command === 'appEntry') {
     void router.push({
       path: '/config/app-pkg-app-entry',
+      query: {packageName: row.packageName},
+    })
+    return
+  }
+  if (command === 'thirdPay') {
+    void router.push({
+      path: '/config/app-pkg-third-pay-visibility',
+      query: {packageName: row.packageName},
+    })
+    return
+  }
+  if (command === 'googlePlayVerify') {
+    void router.push({
+      path: '/config/app-pkg-google-play-order-verify',
       query: {packageName: row.packageName},
     })
     return
@@ -324,6 +410,15 @@ onMounted(() => {
 <style scoped>
 .table-header {
   margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.selection-tip {
+  margin-bottom: 12px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
 }
 
 .search-form {

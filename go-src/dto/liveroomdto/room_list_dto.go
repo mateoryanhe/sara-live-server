@@ -75,7 +75,7 @@ type GetOneToOneRoomListRes struct {
 	Total    int                     `json:"total" dc:"总条数"`
 	Page     int                     `json:"page" dc:"当前页码"`
 	PageSize int                     `json:"pageSize" dc:"每页数量"`
-	List     []*OneToOneRoomListItem `json:"list" dc:"1v1房间列表(anchor_work_status工作态优先)"`
+	List     []*OneToOneRoomListItem `json:"list" dc:"1v1房间列表(工作态优先;同档按观众请求国家与主播注册国匹配优先)"`
 }
 
 // GetFollowedOneToOneRoomListReq App 分页查询当前用户关注主播的1v1房间。

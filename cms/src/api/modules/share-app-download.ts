@@ -6,13 +6,16 @@ import type {
 } from '@/types/api'
 
 export const shareAppDownloadApi = {
-    getShareAppDownloadCfg: () => {
-        return request.post<GetShareAppDownloadCfgRes>('/shareAppDownload/getShareAppDownloadCfg', {})
+    getShareAppDownloadCfg: (packageName?: string) => {
+        return request.post<GetShareAppDownloadCfgRes>('/shareAppDownload/getShareAppDownloadCfg', {
+            packageName: packageName?.trim() || '',
+        })
     },
 
     saveShareAppDownloadCfg: (data: SaveShareAppDownloadCfgReq) => {
         return request.post<SaveShareAppDownloadCfgRes>('/shareAppDownload/saveShareAppDownloadCfg', {
             id: data.id,
+            packageName: data.packageName?.trim() || '',
             shareText: data.shareText,
         })
     },

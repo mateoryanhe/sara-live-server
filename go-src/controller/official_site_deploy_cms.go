@@ -10,14 +10,16 @@ import (
 )
 
 const (
-	OfficialSiteDeployCMSUrl         = "/officialSiteDeploy"
-	ThirdPayOfficialSiteDeployCMSUrl = "/thirdPayOfficialSiteDeploy"
-	SofieOfficialSiteDeployCMSUrl    = "/sofieOfficialSiteDeploy"
+	OfficialSiteDeployCMSUrl             = "/officialSiteDeploy"
+	ThirdPayOfficialSiteDeployCMSUrl     = "/thirdPayOfficialSiteDeploy"
+	SofieOfficialSiteDeployCMSUrl        = "/sofieOfficialSiteDeploy"
+	ThirdPartyPageRedirectDeployCMSUrl   = "/thirdPartyPageRedirectDeploy"
 )
 
 type OfficialSiteDeployCMSController struct{}
 type ThirdPayOfficialSiteDeployCMSController struct{}
 type SofieOfficialSiteDeployCMSController struct{}
+type ThirdPartyPageRedirectDeployCMSController struct{}
 
 func initOfficialSiteDeployCMSController() {
 	httpserver.RegCMSHandler(OfficialSiteDeployCMSUrl, "/deployZip", handleOfficialSiteDeployZip)
@@ -30,6 +32,9 @@ func initOfficialSiteDeployCMSController() {
 	httpserver.RegCMSHandler(SofieOfficialSiteDeployCMSUrl, "/uploadFileChunk", handleSofieOfficialSiteUploadFileChunk)
 	httpserver.RegCMSHandler(SofieOfficialSiteDeployCMSUrl, "/saveOfficialSiteDeployCfgUpload", handleSofieOfficialSiteSaveCfgUpload)
 	httpserver.RegCMS(SofieOfficialSiteDeployCMSUrl, &SofieOfficialSiteDeployCMSController{})
+	httpserver.RegCMSHandler(ThirdPartyPageRedirectDeployCMSUrl, "/deployZip", handleThirdPartyPageRedirectDeployZip)
+	httpserver.RegCMSHandler(ThirdPartyPageRedirectDeployCMSUrl, "/uploadFileChunk", handleThirdPartyPageRedirectUploadFileChunk)
+	httpserver.RegCMS(ThirdPartyPageRedirectDeployCMSUrl, &ThirdPartyPageRedirectDeployCMSController{})
 }
 
 func handleOfficialSiteUploadFileChunk(r *ghttp.Request) {
@@ -153,4 +158,42 @@ func (c *SofieOfficialSiteDeployCMSController) CompleteSofieOfficialSiteFileUplo
 
 func (c *SofieOfficialSiteDeployCMSController) AbortSofieOfficialSiteFileUpload(ctx context.Context, req *officialsitedeploydto.AbortSofieOfficialSiteFileUploadReq) (*officialsitedeploydto.AbortSofieOfficialSiteFileUploadRes, error) {
 	return officialsitedeploy.AbortSofieOfficialSiteFileUpload(ctx, req)
+}
+
+func handleThirdPartyPageRedirectDeployZip(r *ghttp.Request) {
+	res, err := officialsitedeploy.DeployThirdPartyPageRedirectZipFromRequest(r)
+	if err != nil {
+		r.SetError(err)
+		return
+	}
+	httpserver.SetHandlerResponseData(r, res)
+}
+
+func handleThirdPartyPageRedirectUploadFileChunk(r *ghttp.Request) {
+	res, err := officialsitedeploy.UploadThirdPartyPageRedirectFileChunkFromRequest(r)
+	if err != nil {
+		r.SetError(err)
+		return
+	}
+	httpserver.SetHandlerResponseData(r, res)
+}
+
+func (c *ThirdPartyPageRedirectDeployCMSController) GetThirdPartyPageRedirectDeployInfo(ctx context.Context, req *officialsitedeploydto.GetThirdPartyPageRedirectDeployInfoReq) (*officialsitedeploydto.GetThirdPartyPageRedirectDeployInfoRes, error) {
+	return officialsitedeploy.GetThirdPartyPageRedirectDeployInfo(ctx, req)
+}
+
+func (c *ThirdPartyPageRedirectDeployCMSController) SaveThirdPartyPageRedirectDeployCfg(ctx context.Context, req *officialsitedeploydto.SaveThirdPartyPageRedirectDeployCfgReq) (*officialsitedeploydto.SaveThirdPartyPageRedirectDeployCfgRes, error) {
+	return officialsitedeploy.SaveThirdPartyPageRedirectDeployCfg(ctx, req)
+}
+
+func (c *ThirdPartyPageRedirectDeployCMSController) InitThirdPartyPageRedirectFileUpload(ctx context.Context, req *officialsitedeploydto.InitThirdPartyPageRedirectFileUploadReq) (*officialsitedeploydto.InitThirdPartyPageRedirectFileUploadRes, error) {
+	return officialsitedeploy.InitThirdPartyPageRedirectFileUpload(ctx, req)
+}
+
+func (c *ThirdPartyPageRedirectDeployCMSController) CompleteThirdPartyPageRedirectFileUpload(ctx context.Context, req *officialsitedeploydto.CompleteThirdPartyPageRedirectFileUploadReq) (*officialsitedeploydto.CompleteThirdPartyPageRedirectFileUploadRes, error) {
+	return officialsitedeploy.CompleteThirdPartyPageRedirectFileUpload(ctx, req)
+}
+
+func (c *ThirdPartyPageRedirectDeployCMSController) AbortThirdPartyPageRedirectFileUpload(ctx context.Context, req *officialsitedeploydto.AbortThirdPartyPageRedirectFileUploadReq) (*officialsitedeploydto.AbortThirdPartyPageRedirectFileUploadRes, error) {
+	return officialsitedeploy.AbortThirdPartyPageRedirectFileUpload(ctx, req)
 }

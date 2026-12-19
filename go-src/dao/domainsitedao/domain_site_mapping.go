@@ -24,6 +24,21 @@ func GetMappingBySiteKey(siteKey string) *entity.DomainSiteMapping {
 	return &row
 }
 
+func GetMappingByDomain(domain string) *entity.DomainSiteMapping {
+	domain = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(domain), "."))
+	if domain == "" {
+		return nil
+	}
+	var row entity.DomainSiteMapping
+	if err := g.DB().Model(string(entity.TbDomainSiteMapping)).
+		Where("LOWER(domain) = ?", domain).
+		Limit(1).
+		Scan(&row); err != nil || row.ID == 0 {
+		return nil
+	}
+	return &row
+}
+
 func SaveMapping(row *entity.DomainSiteMapping) error {
 	if row == nil {
 		return nil

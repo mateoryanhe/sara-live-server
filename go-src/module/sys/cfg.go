@@ -91,12 +91,7 @@ func GetSysCfg(ctx context.Context, req *sysdto.SysCfgReq) (*sysdto.SysCfgResp, 
 	roomOwnerTerms = apppkg.ResolveRoomOwnerTermsUrl(packageName, roomOwnerTerms)
 	vipDesc = apppkg.ResolveVipDescUrl(packageName, vipDesc)
 	exchangeCfg := wallet.GetExchangeCfgSnapshot()
-	// 无 HaiPay 配置时默认显示;有配置则读库
-	tVisable, tH5Visable := true, true
-	if haiPayCfg := cfgdao.GetHaiPayCfgCached(); haiPayCfg != nil {
-		tVisable = haiPayCfg.TVisable
-		tH5Visable = haiPayCfg.TH5Visable
-	}
+	tVisable, tH5Visable := apppkg.ResolveThirdPayVisibilityForPackage(packageName)
 	resp := &sysdto.SysCfgResp{
 		SysTime:                    time.Now().UnixMilli(),
 		T:                          corecfg.GetThirdPayDomain(),
@@ -126,7 +121,8 @@ func GetSysCfg(ctx context.Context, req *sysdto.SysCfgReq) (*sysdto.SysCfgResp, 
 		AboutSiteUrl:               apppkg.ResolveAboutSiteUrl(packageName, resolveAboutSiteUrl(useSofiePrivacy)),
 		SafetyCenterUrl:            apppkg.ResolveSafetyCenterUrl(packageName, resolveSafetyCenterUrl(useSofiePrivacy)),
 		EnvType:                    accountcfg.GetEnvType(),
-		GooglePlayVisible:          googlePlayVisibleFromMemory(),
+		GooglePlayVisible:            googlePlayVisibleFromMemory(),
+		GooglePlayOrderVerifyEnabled: apppkg.GooglePlayOrderVerifyEnabledForPackage(packageName),
 	}
 	if pkg := apppkg.GetAppPkgFromMemoryByPackageName(packageName); pkg != nil {
 		resp.AttributionEnabled = pkg.AttributionEnabled

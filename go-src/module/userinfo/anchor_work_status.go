@@ -24,6 +24,9 @@ func ReportAnchorWorkStatus(ctx context.Context, req *userinfodto.ReportAnchorWo
 	if info == nil || !info.IsAnchor() {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}
+	if liveroomdao.GetOneToOneRoomFromDB(userId) == nil {
+		return nil, errercode.CreateCode(errercode.AnchorWorkStatusOneToOneRequired)
+	}
 	if !liveroomdao.SetOneToOneRoomAnchorWorkStatus(userId, req.Status) {
 		return nil, errercode.CreateCode(errercode.InvalidParam)
 	}

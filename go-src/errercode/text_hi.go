@@ -98,6 +98,7 @@ func init() {
 		AnchorVideoLimit:                   "एंकर वीडियो एल्बम सीमा पूरी हो गई",
 		AnchorVideoNonExist:                "एंकर वीडियो मौजूद नहीं है",
 		AnchorVideoPriceTierNonExist:       "एंकर एल्बम वीडियो मूल्य टियर मौजूद नहीं है",
+		AnchorWorkStatusOneToOneRequired:   "काम की स्थिति बदलने से पहले कृपया 1v1 रूम सेट अप करें",
 		CallOrderNonExist:                  "कॉल ऑर्डर मौजूद नहीं है",
 		CallOrderStateInvalid:              "कॉल ऑर्डर स्थिति यह कार्रवाई की अनुमति नहीं देती",
 		BotAnchorNonExist:                  "बॉट एंकर मौजूद नहीं है",

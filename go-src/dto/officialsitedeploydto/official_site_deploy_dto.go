@@ -5,13 +5,16 @@ import "github.com/gogf/gf/v2/frame/g"
 const (
 	OfficialSiteStaticPrefix         = "/web"
 	ThirdPayOfficialSiteStaticPrefix = "/hom"
-	SofieOfficialSiteStaticPrefix    = "/sofie-site"
-	OfficialSiteSiteKey              = "official-site"
-	ThirdPayOfficialSiteSiteKey      = "third-pay-official-site"
-	SofieOfficialSiteSiteKey         = "sofie-official-site"
-	DefaultOfficialSiteDeployPath    = "/home/ec2-user/cdn/official-site"
-	DefaultThirdPayOfficialSitePath  = "/home/ec2-user/cdn/third-pay-official-site"
-	DefaultSofieOfficialSitePath     = "/home/ec2-user/cdn/sofie-official-site"
+	SofieOfficialSiteStaticPrefix           = "/sofie-site"
+	ThirdPartyPageRedirectStaticPrefix      = "/tprd"
+	OfficialSiteSiteKey                     = "official-site"
+	ThirdPayOfficialSiteSiteKey             = "third-pay-official-site"
+	SofieOfficialSiteSiteKey                = "sofie-official-site"
+	ThirdPartyPageRedirectSiteKey           = "third-party-page-redirect"
+	DefaultOfficialSiteDeployPath           = "/home/ec2-user/cdn/official-site"
+	DefaultThirdPayOfficialSitePath         = "/home/ec2-user/cdn/third-pay-official-site"
+	DefaultSofieOfficialSitePath            = "/home/ec2-user/cdn/sofie-official-site"
+	DefaultThirdPartyPageRedirectDeployPath = "/home/ec2-user/cdn/third-party-page-redirect"
 )
 
 type SiteDeployInfoItem struct {
@@ -183,3 +186,47 @@ type AbortSofieOfficialSiteFileUploadReq struct {
 }
 
 type AbortSofieOfficialSiteFileUploadRes = AbortOfficialSiteFileUploadRes
+
+type GetThirdPartyPageRedirectDeployInfoReq struct {
+	g.Meta `path:"/getThirdPartyPageRedirectDeployInfo" method:"post" summary:"获取第三方页面重定向部署信息" tags:"第三方页面重定向部署"`
+}
+
+type GetThirdPartyPageRedirectDeployInfoRes struct {
+	Info *SiteDeployInfoItem `json:"info"`
+}
+
+type SaveThirdPartyPageRedirectDeployCfgReq struct {
+	g.Meta     `path:"/saveThirdPartyPageRedirectDeployCfg" method:"post" summary:"保存第三方页面重定向部署配置" tags:"第三方页面重定向部署"`
+	Domain     string `json:"domain" v:"required#域名不能为空" dc:"重定向页域名,不含协议与路径"`
+	DeployPath string `json:"deployPath" v:"required#部署目录不能为空" dc:"重定向静态文件绝对目录"`
+}
+
+type SaveThirdPartyPageRedirectDeployCfgRes struct {
+	Success bool `json:"success"`
+}
+
+type DeployThirdPartyPageRedirectZipReq struct {
+	g.Meta `path:"/deployZip" method:"post" mime:"multipart/form-data" summary:"上传zip并部署第三方页面重定向静态资源" tags:"第三方页面重定向部署"`
+}
+
+type InitThirdPartyPageRedirectFileUploadReq struct {
+	g.Meta   `path:"/initFileUpload" method:"post" summary:"初始化第三方页面重定向文件分片上传" tags:"第三方页面重定向部署"`
+	FileName string `json:"fileName" dc:"文件名称，仅支持.zip或.apk"`
+	FileSize int64  `json:"fileSize" dc:"文件字节数"`
+}
+
+type InitThirdPartyPageRedirectFileUploadRes = InitOfficialSiteFileUploadRes
+
+type CompleteThirdPartyPageRedirectFileUploadReq struct {
+	g.Meta   `path:"/completeFileUpload" method:"post" summary:"合并第三方页面重定向文件分片并完成部署" tags:"第三方页面重定向部署"`
+	UploadId string `json:"uploadId" dc:"上传会话ID"`
+}
+
+type CompleteThirdPartyPageRedirectFileUploadRes = CompleteOfficialSiteFileUploadRes
+
+type AbortThirdPartyPageRedirectFileUploadReq struct {
+	g.Meta   `path:"/abortFileUpload" method:"post" summary:"取消第三方页面重定向文件分片上传" tags:"第三方页面重定向部署"`
+	UploadId string `json:"uploadId" dc:"上传会话ID"`
+}
+
+type AbortThirdPartyPageRedirectFileUploadRes = AbortOfficialSiteFileUploadRes

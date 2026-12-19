@@ -6,6 +6,7 @@ import (
 	"github.com/gogf/gf/v2/container/gmap"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
+	"xr-game-server/dao/userloginlocationdao"
 	"xr-game-server/entity/live"
 	userentity "xr-game-server/entity/user"
 )
@@ -17,11 +18,14 @@ func initOneToOneRoomDao() {
 	_ = g.Model(string(entity.TbOneToOneRoom)).
 		Where(string(entity.OneToOneRoomStatus), entity.OneToOneRoomStatusOnShelf).
 		Scan(&rows)
+	anchorIds := make([]uint64, 0, len(rows))
 	for _, row := range rows {
 		if row != nil && row.ID != 0 && row.IsOnShelf() {
 			oneToOneRoomCache.Set(row.ID, row)
+			anchorIds = append(anchorIds, row.ID)
 		}
 	}
+	userloginlocationdao.PreloadLoginLocationsToCache(anchorIds)
 }
 
 func GetOneToOneRoom(anchorId uint64) *entity.OneToOneRoom {
@@ -68,7 +72,11 @@ func SyncOneToOneRoomCache(row *entity.OneToOneRoom) {
 		return
 	}
 	if row.IsOnShelf() {
+		wasCached := oneToOneRoomCache.Contains(row.ID)
 		oneToOneRoomCache.Set(row.ID, row)
+		if !wasCached {
+			userloginlocationdao.PreloadLoginLocationsToCache([]uint64{row.ID})
+		}
 	} else {
 		oneToOneRoomCache.Remove(row.ID)
 	}

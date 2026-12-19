@@ -51,6 +51,22 @@ export const appPkgApi = {
     saveAppPkgEntry: (data: import('@/types/api').SaveAppPkgEntryReq) => {
         return request.post<import('@/types/api').SaveAppPkgEntryRes>('/appPkg/saveAppPkgEntry', data)
     },
+
+    getAppPkgThirdPayVisibility: (packageName: string) => {
+        return request.post<import('@/types/api').GetAppPkgThirdPayVisibilityRes>('/appPkg/getAppPkgThirdPayVisibility', {packageName})
+    },
+
+    saveAppPkgThirdPayVisibility: (data: import('@/types/api').SaveAppPkgThirdPayVisibilityReq) => {
+        return request.post<import('@/types/api').SaveAppPkgThirdPayVisibilityRes>('/appPkg/saveAppPkgThirdPayVisibility', data)
+    },
+
+    getAppPkgGooglePlayOrderVerify: (packageName: string) => {
+        return request.post<import('@/types/api').GetAppPkgGooglePlayOrderVerifyRes>('/appPkg/getAppPkgGooglePlayOrderVerify', {packageName})
+    },
+
+    saveAppPkgGooglePlayOrderVerify: (data: import('@/types/api').SaveAppPkgGooglePlayOrderVerifyReq) => {
+        return request.post<import('@/types/api').SaveAppPkgGooglePlayOrderVerifyRes>('/appPkg/saveAppPkgGooglePlayOrderVerify', data)
+    },
 }
 
 export default appPkgApi

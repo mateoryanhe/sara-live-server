@@ -1,9 +1,13 @@
 package shareappdownload
 
 func Init() {
-	reloadCfgMemory()
+	ReloadShareDownloadMemory()
 	reloadSofieShareMemory()
 	reloadLiveRoomShareMemory()
-	// APK URL 扫描失败不得影响启动
+}
+
+// ReloadShareDownloadMemory 重载分享文案与 APK URL 缓存.
+func ReloadShareDownloadMemory() {
+	reloadCfgMemory()
 	RefreshOfficialApkDownloadUrl()
 }

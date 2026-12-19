@@ -86,7 +86,8 @@ func BuildAppShareCodeForApp(ctx context.Context, inviteCode string) string {
 			}
 		}
 	}
-	return BuildAppShareCode(inviteCode)
+	pkg := httpserver.GetPackageNameFromContext(ctx)
+	return BuildAppShareCodeForPackage(pkg, inviteCode)
 }
 
 // BuildSofiePreviewShareCode CMS 预览.

@@ -59,6 +59,7 @@
 - **Sofie 标题列表/打开**：`browseTitles` 应答、`openTitle` 请求用 `titleCode`（旧接口仍为 `gameCode`），避免 JSON 字段含 game；见 `BrowseTitles`/`OpenTitle` + sofie DTO。
 - **Sofie OpenAPI / Apifox**：文档从旧 `/game/*` **`$ref` 克隆**；仅改 operation 树不够（body 仍指向 `AppGameStartReq.gameCode`）。`api/sofie/openapi.go` 会对 `browseTitles`/`openTitle` **解引用并克隆** schema、`gameCode→titleCode`、文案去 game/游戏，并 prune 未引用 components。Apifox 须从本地 `sofieOpenapiPath` **重新导入**才更新。
 - **Mivya App 接口**（2026-12-01）：`go-src/api/mivya/`，URL `POST /mivya/{模块}/{动作}`。模块名、动作名与旧 App、Sofie 都不同（如邮箱登录 `POST /mivya/door/logOnByMailbox`），由 `gen_sofie.py` 一并生成。本地 Apifox 用 `mivyaOpenapiPath` / `mivyaSwaggerPath`，不进测试/审核/正式配置。
+- **Roveya App 接口**（2026-12-17）：`go-src/api/roveya/`，URL `POST /roveya/{模块}/{动作}`。模块名与 Sofie/Mivya/旧 App 均不同（如 `gate` / `stagehouse`）；动作名为 Mivya 动作的 `rv` 前缀变体（如 `rvLogOnByMailbox`），同义 Sofie 动作冲突时追加模块名。`python gen_sofie.py` 一并生成；本地 Apifox 用 `roveyaOpenapiPath` / `roveyaSwaggerPath`。**Mivya ↔ Roveya 对照 MD**：`go-src/api/MIVYA_ROVEYA_MAPPING.md`（`python go-src/api/sofie/gen_mivya_roveya_md.py`）。
 - **仪表盘客户端 App/H5**：仅按注册时 `X-Platform` 落库的 `register_client_platform`（`web`→H5，`android`/`ios`→App）分桶充值/登陆；空/未知不计入。**不再**回落 `register_promotion_platform` / `accounts.channel`。历史已写入的日统计不自动重算。
 - **live-hot-restart-gw（18900）**：与主 Go **独立**；`go-prod/deploy.bat` **不**编译/上传/启停 gw（改用 `deploy-hr-gw.bat` / `restart-hr-gw.bat`）。`/hotRestart` 无进程时 `sudo start.sh` 冷启，热重启连不上时可 fallback 冷启；`/coldStart` 强制冷启。`config.json` 需 `coldStartScript`（同 xgameserver/start.sh）。**进程探活**：默认每 **3s** `pgrep`，连续 **3 分钟**无 `xr-game-server` 则自动冷启。冷启后若配置 `mysqlDSN` 写入 `process_down_logs`。**正式服**（2026-10-27）：`mysqlDSN` → `127.0.0.1:14501/live_prod`。停 gw 勿用 `pgrep -x`（`comm` 截断），用 `pkill -f live-hot-restart-gw`。
 - **分享下载 shareCode**：`getUserInfo.shareCode` = 文案 + `\n` + `Invite Code: {邀请码}` + `\n` + 短链 `https://{官网域名}/dl`；`GET /dl` 免登录 **302** 到官网 assets 当前最大 APK（成功时埋点 `share_short_link_click`）。CMS「分享下载文案」可预览/复制最终文案（邀请码占位 `YOUR_INVITE_CODE`）；趋势在埋点「下载量」Tab「分享短链点击」。
@@ -402,6 +403,7 @@
 - **Google Play：必须保留，接入/重构第三方渠道时一律不动**
 - **Google Play RTDN webhook**（2026-11-04）：Sara `POST /webhook/googlePlay/rtdn`；Sofie 专用 `POST /webhook/sofie/googlePlay/rtdn`（同一处理逻辑；Pub/Sub Push 按 App 分开填域名+路径）。不进 Sofie `gen_sofie` 映射
 - **Google Play App 显示**（2026-12-04）：CMS「配置部署 → Google Play」开关 `app_visible`，默认关。`GET /sysInfo/cfg`（Sofie `loadConfig`，Mivya `readConfig`）从内存下发 `googlePlayVisible`，无配置或关闭为 false
+- **Google Play 订单校验**（2026-12-18）：全局默认 **校验**（Google API）；App 包列表 → **Google Play 订单校验** 可按包关闭（`app_pkg_google_play_order_verify_cfgs`）。关闭后 App 上报 `purchaseToken` 直完成订单（`sv:`+token 哈希作 third_order_id）；`/sysInfo/cfg` 下发 `googlePlayOrderVerifyEnabled`
 - 第三方渠道目标：**多国收单**（至少印尼、印度、菲律宾、马来西亚、南美等），非仅 IDR
 - **支付 SDK / 通道会频繁替换**：业务线与通道实现必须解耦（见下「可插拔 Provider」）
 - 统一业务流：建本地充值单 → Provider 出 `payUrl` → 异步 notify 验签 → `CompleteOrder` 发币
@@ -414,7 +416,7 @@
 - HaiPay 本地代收国家配置：`App 可见`是国家/地区是否可用及是否下发给 App 的唯一开关；代收币种只决定 `/{currency}/collect/apply` 接口。AppId 或支付方式配置异常不得反向把地区判成关闭，应在创建订单时返回对应配置错误。
 - HaiPay 代收支付方式按 `业务类型 + 国家/地区 + 币种` 隔离保存和缓存；每个币种只允许一条支付方式，同一国家的 USD 与本地币方式不可混用。业务类型是可扩展维度，当前 1普通用户代收、2币商代收、3普通用户代付、4工会代付，共用表结构与 DAO。
 - CMS：`/config/haipay`（`HaiPayCfgManagement`）；表 `haipay_cfgs`
-- 第三方支付入口可见性（2026-10-23）：改在 `/config/third-pay-deploy`——**安卓端显示**=`tVisable`、**H5端可见**=`tH5Visable`（库字段 `haipay_cfgs.t_visable` / `t_h5_visable`，默认开）；HaiPay 页已去掉该开关；`GET /sysInfo/cfg` 下发 `tVisable` + `tH5Visable`
+- 第三方支付入口可见性（2026-10-23）：全局在 `/config/third-pay-deploy`（`haipay_cfgs`）；**按包覆盖**在 App 包列表 → **第三方支付可见性**（`app_pkg_third_pay_visibility_cfgs`），未配置回落全局；`GET /sysInfo/cfg` 按请求头 `X-App-Package` 下发 `tVisable` + `tH5Visable`
 - 付款人资料：表 `channel_pay_user_profiles`（主键=userId，RowCache）；**需登录** `getChannelPayUserProfile` / `saveChannelPayUserProfile`（userId 取 token）；空则 App 引导填写再下单；CMS 测试走 `*ForTest`
 - 表 `yhpay_cfgs` / 列 `fiat_currency_cfgs.adjust_percent` 可残留库中；不强制 DROP
 - Google Play 不动
@@ -481,7 +483,7 @@ App/CMS 建单 API  ──►  recharge 业务（写订单、白名单）
 - 代码：`go-src/api/sofie/`（`routes_gen.go` 由 `gen_sofie.py` 生成），`main` 在 `controller.Init()` 之前调 `sofie.Init()`
 - **新增/改名 App 接口必须改 `gen_sofie.py` 再跑生成**，同步 `routes_gen.go` / `openapi_map_gen.go` / `README.md`；约定见 `.cursor/rules/sofie-app-api.mdc`
 - 对接表：`go-src/api/sofie/README.md`
-- Apifox/OpenAPI 只在 `config/local` 导出：旧 App 用 `openapiPath`/`swaggerPath`，Sofie 用独立的 `sofieOpenapiPath`/`sofieSwaggerPath`，测试/审核/正式配置不要加这些项
+- Apifox/OpenAPI 只在 `config/local` 导出：旧 App `openapiPath`，Sofie / Mivya / Roveya 各用 `sofieOpenapiPath`、`mivyaOpenapiPath`、`roveyaOpenapiPath`（及对应 `*SwaggerPath`）；Roveya 导入说明 `go-src/api/roveya/APIFOX.md`，批量导出 `pub-tool/go-local/export-app-openapi.bat` → `go-build/roveya-openapi.json`。测试/审核/正式不要加这些项
 - `RegAPIHandler` 裸路由（如 `/liveRoom/create`）GoFrame 不会自动生成 OpenAPI；导出时在 `core/httpserver/openapi_raw_routes.go` 的 `MergeOpenApiRawHandlerRoutes` 补全（App 过滤导出与 Sofie remap 前均会 merge）
 
 ## 1v1 房间独立表（2026-10-05）

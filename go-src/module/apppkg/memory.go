@@ -26,9 +26,16 @@ var (
 )
 
 func Init() {
+	ReloadMemoryAfterSync()
+}
+
+// ReloadMemoryAfterSync 数据同步或批量写库后刷新 App 包相关内存.
+func ReloadMemoryAfterSync() {
 	reloadAppPkgMemory()
 	reloadPkgPrivacyMemory()
 	reloadPkgEntryMemory()
+	reloadPkgThirdPayVisibilityMemory()
+	reloadPkgGooglePlayOrderVerifyMemory()
 }
 
 func reloadAppPkgMemory() {
